@@ -1,19 +1,23 @@
 # Changelog
 
+## 0.2.0 — 2026-12-17
+
+### Added
+- ATA PIO identify/read/write (primary+secondary)
+- Destructive installer: `!disks`, `!install N`, confirm with `ERASE N`
+- Clones boot chain to target; sets `NIXN`; writes `MNXN` data header; refuses GPT
+- USB `NEURO-X_GENESIS_INSTALL.img` + `docs/INSTALL.md` (PC reinstall path)
+- QEMU two-disk install test + boot-from-target verification
+- Fixed `RUSTFLAGS` leak that crashed host `cargo test`
+
+### Not yet
+- AR9285 WPA2/DHCP, native USB, UEFI, signed A/B updates, 15 GiB dual slots
+
 ## 0.1.0 — 2026-12-17
 
 ### Added
 - Reproducible source tree from MASTER_SPEC (I0)
 - Legacy BIOS MBR + stage2 long-mode loader with BootInfo ABI
 - Freestanding Rust kernel: serial, VGA JARVIS HUD, PS/2 poll keyboard, console
-- NX crate: EVENT ring, LANG codec, MEMORY/LOGIC/GOAL/PATTERN (host tests)
-- `tools/build.sh`, `image.py`, `run_vm.sh`, `test_enter_vm.sh`
+- NX crate: EVENT, LANG, MEMORY, LOGIC, GOAL, PATTERN (host tests)
 - QEMU smoke: boot through K12; Enter regression without reboot
-
-### Root causes addressed vs prior IMG
-- Prior binary had no compilable source → full reimplementation
-- Enter/reboot risk → panic/halt policy; Enter never maps to reset; explicit `system reboot` only
-- Empty Part0 / incomplete network in old IMG → documented UNSUPPORTED until I2+
-
-### Not in this release
-- AR9285 WPA2/DHCP, native USB, UEFI, A/B update package signing, destructive disk installer UI

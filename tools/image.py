@@ -13,7 +13,8 @@ def main() -> None:
     ap.add_argument("--mbr", required=True)
     ap.add_argument("--stage2", required=True)
     ap.add_argument("--kernel", required=True)
-    ap.add_argument("--size-mib", type=int, default=64)
+    # Keep default under GitHub's 50MiB soft limit; still enough for boot chain.
+    ap.add_argument("--size-mib", type=int, default=16)
     args = ap.parse_args()
 
     mbr = Path(args.mbr).read_bytes()
