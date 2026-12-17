@@ -1,12 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-17
+
+### Added
+- VBE linear framebuffer desktop (1024×768 cyan HUD)
+- JARVIS-style working desk: arc core, RAM gauge, brain nodes, OPS/SYSTEM panels, ASK console
+- Real data only (CPU vendor, RAM MiB, disks, keys, ticks, install commands)
+
 ## 0.2.0 — 2026-12-17
 
 ### Added
 - ATA PIO identify/read/write (primary+secondary)
 - Destructive installer: `!disks`, `!install N`, confirm with `ERASE N`
-- Clones boot chain to target; sets `NIXN`; writes `MNXN` data header; refuses GPT
-- USB `NEURO-X_GENESIS_INSTALL.img` + `docs/INSTALL.md` (PC reinstall path)
+- USB install IMG + `docs/INSTALL.md`
 - QEMU two-disk install test + boot-from-target verification
 - Fixed `RUSTFLAGS` leak that crashed host `cargo test`
 
