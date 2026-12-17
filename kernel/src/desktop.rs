@@ -1,9 +1,9 @@
-//! Modern cyan HUD desktop — soft panels, glow core, real data only.
+//! NEURO-X instrument face — not a window desktop.
+//! One composition: brand + core + orbital readouts + command rail.
 
 use crate::gfx::{
-    self, draw_text, draw_text_bytes, fill_rect, fill_rect_alpha, gauge_arc, hline, line,
-    panel_rounded, soft_disc, soft_ring, text_width, AMBER, BG0, CYAN, CYAN_BRIGHT, CYAN_DIM,
-    CYAN_SOFT, GREEN, MUTED, PANEL, PANEL2, RED, WHITE,
+    self, draw_text, draw_text_bytes, fill_rect, hline, line, soft_disc, soft_ring, text_width,
+    AMBER, BG0, CYAN, CYAN_BRIGHT, CYAN_DIM, CYAN_SOFT, GREEN, MUTED, PANEL, RED, WHITE,
 };
 
 pub struct Desktop {
@@ -84,177 +84,176 @@ impl Desktop {
         }
         let w = gfx::fb().width;
         let h = gfx::fb().height;
-        gfx::clear_gradient();
-
-        // ——— Top app bar (modern, flat) ———
-        fill_rect(0, 0, w, 56, PANEL);
-        hline(0, 56, w, CYAN_SOFT);
-        draw_text(28, 18, "NEURO-X", CYAN_BRIGHT, 2);
-        draw_text(28 + text_width("NEURO-X", 2) + 16, 24, "Genesis", MUTED, 1);
-        // status pill
-        let pill_x = w.saturating_sub(160);
-        pill(pill_x, 16, 132, 24, if self.online { GREEN } else { AMBER });
-        draw_text(
-            pill_x + 18,
-            22,
-            if self.online { "Online" } else { "Offline" },
-            WHITE,
-            1,
-        );
-        draw_text(w.saturating_sub(300), 24, "Desktop 0.4", MUTED, 1);
-
-        // ——— Left card: System ———
-        panel_rounded(24, 80, 260, 320, 16, PANEL, CYAN_DIM);
-        draw_text(44, 96, "System", CYAN_BRIGHT, 1);
-        draw_text(44, 118, "Processor", MUTED, 1);
-        let vendor = core::str::from_utf8(&self.cpu_vendor).unwrap_or("CPU");
-        draw_text(44, 134, vendor, WHITE, 1);
-
-        // RAM soft gauge
-        gauge_arc(154, 230, 56, self.ram_pct, CYAN_BRIGHT, CYAN_SOFT);
-        soft_disc(154, 230, 28, PANEL2);
-        draw_text(136, 222, "RAM", MUTED, 1);
-        draw_mib_centered(154, 238, self.e820_mib);
-
-        metric_row(44, 310, "Disks", self.disk_count as u64);
-        metric_row(44, 336, "Keys", self.key_count);
-        metric_row(44, 362, "Uptime", self.uptime_ticks / 1000);
-
-        // ——— Right card: Actions ———
-        let rx = w.saturating_sub(284);
-        panel_rounded(rx, 80, 260, 260, 16, PANEL, CYAN_DIM);
-        draw_text(rx + 20, 96, "Actions", CYAN_BRIGHT, 1);
-        draw_text(rx + 20, 124, "Event rate", MUTED, 1);
-        draw_u(rx + 20, 142, self.events as u64, CYAN_BRIGHT, 2);
-        draw_text(rx + 20 + 8 * 9 * 2, 150, "/s", MUTED, 1);
-
-        // modern spark bars
-        for i in 0..20u64 {
-            let bar_h = (((self.uptime_ticks / 4 + i * 11) % 48) as usize) + 6;
-            let bx = rx + 20 + i as usize * 11;
-            fill_rect_alpha(bx, 220 - bar_h, 7, bar_h, CYAN, 160);
-            fill_rect(bx, 220 - 3, 7, 3, CYAN_BRIGHT);
-        }
-
-        draw_text(rx + 20, 236, "Install to disk", MUTED, 1);
-        draw_text(rx + 20, 254, "!disks   !install N", WHITE, 1);
-        draw_text(rx + 20, 274, "Confirm: ERASE N", AMBER, 1);
-
-        // ——— Center core (soft glow rings) ———
+        // deep field — not a window wallpaper
+        gfx::clear(BG0);
         let ccx = w as i32 / 2;
-        let ccy = h as i32 / 2 - 20;
-        soft_ring(ccx, ccy, 110, 3, CYAN_SOFT, 14);
-        soft_ring(ccx, ccy, 82, 2, CYAN, 10);
-        soft_ring(ccx, ccy, 52, 3, CYAN_BRIGHT, 8);
-        soft_disc(ccx, ccy, 14, CYAN);
-        soft_disc(ccx, ccy, 6, WHITE);
+        let ccy = h as i32 / 2 - 36;
 
-        // sparse orbital ticks (keep draw cheap)
-        let phase = ((self.uptime_ticks / 8) % 36) as i32;
-        for i in 0..36 {
-            let deg = (i * 10 + phase) % 360;
+        // atmospheric bloom behind the core (few soft rings — keep paint cheap)
+        soft_ring(ccx, ccy, 180, 6, CYAN_SOFT, 14);
+        soft_ring(ccx, ccy, 150, 4, CYAN_DIM, 10);
+
+        // ——— Brand is the hero (not a title bar) ———
+        let brand = "NEURO-X";
+        let bw = text_width(brand, 3);
+        draw_text((w.saturating_sub(bw)) / 2, 28, brand, CYAN_BRIGHT, 3);
+        let sub = "GENESIS";
+        let sw = text_width(sub, 1);
+        draw_text((w.saturating_sub(sw)) / 2, 62, sub, MUTED, 1);
+        // thin brand underline
+        let ul = bw / 2 + 20;
+        hline((w.saturating_sub(ul)) / 2, 78, ul, CYAN_DIM);
+
+        // live state — not a Windows tray
+        let state = if self.last_error {
+            "FAULT"
+        } else if self.online {
+            "LINK"
+        } else {
+            "LOCAL"
+        };
+        let stc = if self.last_error {
+            RED
+        } else if self.online {
+            GREEN
+        } else {
+            AMBER
+        };
+        draw_text(32, 36, state, stc, 1);
+        draw_text(w.saturating_sub(120), 36, "NX-0.4", MUTED, 1);
+
+        // ——— CORE (the product) ———
+        soft_ring(ccx, ccy, 128, 4, CYAN_SOFT, 12);
+        soft_ring(ccx, ccy, 100, 3, CYAN, 10);
+        soft_ring(ccx, ccy, 72, 4, CYAN_BRIGHT, 8);
+        soft_disc(ccx, ccy, 22, CYAN);
+        soft_disc(ccx, ccy, 10, CYAN_BRIGHT);
+        soft_disc(ccx, ccy, 3, WHITE);
+
+        // rotating tick belt
+        let phase = ((self.uptime_ticks / 10) % 60) as i32;
+        for i in 0..60 {
+            let deg = (i * 6 + phase) % 360;
             let (s, c) = sin_cos(deg);
-            let r0 = 98;
-            let r1 = if i % 3 == 0 { 108 } else { 102 };
-            let x0 = ccx + (c * r0) / 256;
-            let y0 = ccy + (s * r0) / 256;
-            let x1 = ccx + (c * r1) / 256;
-            let y1 = ccy + (s * r1) / 256;
-            let a = if i == 0 { 230 } else { 80 };
-            line(x0, y0, x1, y1, CYAN_BRIGHT, a);
+            let long = i % 5 == 0;
+            let r0 = if long { 112 } else { 118 };
+            let r1 = if long { 128 } else { 124 };
+            let a = if i == 0 {
+                240
+            } else if long {
+                140
+            } else {
+                55
+            };
+            line(
+                ccx + (c * r0) / 256,
+                ccy + (s * r0) / 256,
+                ccx + (c * r1) / 256,
+                ccy + (s * r1) / 256,
+                CYAN_BRIGHT,
+                a,
+            );
         }
 
-        // hex nodes — keep clear of console / status
-        node(ccx - 190, ccy - 70, "Lang", self.brain_ok);
-        node(ccx + 190, ccy - 70, "Memory", self.brain_ok);
-        node(ccx - 190, ccy + 70, "Logic", self.brain_ok);
-        node(ccx + 190, ccy + 70, "Goal", self.brain_ok);
-        node(ccx, ccy - 148, "Learn", self.brain_ok);
-        node(ccx, ccy + 128, "Self", !self.last_error);
+        // brain spokes — instruments, not icons-in-windows
+        spoke(ccx, ccy, -155, -95, "LANG", self.brain_ok);
+        spoke(ccx, ccy, 155, -95, "MEM", self.brain_ok);
+        spoke(ccx, ccy, -155, 95, "LOGIC", self.brain_ok);
+        spoke(ccx, ccy, 155, 95, "GOAL", self.brain_ok);
+        spoke(ccx, ccy, 0, -155, "LEARN", self.brain_ok);
+        spoke(ccx, ccy, 0, 145, "SELF", !self.last_error);
 
-        line(ccx - 168, ccy - 60, ccx - 52, ccy - 22, CYAN_DIM, 110);
-        line(ccx + 168, ccy - 60, ccx + 52, ccy - 22, CYAN_DIM, 110);
-        line(ccx - 168, ccy + 60, ccx - 52, ccy + 22, CYAN_DIM, 110);
-        line(ccx + 168, ccy + 60, ccx + 52, ccy + 22, CYAN_DIM, 110);
-        line(ccx, ccy - 126, ccx, ccy - 58, CYAN_DIM, 110);
-        line(ccx, ccy + 106, ccx, ccy + 58, CYAN_DIM, 110);
+        // orbital telemetry (values live on the ring — not panels)
+        let vendor = core::str::from_utf8(&self.cpu_vendor).unwrap_or("CPU");
+        orbit_readout(ccx - 320, ccy - 40, "CPU", vendor);
+        orbit_num(ccx - 320, ccy + 10, "RAM", self.e820_mib, "MiB");
+        orbit_num(ccx + 250, ccy - 40, "DISK", self.disk_count as u64, "");
+        orbit_num(ccx + 250, ccy + 10, "KEYS", self.key_count, "");
+        orbit_num(ccx + 250, ccy + 60, "EVT", self.events as u64, "/s");
+        orbit_num(ccx - 320, ccy + 60, "UP", self.uptime_ticks / 1000, "s");
 
-        let st = if self.last_error {
-            "Attention"
-        } else {
-            "Core ready"
-        };
-        let stc = if self.last_error { RED } else { GREEN };
-        let stw = text_width(st, 1);
-        // status chip under Self, above console
-        let chip_w = stw + 24;
-        let chip_x = (ccx as usize).saturating_sub(chip_w / 2);
-        let chip_y = (ccy as usize) + 168;
-        panel_rounded(chip_x, chip_y, chip_w, 22, 8, PANEL2, stc);
-        draw_text(chip_x + 12, chip_y + 6, st, stc, 1);
+        // RAM arc on the core itself
+        let pct = self.ram_pct.clamp(0, 100);
+        let n = (pct * 40) / 100;
+        for i in 0..40 {
+            let deg = 210 + i * 3; // lower-left arc
+            let (s, c) = sin_cos(deg);
+            let col = if i < n { CYAN_BRIGHT } else { CYAN_SOFT };
+            let a = if i < n { 220 } else { 70 };
+            line(
+                ccx + (c * 88) / 256,
+                ccy + (s * 88) / 256,
+                ccx + (c * 96) / 256,
+                ccy + (s * 96) / 256,
+                col,
+                a,
+            );
+        }
 
-        // ——— Console card ———
-        let log_y = h.saturating_sub(200);
-        panel_rounded(24, log_y, w.saturating_sub(48), 100, 14, PANEL, CYAN_DIM);
-        draw_text(44, log_y + 14, "Console", CYAN_BRIGHT, 1);
-        for i in 0..self.log_rows.min(5) {
+        // ——— Command chassis (bottom) — the only “input surface” ———
+        let rail_y = h.saturating_sub(110);
+        fill_rect(0, rail_y, w, h.saturating_sub(rail_y), PANEL);
+        hline(0, rail_y, w, CYAN);
+        // accent wedges
+        fill_rect(0, rail_y, 8, h.saturating_sub(rail_y), CYAN);
+        fill_rect(w.saturating_sub(8), rail_y, 8, h.saturating_sub(rail_y), CYAN_DIM);
+
+        // last signal line
+        if self.log_rows > 0 {
+            let i = self.log_rows - 1;
             draw_text_bytes(
-                44,
-                log_y + 36 + i * 12,
+                28,
+                rail_y + 14,
                 &self.log[i][..self.log_len[i]],
                 MUTED,
                 1,
             );
+        } else {
+            draw_text(28, rail_y + 14, "awaiting signal", MUTED, 1);
         }
 
-        // ——— Ask bar ———
-        let iy = h.saturating_sub(72);
-        fill_rect(0, iy, w, 72, PANEL2);
-        hline(0, iy, w, CYAN_SOFT);
-        draw_text(28, iy + 18, "Ask", CYAN_BRIGHT, 1);
-        // input field
-        panel_rounded(80, iy + 12, w.saturating_sub(120), 32, 10, BG0, CYAN_DIM);
-        draw_text_bytes(96, iy + 20, &self.line[..self.line_len], WHITE, 1);
-        let cx = 96 + self.line_len * 9;
-        fill_rect_alpha(cx, iy + 18, 2, 18, CYAN_BRIGHT, 255);
+        draw_text(28, rail_y + 40, ">", CYAN_BRIGHT, 2);
+        draw_text_bytes(52, rail_y + 44, &self.line[..self.line_len], WHITE, 1);
+        let cx = 52 + self.line_len * 9;
+        fill_rect(cx, rail_y + 42, 2, 16, CYAN_BRIGHT);
+
         draw_text(
             28,
-            iy + 52,
-            "help   status   hw report   !learn X is a type of Y   !disks",
+            rail_y + 78,
+            "help   status   hw report   !learn X is a type of Y   !disks   !install N",
             MUTED,
             1,
         );
+
+        // tiny install hint color
+        draw_text(w.saturating_sub(200), rail_y + 78, "ERASE N", AMBER, 1);
     }
 }
 
-fn pill(x: usize, y: usize, w: usize, h: usize, accent: u32) {
-    panel_rounded(x, y, w, h, h / 2, PANEL2, accent);
-}
-
-fn node(x: i32, y: i32, label: &str, ok: bool) {
+fn spoke(cx: i32, cy: i32, ox: i32, oy: i32, label: &str, ok: bool) {
+    let x = cx + ox;
+    let y = cy + oy;
     let col = if ok { CYAN } else { RED };
-    soft_ring(x, y, 20, 2, col, 6);
-    soft_disc(x, y, 5, if ok { GREEN } else { RED });
+    line(cx + ox / 3, cy + oy / 3, x, y, CYAN_DIM, 100);
+    soft_ring(x, y, 16, 2, col, 5);
+    soft_disc(x, y, 4, if ok { GREEN } else { RED });
     let tw = text_width(label, 1);
-    draw_text((x as usize).saturating_sub(tw / 2), (y as usize) + 28, label, WHITE, 1);
+    draw_text((x as usize).saturating_sub(tw / 2), (y as usize) + 22, label, WHITE, 1);
 }
 
-fn metric_row(x: usize, y: usize, label: &str, v: u64) {
-    draw_text(x, y, label, MUTED, 1);
-    draw_u(x + 100, y, v, WHITE, 1);
+fn orbit_readout(x: i32, y: i32, label: &str, value: &str) {
+    draw_text(x as usize, y as usize, label, MUTED, 1);
+    draw_text(x as usize, (y + 14) as usize, value, CYAN_BRIGHT, 1);
 }
 
-fn draw_u(x: usize, y: usize, v: u64, color: u32, scale: usize) {
+fn orbit_num(x: i32, y: i32, label: &str, v: u64, unit: &str) {
+    draw_text(x as usize, y as usize, label, MUTED, 1);
     let mut buf = [0u8; 20];
     let n = u_to_dec(v, &mut buf);
-    draw_text_bytes(x, y, &buf[..n], color, scale);
-}
-
-fn draw_mib_centered(cx: i32, y: usize, mib: u64) {
-    let mut buf = [0u8; 16];
-    let n = u_to_dec(mib, &mut buf);
-    let tw = n * 9;
-    draw_text_bytes((cx as usize).saturating_sub(tw / 2), y, &buf[..n], WHITE, 1);
+    draw_text_bytes(x as usize + 48, y as usize, &buf[..n], WHITE, 1);
+    if !unit.is_empty() {
+        draw_text(x as usize + 48 + n * 9 + 4, y as usize, unit, MUTED, 1);
+    }
 }
 
 fn u_to_dec(mut v: u64, out: &mut [u8]) -> usize {
