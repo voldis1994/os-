@@ -1,9 +1,9 @@
-//! NEURO-X instrument face — not a window desktop.
-//! One composition: brand + core + orbital readouts + command rail.
+//! JARVIS-style floating HUD — brackets + rings + nodes. No square windows.
 
 use crate::gfx::{
-    self, draw_text, draw_text_bytes, fill_rect, hline, line, soft_disc, soft_ring, text_width,
-    AMBER, BG0, CYAN, CYAN_BRIGHT, CYAN_DIM, CYAN_SOFT, GREEN, MUTED, PANEL, RED, WHITE,
+    self, bracket_frame, draw_text, draw_text_bytes, fill_rect, hline_a, line, seg_gauge, soft_disc,
+    soft_ring, text_width, vline_a, AMBER, BG0, CYAN, CYAN_BRIGHT, CYAN_DIM, CYAN_SOFT, GREEN,
+    MUTED, RED, WHITE,
 };
 
 pub struct Desktop {
@@ -84,31 +84,18 @@ impl Desktop {
         }
         let w = gfx::fb().width;
         let h = gfx::fb().height;
-        // deep field — not a window wallpaper
         gfx::clear(BG0);
+
         let ccx = w as i32 / 2;
-        let ccy = h as i32 / 2 - 36;
+        let ccy = h as i32 / 2 - 20;
 
-        // atmospheric bloom behind the core (few soft rings — keep paint cheap)
-        soft_ring(ccx, ccy, 180, 6, CYAN_SOFT, 14);
-        soft_ring(ccx, ccy, 150, 4, CYAN_DIM, 10);
-
-        // ——— Brand is the hero (not a title bar) ———
-        let brand = "NEURO-X";
-        let bw = text_width(brand, 3);
-        draw_text((w.saturating_sub(bw)) / 2, 28, brand, CYAN_BRIGHT, 3);
-        let sub = "GENESIS";
-        let sw = text_width(sub, 1);
-        draw_text((w.saturating_sub(sw)) / 2, 62, sub, MUTED, 1);
-        // thin brand underline
-        let ul = bw / 2 + 20;
-        hline((w.saturating_sub(ul)) / 2, 78, ul, CYAN_DIM);
-
-        // live state — not a Windows tray
-        let state = if self.last_error {
+        // ——— Top identity (floating, not a bar) ———
+        draw_text(24, 18, "NEURO-X", CYAN_BRIGHT, 2);
+        draw_text(24 + text_width("NEURO-X", 2) + 12, 26, "GENESIS", MUTED, 1);
+        let st = if self.last_error {
             "FAULT"
         } else if self.online {
-            "LINK"
+            "ONLINE"
         } else {
             "LOCAL"
         };
@@ -119,141 +106,160 @@ impl Desktop {
         } else {
             AMBER
         };
-        draw_text(32, 36, state, stc, 1);
-        draw_text(w.saturating_sub(120), 36, "NX-0.4", MUTED, 1);
+        draw_text(w.saturating_sub(140), 22, st, stc, 1);
 
-        // ——— CORE (the product) ———
-        soft_ring(ccx, ccy, 128, 4, CYAN_SOFT, 12);
-        soft_ring(ccx, ccy, 100, 3, CYAN, 10);
-        soft_ring(ccx, ccy, 72, 4, CYAN_BRIGHT, 8);
-        soft_disc(ccx, ccy, 22, CYAN);
-        soft_disc(ccx, ccy, 10, CYAN_BRIGHT);
+        // ——— LEFT: node tree (like Images/Documents list in ref) ———
+        bracket_frame(20, 70, 210, 280, 14, CYAN_DIM);
+        draw_text(36, 82, "MODULES", CYAN_BRIGHT, 1);
+        node_row(36, 110, "LANG", self.brain_ok);
+        node_row(36, 138, "MEMORY", self.brain_ok);
+        node_row(36, 166, "LOGIC", self.brain_ok);
+        node_row(36, 194, "GOAL", self.brain_ok);
+        node_row(36, 222, "LEARN", self.brain_ok);
+        node_row(36, 250, "SELF", !self.last_error);
+        // spine
+        vline_a(44, 118, 150, CYAN_SOFT, 120);
+
+        // ——— LEFT-BOTTOM: power / RAM gauge cluster ———
+        bracket_frame(20, 370, 210, 150, 14, CYAN_DIM);
+        draw_text(36, 382, "POWER", CYAN_BRIGHT, 1);
+        seg_gauge(90, 460, 38, self.ram_pct, CYAN_BRIGHT, CYAN_SOFT);
+        soft_disc(90, 460, 8, CYAN);
+        draw_text(70, 454, "RAM", MUTED, 1);
+        draw_mib(130, 440, self.e820_mib);
+        draw_text(130, 456, "MiB", MUTED, 1);
+        draw_text(130, 478, "DISK", MUTED, 1);
+        draw_u(170, 478, self.disk_count as u64, WHITE, 1);
+
+        // ——— RIGHT: event / notes bracket (like chat list in ref) ———
+        bracket_frame(w.saturating_sub(250), 70, 230, 320, 14, CYAN_DIM);
+        draw_text(w.saturating_sub(234), 82, "SIGNAL LOG", CYAN_BRIGHT, 1);
+        let max_rows = self.log_rows.min(8);
+        for i in 0..max_rows {
+            let y = 110 + i * 28;
+            soft_disc((w.saturating_sub(222)) as i32, y as i32 + 4, 3, CYAN);
+            if i + 1 < max_rows {
+                vline_a(w.saturating_sub(222), y + 8, 20, CYAN_SOFT, 100);
+            }
+            draw_text_bytes(
+                w.saturating_sub(210),
+                y,
+                &self.log[i][..self.log_len[i].min(22)],
+                MUTED,
+                1,
+            );
+        }
+        if max_rows == 0 {
+            draw_text(w.saturating_sub(210), 120, "no signals", MUTED, 1);
+        }
+
+        // ——— RIGHT-BOTTOM: small gauges ———
+        bracket_frame(w.saturating_sub(250), 410, 110, 110, 12, CYAN_DIM);
+        let key_pct = (self.key_count.min(100)) as i32;
+        seg_gauge((w.saturating_sub(195)) as i32, 465, 28, key_pct, CYAN, CYAN_SOFT);
+        draw_text(w.saturating_sub(220), 422, "KEYS", MUTED, 1);
+        draw_u(w.saturating_sub(220), 500, self.key_count, WHITE, 1);
+
+        bracket_frame(w.saturating_sub(130), 410, 110, 110, 12, CYAN_DIM);
+        let evt_pct = (self.events.min(100)) as i32;
+        seg_gauge((w.saturating_sub(75)) as i32, 465, 28, evt_pct, GREEN, CYAN_SOFT);
+        draw_text(w.saturating_sub(100), 422, "EVT/S", MUTED, 1);
+        draw_u(w.saturating_sub(100), 500, self.events as u64, WHITE, 1);
+
+        // ——— CENTER: Arc reactor (hero) ———
+        soft_ring(ccx, ccy, 130, 3, CYAN_SOFT, 12);
+        soft_ring(ccx, ccy, 108, 2, CYAN_DIM, 8);
+        soft_ring(ccx, ccy, 86, 3, CYAN, 8);
+        soft_ring(ccx, ccy, 64, 2, CYAN_BRIGHT, 6);
+        soft_disc(ccx, ccy, 18, CYAN);
+        soft_disc(ccx, ccy, 8, CYAN_BRIGHT);
         soft_disc(ccx, ccy, 3, WHITE);
 
-        // rotating tick belt
-        let phase = ((self.uptime_ticks / 10) % 60) as i32;
-        for i in 0..60 {
-            let deg = (i * 6 + phase) % 360;
+        // segmented outer ticks
+        let phase = ((self.uptime_ticks / 8) % 72) as i32;
+        for i in 0..72 {
+            let deg = (i * 5 + phase) % 360;
             let (s, c) = sin_cos(deg);
-            let long = i % 5 == 0;
-            let r0 = if long { 112 } else { 118 };
-            let r1 = if long { 128 } else { 124 };
-            let a = if i == 0 {
-                240
-            } else if long {
-                140
-            } else {
-                55
-            };
+            let long = i % 6 == 0;
+            let r0 = if long { 118 } else { 124 };
+            let r1 = if long { 136 } else { 130 };
             line(
                 ccx + (c * r0) / 256,
                 ccy + (s * r0) / 256,
                 ccx + (c * r1) / 256,
                 ccy + (s * r1) / 256,
                 CYAN_BRIGHT,
-                a,
+                if i == 0 {
+                    240
+                } else if long {
+                    150
+                } else {
+                    50
+                },
             );
         }
 
-        // brain spokes — instruments, not icons-in-windows
-        spoke(ccx, ccy, -155, -95, "LANG", self.brain_ok);
-        spoke(ccx, ccy, 155, -95, "MEM", self.brain_ok);
-        spoke(ccx, ccy, -155, 95, "LOGIC", self.brain_ok);
-        spoke(ccx, ccy, 155, 95, "GOAL", self.brain_ok);
-        spoke(ccx, ccy, 0, -155, "LEARN", self.brain_ok);
-        spoke(ccx, ccy, 0, 145, "SELF", !self.last_error);
+        // floating labels around reactor (schematic lines, not windows)
+        float_tag(ccx - 200, ccy - 120, ccx - 90, ccy - 50, "CORE");
+        float_tag(ccx + 90, ccy - 50, ccx + 200, ccy - 120, "SYNC");
+        float_tag(ccx - 200, ccy + 80, ccx - 90, ccy + 40, "BUS");
+        float_tag(ccx + 90, ccy + 40, ccx + 200, ccy + 80, "I/O");
 
-        // orbital telemetry (values live on the ring — not panels)
+        // CPU vendor under core
         let vendor = core::str::from_utf8(&self.cpu_vendor).unwrap_or("CPU");
-        orbit_readout(ccx - 320, ccy - 40, "CPU", vendor);
-        orbit_num(ccx - 320, ccy + 10, "RAM", self.e820_mib, "MiB");
-        orbit_num(ccx + 250, ccy - 40, "DISK", self.disk_count as u64, "");
-        orbit_num(ccx + 250, ccy + 10, "KEYS", self.key_count, "");
-        orbit_num(ccx + 250, ccy + 60, "EVT", self.events as u64, "/s");
-        orbit_num(ccx - 320, ccy + 60, "UP", self.uptime_ticks / 1000, "s");
-
-        // RAM arc on the core itself
-        let pct = self.ram_pct.clamp(0, 100);
-        let n = (pct * 40) / 100;
-        for i in 0..40 {
-            let deg = 210 + i * 3; // lower-left arc
-            let (s, c) = sin_cos(deg);
-            let col = if i < n { CYAN_BRIGHT } else { CYAN_SOFT };
-            let a = if i < n { 220 } else { 70 };
-            line(
-                ccx + (c * 88) / 256,
-                ccy + (s * 88) / 256,
-                ccx + (c * 96) / 256,
-                ccy + (s * 96) / 256,
-                col,
-                a,
-            );
-        }
-
-        // ——— Command chassis (bottom) — the only “input surface” ———
-        let rail_y = h.saturating_sub(110);
-        fill_rect(0, rail_y, w, h.saturating_sub(rail_y), PANEL);
-        hline(0, rail_y, w, CYAN);
-        // accent wedges
-        fill_rect(0, rail_y, 8, h.saturating_sub(rail_y), CYAN);
-        fill_rect(w.saturating_sub(8), rail_y, 8, h.saturating_sub(rail_y), CYAN_DIM);
-
-        // last signal line
-        if self.log_rows > 0 {
-            let i = self.log_rows - 1;
-            draw_text_bytes(
-                28,
-                rail_y + 14,
-                &self.log[i][..self.log_len[i]],
-                MUTED,
-                1,
-            );
-        } else {
-            draw_text(28, rail_y + 14, "awaiting signal", MUTED, 1);
-        }
-
-        draw_text(28, rail_y + 40, ">", CYAN_BRIGHT, 2);
-        draw_text_bytes(52, rail_y + 44, &self.line[..self.line_len], WHITE, 1);
-        let cx = 52 + self.line_len * 9;
-        fill_rect(cx, rail_y + 42, 2, 16, CYAN_BRIGHT);
-
+        let vw = text_width(vendor, 1);
+        draw_text((ccx as usize).saturating_sub(vw / 2), (ccy as usize) + 150, vendor, MUTED, 1);
         draw_text(
-            28,
-            rail_y + 78,
-            "help   status   hw report   !learn X is a type of Y   !disks   !install N",
-            MUTED,
+            (ccx as usize).saturating_sub(text_width("ARC REACTOR", 1) / 2),
+            (ccy as usize) + 166,
+            "ARC REACTOR",
+            CYAN_DIM,
             1,
         );
 
-        // tiny install hint color
-        draw_text(w.saturating_sub(200), rail_y + 78, "ERASE N", AMBER, 1);
+        // ——— BOTTOM: command bracket (open frame, not filled taskbar) ———
+        let by = h.saturating_sub(88);
+        bracket_frame(20, by, w.saturating_sub(40), 72, 16, CYAN);
+        draw_text(40, by + 12, "ASK", CYAN_BRIGHT, 1);
+        hline_a(78, by + 18, w.saturating_sub(140), CYAN_SOFT, 80);
+        draw_text(40, by + 34, ">", CYAN_BRIGHT, 1);
+        draw_text_bytes(58, by + 34, &self.line[..self.line_len], WHITE, 1);
+        fill_rect(58 + self.line_len * 9, by + 32, 2, 14, CYAN_BRIGHT);
+        draw_text(
+            40,
+            by + 54,
+            "help  status  hw report  !learn X is a type of Y  !disks  !install N",
+            MUTED,
+            1,
+        );
+        draw_text(w.saturating_sub(120), by + 54, "ERASE N", AMBER, 1);
+
+        let _ = self.uptime_ticks;
     }
 }
 
-fn spoke(cx: i32, cy: i32, ox: i32, oy: i32, label: &str, ok: bool) {
-    let x = cx + ox;
-    let y = cy + oy;
-    let col = if ok { CYAN } else { RED };
-    line(cx + ox / 3, cy + oy / 3, x, y, CYAN_DIM, 100);
-    soft_ring(x, y, 16, 2, col, 5);
-    soft_disc(x, y, 4, if ok { GREEN } else { RED });
+fn node_row(x: usize, y: usize, label: &str, ok: bool) {
+    soft_disc(x as i32 + 8, y as i32 + 4, 4, if ok { GREEN } else { RED });
+    soft_ring(x as i32 + 8, y as i32 + 4, 8, 1, if ok { CYAN } else { RED }, 2);
+    hline_a(x + 20, y + 4, 24, CYAN_SOFT, 140);
+    draw_text(x + 50, y, label, WHITE, 1);
+}
+
+fn float_tag(x0: i32, y0: i32, x1: i32, y1: i32, label: &str) {
+    line(x0, y0, x1, y1, CYAN_DIM, 110);
+    soft_disc(x0, y0, 3, CYAN);
     let tw = text_width(label, 1);
-    draw_text((x as usize).saturating_sub(tw / 2), (y as usize) + 22, label, WHITE, 1);
+    draw_text((x0 as usize).saturating_sub(tw / 2), (y0 as usize).saturating_sub(14), label, CYAN_BRIGHT, 1);
 }
 
-fn orbit_readout(x: i32, y: i32, label: &str, value: &str) {
-    draw_text(x as usize, y as usize, label, MUTED, 1);
-    draw_text(x as usize, (y + 14) as usize, value, CYAN_BRIGHT, 1);
-}
-
-fn orbit_num(x: i32, y: i32, label: &str, v: u64, unit: &str) {
-    draw_text(x as usize, y as usize, label, MUTED, 1);
+fn draw_u(x: usize, y: usize, v: u64, color: u32, scale: usize) {
     let mut buf = [0u8; 20];
     let n = u_to_dec(v, &mut buf);
-    draw_text_bytes(x as usize + 48, y as usize, &buf[..n], WHITE, 1);
-    if !unit.is_empty() {
-        draw_text(x as usize + 48 + n * 9 + 4, y as usize, unit, MUTED, 1);
-    }
+    draw_text_bytes(x, y, &buf[..n], color, scale);
+}
+
+fn draw_mib(x: usize, y: usize, mib: u64) {
+    draw_u(x, y, mib, WHITE, 1);
 }
 
 fn u_to_dec(mut v: u64, out: &mut [u8]) -> usize {

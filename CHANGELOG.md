@@ -3,8 +3,8 @@
 ## 0.4.0 — 2026-12-17
 
 ### Changed
-- Instrument face (not a window desktop): hero brand, orbital core, side readouts, command rail
-- Software renderer: alpha blend, soft rings (no GPU shaders — by design for bare metal)
+- JARVIS-style floating HUD: corner brackets (no filled square windows), arc reactor, node lists, segment gauges
+- Software renderer: brackets, soft rings, alpha (no GPU shaders — bare metal by design)
 - Idle loop no longer full-repaints LFB; refresh on input
 
 ## 0.3.0 — 2026-12-17

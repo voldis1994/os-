@@ -315,6 +315,59 @@ pub fn vline(x: usize, y: usize, h: usize, color: u32) {
     }
 }
 
+pub fn hline_a(x: usize, y: usize, w: usize, color: u32, alpha: u32) {
+    for i in 0..w {
+        blend_pixel(x + i, y, color, alpha);
+    }
+}
+
+pub fn vline_a(x: usize, y: usize, h: usize, color: u32, alpha: u32) {
+    for i in 0..h {
+        blend_pixel(x, y + i, color, alpha);
+    }
+}
+
+/// Open corner brackets — JARVIS frame, not a filled window.
+pub fn bracket_frame(x: usize, y: usize, w: usize, h: usize, arm: usize, color: u32) {
+    let arm = arm.min(w / 2).min(h / 2).max(6);
+    let x2 = x + w.saturating_sub(1);
+    let y2 = y + h.saturating_sub(1);
+    // TL
+    hline_a(x, y, arm, color, 220);
+    vline_a(x, y, arm, color, 220);
+    // TR
+    hline_a(x2.saturating_sub(arm - 1), y, arm, color, 220);
+    vline_a(x2, y, arm, color, 220);
+    // BL
+    hline_a(x, y2, arm, color, 220);
+    vline_a(x, y2.saturating_sub(arm - 1), arm, color, 220);
+    // BR
+    hline_a(x2.saturating_sub(arm - 1), y2, arm, color, 220);
+    vline_a(x2, y2.saturating_sub(arm - 1), arm, color, 220);
+}
+
+/// Segmented ring gauge (pct 0..100) — Rainmeter/JARVIS style.
+pub fn seg_gauge(cx: i32, cy: i32, r: i32, pct: i32, color: u32, track: u32) {
+    let pct = pct.clamp(0, 100);
+    let segs = 36;
+    let on = (pct * segs) / 100;
+    for i in 0..segs {
+        // leave a small gap every segment
+        let a0 = i * 10 + 2;
+        let a1 = i * 10 + 8;
+        let col = if i < on { color } else { track };
+        let alpha = if i < on { 230 } else { 70 };
+        for deg in a0..=a1 {
+            let (s, c) = sin_cos_deg(deg);
+            let x0 = cx + (c * r) / 256;
+            let y0 = cy + (s * r) / 256;
+            let x1 = cx + (c * (r + 5)) / 256;
+            let y1 = cy + (s * (r + 5)) / 256;
+            line(x0, y0, x1, y1, col, alpha);
+        }
+    }
+}
+
 /// Soft ring via squared-distance (no per-pixel sqrt).
 pub fn soft_ring(cx: i32, cy: i32, r: i32, thickness: i32, color: u32, glow: u32) {
     let half = thickness.max(1) / 2;
