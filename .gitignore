@@ -1,0 +1,9 @@
+/target/
+/kernel/target/
+/nx/target/
+**/*.rs.bk
+.gdb_history
+artifacts/qemu_*.log
+artifacts/qemu_mon.sock
+*.swp
+.DS_Store
