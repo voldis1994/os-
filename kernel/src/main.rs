@@ -5,13 +5,13 @@ mod ata;
 mod boot_info;
 mod console;
 mod cpuid;
-mod hud;
+mod desktop;
+mod gfx;
 mod installer;
 mod irq;
 mod keyboard;
 mod port;
 mod serial;
-mod vga;
 
 use boot_info::{BootInfo, E820Entry, BOOTINFO_MAGIC};
 use core::panic::PanicInfo;
@@ -34,10 +34,23 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
     }
     serial_println!("K01 GDT inherited / poll input");
     serial_println!("K02 memory map count={}", bi.e820_count);
+    serial_println!(
+        "K02b fb {:#x} {}x{} pitch={} bpp={}",
+        bi.framebuffer_base,
+        bi.framebuffer_width,
+        bi.framebuffer_height,
+        bi.framebuffer_pitch,
+        bi.framebuffer_bpp()
+    );
+
+    if !gfx::init(bi) {
+        serial_println!("K07 WARN: no VBE framebuffer — desktop requires graphics");
+    } else {
+        serial_println!("K07 display LFB ready");
+    }
 
     let usable = sum_usable_mib(bi);
     let vendor = cpuid::vendor();
-    serial_println!("K07 input/display");
     serial_println!("K10 brain online");
     console::init(usable, vendor, bi.boot_disk);
     serial_println!("K11 UI ready");
@@ -47,7 +60,7 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
     loop {
         irq::poll();
         idle = idle.wrapping_add(1);
-        if idle % 50_000 == 0 {
+        if idle % 20_000 == 0 {
             console::tick_redraw();
         }
         unsafe {

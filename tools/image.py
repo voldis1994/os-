@@ -24,8 +24,8 @@ def main() -> None:
         raise SystemExit(f"MBR must be 512 bytes, got {len(mbr)}")
     if len(stage2) != 63 * 512:
         raise SystemExit(f"stage2 must be 63 sectors, got {len(stage2)}")
-    if len(kernel) != 256 * 512:
-        raise SystemExit(f"kernel must be 256 sectors, got {len(kernel)}")
+    if len(kernel) != 512 * 512:
+        raise SystemExit(f"kernel must be 512 sectors, got {len(kernel)}")
 
     size = args.size_mib * 1024 * 1024
     img = bytearray(size)

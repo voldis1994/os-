@@ -4,8 +4,8 @@
 use crate::ata::{self, read_sector, write_sector};
 use crate::serial_println;
 
-/// Sectors to clone: MBR + 63 stage2 + 256 kernel = 320 sectors (160 KiB)
-pub const BOOT_CHAIN_SECTORS: u32 = 320;
+/// Sectors to clone: MBR + 63 stage2 + 512 kernel = 576 sectors (288 KiB)
+pub const BOOT_CHAIN_SECTORS: u32 = 576;
 pub const DATA_LBA: u32 = 2048;
 const GPT_LBA: u32 = 1;
 

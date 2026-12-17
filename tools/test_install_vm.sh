@@ -12,7 +12,7 @@ rm -f "$LOG" "$MON" "$TARGET"
 dd if=/dev/zero of="$TARGET" bs=1M count=256 status=none
 
 qemu-system-x86_64 \
-  -machine pc -cpu qemu64 -m 256M \
+  -machine pc -cpu qemu64 -m 256M -vga std \
   -drive "file=$IMG,format=raw,if=ide,index=0,media=disk" \
   -drive "file=$TARGET,format=raw,if=ide,index=1,media=disk" \
   -boot c \

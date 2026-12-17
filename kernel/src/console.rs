@@ -1,12 +1,12 @@
-//! Console line editor + command dispatch. Empty Enter = ignore (no reboot).
+//! Console + desktop dispatch. Empty Enter never reboots.
 
 use crate::ata;
-use crate::hud::HudState;
+use crate::desktop::Desktop;
 use crate::installer::{self, InstallError};
 use crate::keyboard::KeyEvent;
 use crate::{cpuid, serial_println};
 
-static mut HUD: HudState = HudState::new();
+static mut DESK: Desktop = Desktop::new();
 static mut FACT_SUBJ: [u8; 32] = [0; 32];
 static mut FACT_OBJ: [u8; 32] = [0; 32];
 static mut FACT_LEN_S: usize = 0;
@@ -15,84 +15,91 @@ static mut HAS_FACT: bool = false;
 static mut BOOT_DISK_ATA: usize = 0;
 static mut PENDING_INSTALL: Option<usize> = None;
 
-pub fn hud() -> &'static mut HudState {
-    unsafe { &mut *(&raw mut HUD) }
+pub fn desk() -> &'static mut Desktop {
+    unsafe { &mut *(&raw mut DESK) }
 }
 
 pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
     ata::init();
-    // BIOS 0x80 → first ATA we found (best effort)
     let ata_idx = if boot_disk_bios >= 0x80 {
         (boot_disk_bios - 0x80) as usize
     } else {
         0
     };
     unsafe {
-        BOOT_DISK_ATA = ata_idx.min(ata::drives().len().saturating_sub(1));
+        BOOT_DISK_ATA = if ata::drives().is_empty() {
+            0
+        } else {
+            ata_idx.min(ata::drives().len() - 1)
+        };
     }
 
-    let h = hud();
-    h.e820_usable_mib = e820_mib;
-    h.cpu_vendor = vendor;
-    h.brain_ok = true;
-    h.disk_count = ata::drives().len() as u32;
-    h.push_log("K11 UI ready — USB INSTALLER / recovery");
-    h.push_log("help | !disks | !install NUM | hw report");
-    h.push_log("!learn oak is a type of tree");
-    crate::hud::draw(h);
+    let d = desk();
+    d.e820_mib = e820_mib;
+    d.cpu_vendor = vendor;
+    d.brain_ok = true;
+    d.disk_count = ata::drives().len() as u32;
+    // rough RAM usage gauge for UI (kernel+fb reserve), not fake sensors
+    d.ram_pct = if e820_mib > 0 {
+        ((32u64 * 100) / e820_mib).min(100) as i32
+    } else {
+        0
+    };
+    d.push_log("Desktop online — NEURO-X GENESIS");
+    d.push_log("help | !disks | !install NUM | hw report");
+    d.push_log("!learn oak is a type of tree");
+    d.draw();
 }
 
 pub fn on_key(ev: KeyEvent) {
-    let h = hud();
-    h.key_count = h.key_count.wrapping_add(1);
+    let d = desk();
+    d.key_count = d.key_count.wrapping_add(1);
     match ev {
         KeyEvent::Char(c) => {
-            if h.line_len < h.line.len() {
-                h.line[h.line_len] = c;
-                h.line_len += 1;
+            if d.line_len < d.line.len() {
+                d.line[d.line_len] = c;
+                d.line_len += 1;
             } else {
-                h.push_log("Input too long.");
+                d.push_log("Input too long.");
             }
         }
         KeyEvent::Backspace => {
-            if h.line_len > 0 {
-                h.line_len -= 1;
-                h.line[h.line_len] = 0;
+            if d.line_len > 0 {
+                d.line_len -= 1;
+                d.line[d.line_len] = 0;
             }
         }
         KeyEvent::Escape => {
-            h.line = [0; 72];
-            h.line_len = 0;
+            d.line = [0; 72];
+            d.line_len = 0;
             unsafe {
                 PENDING_INSTALL = None;
             }
-            h.push_log("Cancelled.");
+            d.push_log("Cancelled.");
         }
         KeyEvent::Enter => {
-            if h.line_len == 0 {
-                // empty — ignore (never reboot)
-            } else {
+            if d.line_len > 0 {
                 let mut tmp = [0u8; 72];
-                tmp[..h.line_len].copy_from_slice(&h.line[..h.line_len]);
-                let line = core::str::from_utf8(&tmp[..h.line_len]).unwrap_or("");
+                tmp[..d.line_len].copy_from_slice(&d.line[..d.line_len]);
+                let line = core::str::from_utf8(&tmp[..d.line_len]).unwrap_or("");
                 dispatch(line);
-                h.line = [0; 72];
-                h.line_len = 0;
+                d.line = [0; 72];
+                d.line_len = 0;
             }
         }
         KeyEvent::Other => {}
     }
-    h.uptime_ticks = crate::irq::ticks();
-    h.events_per_sec = crate::irq::key_events() as u32;
-    h.disk_count = ata::drives().len() as u32;
-    crate::hud::draw(h);
+    d.uptime_ticks = crate::irq::ticks();
+    d.events = crate::irq::key_events() as u32;
+    d.disk_count = ata::drives().len() as u32;
+    d.mark_dirty();
+    d.draw_if_dirty();
 }
 
 fn dispatch(line: &str) {
-    let h = hud();
+    let d = desk();
     serial_println!("CMD: {line}");
 
-    // Pending destructive confirm
     if let Some(target) = unsafe { PENDING_INSTALL } {
         if let Some(n) = parse_erase(line) {
             if n == target {
@@ -101,76 +108,70 @@ fn dispatch(line: &str) {
                 }
                 do_install(target);
             } else {
-                h.push_log("ERASE number mismatch. Cancelled.");
+                d.push_log("ERASE number mismatch. Cancelled.");
                 unsafe {
                     PENDING_INSTALL = None;
                 }
             }
             return;
         }
-        h.push_log("Type ERASE N to confirm, or ESC to cancel.");
+        d.push_log("Type ERASE N to confirm, or ESC.");
         return;
     }
 
     if eq_ignore(line, "help") || eq_ignore(line, "!help") {
-        h.push_log("!disks  !install NUM  status  hw report");
-        h.push_log("!learn X is a type of Y | Is X a type of Y?");
-        h.push_log("system reboot (explicit only)");
+        d.push_log("!disks  !install NUM  status  hw report");
+        d.push_log("!learn X is a type of Y | Is X a type of Y?");
         return;
     }
     if eq_ignore(line, "status") || eq_ignore(line, "!version") {
-        h.push_log(nx::VERSION);
-        h.push_log("Mode: USB installer / recovery");
+        d.push_log(nx::VERSION);
+        d.push_log("Mode: graphical desktop / installer");
         return;
     }
     if eq_ignore(line, "!disks") || eq_ignore(line, "disks") {
         installer::list_disks_log(|s| {
-            hud().push_log(s);
+            desk().push_log(s);
         });
         return;
     }
     if let Some(n) = parse_install(line) {
         let drives = ata::drives();
         if n >= drives.len() {
-            h.push_log("Invalid target. Use !disks.");
+            d.push_log("Invalid target. Use !disks.");
             return;
         }
         let src = unsafe { BOOT_DISK_ATA };
         if n == src {
-            h.push_log("Refusing install onto boot/USB disk.");
+            d.push_log("Refusing install onto boot/USB disk.");
             return;
         }
         if installer::is_gpt(n) {
-            h.push_log("GPT disks refused. Use MBR target.");
+            d.push_log("GPT disks refused. Use MBR target.");
             return;
         }
-        let mib = drives[n].size_mib();
-        h.push_log("TARGET will be ERASED. Type ERASE N");
-        push_mib(h, mib);
+        d.push_log("TARGET will be ERASED. Type ERASE N");
+        push_mib(d, drives[n].size_mib());
         unsafe {
             PENDING_INSTALL = Some(n);
         }
         return;
     }
     if eq_ignore(line, "hw report") || eq_ignore(line, "!cpu") || eq_ignore(line, "cpu") {
-        let mut buf = [0u8; 78];
-        let v = core::str::from_utf8(&h.cpu_vendor).unwrap_or("?");
-        let msg = b"CPU vendor: ";
-        let mut n = 0;
-        buf[n..n + msg.len()].copy_from_slice(msg);
-        n += msg.len();
+        let v = core::str::from_utf8(&d.cpu_vendor).unwrap_or("?");
+        let mut buf = [0u8; 64];
+        let p = b"CPU ";
+        buf[..4].copy_from_slice(p);
         let vb = v.as_bytes();
-        let take = vb.len().min(60);
-        buf[n..n + take].copy_from_slice(&vb[..take]);
-        n += take;
-        if let Ok(s) = core::str::from_utf8(&buf[..n]) {
-            h.push_log(s);
+        let take = vb.len().min(50);
+        buf[4..4 + take].copy_from_slice(&vb[..take]);
+        if let Ok(s) = core::str::from_utf8(&buf[..4 + take]) {
+            d.push_log(s);
         }
         return;
     }
     if eq_ignore(line, "system reboot") {
-        h.push_log("Reboot requested");
-        serial_println!("system reboot requested");
+        d.push_log("Reboot requested");
         unsafe {
             crate::port::outb(0x64, 0xFE);
         }
@@ -180,53 +181,53 @@ fn dispatch(line: &str) {
     }
     if let Some((s, o)) = parse_learn(line) {
         store_fact(s, o);
-        h.push_log("New relation learned (user premise).");
+        d.push_log("New relation learned (user premise).");
         return;
     }
     if let Some((s, o)) = parse_ask(line) {
         if fact_matches(s, o) {
-            h.push_log("Yes — proven from stored premise.");
+            d.push_log("Yes — proven from stored premise.");
         } else if has_subject(s) {
-            h.push_log("No match for that object.");
+            d.push_log("No match for that object.");
         } else {
-            h.push_log("Unknown: no proof in current memory.");
+            d.push_log("Unknown: no proof in current memory.");
         }
         return;
     }
-    h.push_log("Statement not understood.");
+    d.push_log("Statement not understood.");
 }
 
 fn do_install(target: usize) {
-    let h = hud();
+    let d = desk();
     let src = unsafe { BOOT_DISK_ATA };
-    h.push_log("Installing and verifying...");
-    crate::hud::draw(h);
+    d.push_log("Installing and verifying...");
+    d.draw();
     match installer::install(src, target) {
         Ok(()) => {
-            h.push_log("INSTALL COMPLETE.");
-            h.push_log("Power off, remove USB, boot disk.");
-            h.brain_ok = true;
-            h.last_error = false;
+            d.push_log("INSTALL COMPLETE.");
+            d.push_log("Power off, remove USB, boot disk.");
+            d.brain_ok = true;
+            d.last_error = false;
         }
         Err(InstallError::GptRefused) => {
-            h.push_log("GPT disks refused.");
-            h.last_error = true;
+            d.push_log("GPT disks refused.");
+            d.last_error = true;
         }
         Err(InstallError::SameDisk) => {
-            h.push_log("Cannot install onto source disk.");
-            h.last_error = true;
+            d.push_log("Cannot install onto source.");
+            d.last_error = true;
         }
         Err(InstallError::TooSmall) => {
-            h.push_log("Target too small.");
-            h.last_error = true;
+            d.push_log("Target too small.");
+            d.last_error = true;
         }
         Err(InstallError::VerifyFail) => {
-            h.push_log("INSTALL FAILED — verify error.");
-            h.last_error = true;
+            d.push_log("INSTALL FAILED — verify.");
+            d.last_error = true;
         }
         Err(_) => {
-            h.push_log("INSTALL FAILED OR UNSUPPORTED DISK.");
-            h.last_error = true;
+            d.push_log("INSTALL FAILED OR UNSUPPORTED.");
+            d.last_error = true;
         }
     }
 }
@@ -262,14 +263,14 @@ fn parse_usize(s: &str) -> Option<usize> {
     Some(n)
 }
 
-fn push_mib(h: &mut HudState, mib: u64) {
+fn push_mib(d: &mut Desktop, mib: u64) {
     let mut buf = [0u8; 40];
     let prefix = b"Size MiB=";
     buf[..prefix.len()].copy_from_slice(prefix);
     let mut n = prefix.len();
     n += write_u64_into(&mut buf[n..], mib);
     if let Ok(s) = core::str::from_utf8(&buf[..n]) {
-        h.push_log(s);
+        d.push_log(s);
     }
 }
 
@@ -295,12 +296,10 @@ fn write_u64_into(out: &mut [u8], mut v: u64) -> usize {
 }
 
 fn eq_ignore(a: &str, b: &str) -> bool {
-    if a.len() != b.len() {
-        return false;
-    }
-    a.bytes()
-        .zip(b.bytes())
-        .all(|(x, y)| x.to_ascii_lowercase() == y.to_ascii_lowercase())
+    a.len() == b.len()
+        && a.bytes()
+            .zip(b.bytes())
+            .all(|(x, y)| x.to_ascii_lowercase() == y.to_ascii_lowercase())
 }
 
 fn parse_learn(line: &str) -> Option<(&str, &str)> {
@@ -349,10 +348,7 @@ fn store_fact(s: &str, o: &str) {
 
 fn fact_matches(s: &str, o: &str) -> bool {
     unsafe {
-        if !HAS_FACT {
-            return false;
-        }
-        &FACT_SUBJ[..FACT_LEN_S] == s.as_bytes() && &FACT_OBJ[..FACT_LEN_O] == o.as_bytes()
+        HAS_FACT && &FACT_SUBJ[..FACT_LEN_S] == s.as_bytes() && &FACT_OBJ[..FACT_LEN_O] == o.as_bytes()
     }
 }
 
@@ -361,8 +357,9 @@ fn has_subject(s: &str) -> bool {
 }
 
 pub fn tick_redraw() {
-    let h = hud();
-    h.uptime_ticks = crate::irq::ticks();
-    crate::hud::draw(h);
+    let d = desk();
+    d.uptime_ticks = crate::irq::ticks();
+    d.mark_dirty();
+    d.draw_if_dirty();
     let _ = cpuid::vendor();
 }

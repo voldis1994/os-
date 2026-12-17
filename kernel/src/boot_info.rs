@@ -20,6 +20,13 @@ pub struct BootInfo {
 
 pub const BOOTINFO_MAGIC: u32 = 0x4E58_4249; // NXBI
 
+impl BootInfo {
+    /// VBE bpp stored in `framebuffer_format` by stage2.
+    pub fn framebuffer_bpp(&self) -> u32 {
+        self.framebuffer_format
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct E820Entry {

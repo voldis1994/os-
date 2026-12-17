@@ -36,7 +36,7 @@ python3 - <<PY
 from pathlib import Path
 p = Path("$OUT/kernel.bin")
 data = p.read_bytes()
-need = 256 * 512
+need = 512 * 512
 if len(data) > need:
     raise SystemExit(f"kernel too large: {len(data)} > {need}")
 p.write_bytes(data + b"\x00" * (need - len(data)))

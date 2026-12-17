@@ -8,7 +8,7 @@ MON="$ROOT/artifacts/qemu_mon.sock"
 rm -f "$LOG" "$MON"
 
 qemu-system-x86_64 \
-  -machine pc -cpu qemu64 -m 256M \
+  -machine pc -cpu qemu64 -m 256M -vga std \
   -drive "file=$IMG,format=raw,if=ide" -boot c \
   -serial "file:$LOG" -display none \
   -no-reboot -no-shutdown \
