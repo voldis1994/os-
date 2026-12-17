@@ -359,7 +359,7 @@ fn has_subject(s: &str) -> bool {
 pub fn tick_redraw() {
     let d = desk();
     d.uptime_ticks = crate::irq::ticks();
-    d.mark_dirty();
-    d.draw_if_dirty();
-    let _ = cpuid::vendor();
+    d.events = crate::irq::key_events() as u32;
+    // Do not full-repaint on the idle timer — software LFB redraw takes too long
+    // and mid-frame captures look broken. Live refresh happens on key input.
 }

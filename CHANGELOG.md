@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2026-12-17
+
+### Changed
+- Modern desktop layout: app bar, glass-style rounded cards, soft glow core, Ask field
+- Software renderer: alpha blend, soft rings, banded gradient (no GPU shaders)
+- Idle loop no longer full-repaints LFB (avoids torn frames); refresh on input
+
 ## 0.3.0 — 2026-12-17
 
 ### Added

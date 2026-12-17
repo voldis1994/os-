@@ -1,8 +1,9 @@
-//! JARVIS-style working desktop — cyan HUD on black, real system data only.
+//! Modern cyan HUD desktop — soft panels, glow core, real data only.
 
 use crate::gfx::{
-    self, arc_gauge, circle, draw_text, draw_text_bytes, fill_circle, fill_rect, hline, line,
-    rect_outline, vline, BLACK, CYAN, CYAN_BRIGHT, CYAN_DIM, GREEN, PANEL, RED, WHITE, YELLOW,
+    self, draw_text, draw_text_bytes, fill_rect, fill_rect_alpha, gauge_arc, hline, line,
+    panel_rounded, soft_disc, soft_ring, text_width, AMBER, BG0, CYAN, CYAN_BRIGHT, CYAN_DIM,
+    CYAN_SOFT, GREEN, MUTED, PANEL, PANEL2, RED, WHITE,
 };
 
 pub struct Desktop {
@@ -83,204 +84,177 @@ impl Desktop {
         }
         let w = gfx::fb().width;
         let h = gfx::fb().height;
-        gfx::clear(BLACK);
+        gfx::clear_gradient();
 
-        // subtle grid
-        let mut gy = 40;
-        while gy < h {
-            hline(0, gy, w, 0x00_01_06_0C);
-            gy += 40;
-        }
-        let mut gx = 40;
-        while gx < w {
-            vline(gx, 0, h, 0x00_01_06_0C);
-            gx += 40;
-        }
+        // ——— Top app bar (modern, flat) ———
+        fill_rect(0, 0, w, 56, PANEL);
+        hline(0, 56, w, CYAN_SOFT);
+        draw_text(28, 18, "NEURO-X", CYAN_BRIGHT, 2);
+        draw_text(28 + text_width("NEURO-X", 2) + 16, 24, "Genesis", MUTED, 1);
+        // status pill
+        let pill_x = w.saturating_sub(160);
+        pill(pill_x, 16, 132, 24, if self.online { GREEN } else { AMBER });
+        draw_text(
+            pill_x + 18,
+            22,
+            if self.online { "Online" } else { "Offline" },
+            WHITE,
+            1,
+        );
+        draw_text(w.saturating_sub(300), 24, "Desktop 0.4", MUTED, 1);
 
-        // Top bar
-        fill_rect(0, 0, w, 36, PANEL);
-        hline(0, 36, w, CYAN_DIM);
-        draw_text(16, 10, "NEURO-X  GENESIS", CYAN_BRIGHT, 2);
-        draw_text(w.saturating_sub(220), 12, "NX-DESKTOP 0.2", CYAN_DIM, 1);
-        if self.online {
-            draw_text(w.saturating_sub(90), 12, "ONLINE", GREEN, 1);
-        } else {
-            draw_text(w.saturating_sub(90), 12, "OFFLINE", YELLOW, 1);
-        }
-
-        // Left system column
-        panel(16, 52, 200, 280, "SYSTEM");
+        // ——— Left card: System ———
+        panel_rounded(24, 80, 260, 320, 16, PANEL, CYAN_DIM);
+        draw_text(44, 96, "System", CYAN_BRIGHT, 1);
+        draw_text(44, 118, "Processor", MUTED, 1);
         let vendor = core::str::from_utf8(&self.cpu_vendor).unwrap_or("CPU");
-        draw_text(28, 78, "CPU", CYAN_DIM, 1);
-        draw_text(28, 92, vendor, CYAN, 1);
+        draw_text(44, 134, vendor, WHITE, 1);
 
-        // RAM gauge
-        let cx = 116i32;
-        let cy = 180i32;
-        arc_gauge(cx, cy, 48, self.ram_pct, CYAN_BRIGHT, CYAN_DIM);
-        circle(cx, cy, 36, CYAN_DIM);
-        draw_text(98, 172, "RAM", CYAN_DIM, 1);
-        draw_mib(88, 188, self.e820_mib);
+        // RAM soft gauge
+        gauge_arc(154, 230, 56, self.ram_pct, CYAN_BRIGHT, CYAN_SOFT);
+        soft_disc(154, 230, 28, PANEL2);
+        draw_text(136, 222, "RAM", MUTED, 1);
+        draw_mib_centered(154, 238, self.e820_mib);
 
-        draw_text(28, 250, "DISKS", CYAN_DIM, 1);
-        draw_u32(90, 250, self.disk_count, CYAN);
-        draw_text(28, 270, "KEYS", CYAN_DIM, 1);
-        draw_u64(90, 270, self.key_count, CYAN);
-        draw_text(28, 290, "TICK", CYAN_DIM, 1);
-        draw_u64(90, 290, self.uptime_ticks, CYAN_DIM);
+        metric_row(44, 310, "Disks", self.disk_count as u64);
+        metric_row(44, 336, "Keys", self.key_count);
+        metric_row(44, 362, "Uptime", self.uptime_ticks / 1000);
 
-        // Center arc-reactor / brain
-        let ccx = (w as i32) / 2;
-        let ccy = (h as i32) / 2 - 20;
-        circle(ccx, ccy, 110, CYAN_DIM);
-        circle(ccx, ccy, 95, CYAN);
-        circle(ccx, ccy, 78, CYAN_DIM);
-        circle(ccx, ccy, 60, CYAN);
-        circle(ccx, ccy, 42, CYAN_DIM);
-        fill_circle(ccx, ccy, 18, CYAN_BRIGHT);
-        fill_circle(ccx, ccy, 8, WHITE);
+        // ——— Right card: Actions ———
+        let rx = w.saturating_sub(284);
+        panel_rounded(rx, 80, 260, 260, 16, PANEL, CYAN_DIM);
+        draw_text(rx + 20, 96, "Actions", CYAN_BRIGHT, 1);
+        draw_text(rx + 20, 124, "Event rate", MUTED, 1);
+        draw_u(rx + 20, 142, self.events as u64, CYAN_BRIGHT, 2);
+        draw_text(rx + 20 + 8 * 9 * 2, 150, "/s", MUTED, 1);
 
-        // rotating ticks (based on uptime)
-        let phase = (self.uptime_ticks / 8) % 36;
+        // modern spark bars
+        for i in 0..20u64 {
+            let bar_h = (((self.uptime_ticks / 4 + i * 11) % 48) as usize) + 6;
+            let bx = rx + 20 + i as usize * 11;
+            fill_rect_alpha(bx, 220 - bar_h, 7, bar_h, CYAN, 160);
+            fill_rect(bx, 220 - 3, 7, 3, CYAN_BRIGHT);
+        }
+
+        draw_text(rx + 20, 236, "Install to disk", MUTED, 1);
+        draw_text(rx + 20, 254, "!disks   !install N", WHITE, 1);
+        draw_text(rx + 20, 274, "Confirm: ERASE N", AMBER, 1);
+
+        // ——— Center core (soft glow rings) ———
+        let ccx = w as i32 / 2;
+        let ccy = h as i32 / 2 - 20;
+        soft_ring(ccx, ccy, 110, 3, CYAN_SOFT, 14);
+        soft_ring(ccx, ccy, 82, 2, CYAN, 10);
+        soft_ring(ccx, ccy, 52, 3, CYAN_BRIGHT, 8);
+        soft_disc(ccx, ccy, 14, CYAN);
+        soft_disc(ccx, ccy, 6, WHITE);
+
+        // sparse orbital ticks (keep draw cheap)
+        let phase = ((self.uptime_ticks / 8) % 36) as i32;
         for i in 0..36 {
-            let deg = (i * 10 + phase as i32) % 360;
+            let deg = (i * 10 + phase) % 360;
             let (s, c) = sin_cos(deg);
-            let r0 = 100;
-            let r1 = if i % 3 == 0 { 110 } else { 105 };
+            let r0 = 98;
+            let r1 = if i % 3 == 0 { 108 } else { 102 };
             let x0 = ccx + (c * r0) / 256;
             let y0 = ccy + (s * r0) / 256;
             let x1 = ccx + (c * r1) / 256;
             let y1 = ccy + (s * r1) / 256;
-            line(x0, y0, x1, y1, if i as u64 == phase { CYAN_BRIGHT } else { CYAN_DIM });
+            let a = if i == 0 { 230 } else { 80 };
+            line(x0, y0, x1, y1, CYAN_BRIGHT, a);
         }
 
-        // Brain nodes around core
-        node(ccx - 150, ccy - 70, "LANG", self.brain_ok);
-        node(ccx + 150, ccy - 70, "MEMORY", self.brain_ok);
-        node(ccx - 150, ccy + 70, "LOGIC", self.brain_ok);
-        node(ccx + 150, ccy + 70, "GOAL", self.brain_ok);
-        node(ccx, ccy - 140, "LEARN", self.brain_ok);
-        node(ccx, ccy + 140, "SELF", !self.last_error);
-        // spokes
-        line(ccx - 130, ccy - 60, ccx - 50, ccy - 20, CYAN_DIM);
-        line(ccx + 130, ccy - 60, ccx + 50, ccy - 20, CYAN_DIM);
-        line(ccx - 130, ccy + 60, ccx - 50, ccy + 20, CYAN_DIM);
-        line(ccx + 130, ccy + 60, ccx + 50, ccy + 20, CYAN_DIM);
-        line(ccx, ccy - 120, ccx, ccy - 55, CYAN_DIM);
-        line(ccx, ccy + 120, ccx, ccy + 55, CYAN_DIM);
+        // hex nodes — keep clear of console / status
+        node(ccx - 190, ccy - 70, "Lang", self.brain_ok);
+        node(ccx + 190, ccy - 70, "Memory", self.brain_ok);
+        node(ccx - 190, ccy + 70, "Logic", self.brain_ok);
+        node(ccx + 190, ccy + 70, "Goal", self.brain_ok);
+        node(ccx, ccy - 148, "Learn", self.brain_ok);
+        node(ccx, ccy + 128, "Self", !self.last_error);
+
+        line(ccx - 168, ccy - 60, ccx - 52, ccy - 22, CYAN_DIM, 110);
+        line(ccx + 168, ccy - 60, ccx + 52, ccy - 22, CYAN_DIM, 110);
+        line(ccx - 168, ccy + 60, ccx - 52, ccy + 22, CYAN_DIM, 110);
+        line(ccx + 168, ccy + 60, ccx + 52, ccy + 22, CYAN_DIM, 110);
+        line(ccx, ccy - 126, ccx, ccy - 58, CYAN_DIM, 110);
+        line(ccx, ccy + 106, ccx, ccy + 58, CYAN_DIM, 110);
 
         let st = if self.last_error {
-            "ERROR"
-        } else if self.brain_ok {
-            "CORE OK"
+            "Attention"
         } else {
-            "BUSY"
+            "Core ready"
         };
         let stc = if self.last_error { RED } else { GREEN };
-        draw_text((ccx as usize).saturating_sub(28), (ccy as usize) + 155, st, stc, 1);
+        let stw = text_width(st, 1);
+        // status chip under Self, above console
+        let chip_w = stw + 24;
+        let chip_x = (ccx as usize).saturating_sub(chip_w / 2);
+        let chip_y = (ccy as usize) + 168;
+        panel_rounded(chip_x, chip_y, chip_w, 22, 8, PANEL2, stc);
+        draw_text(chip_x + 12, chip_y + 6, st, stc, 1);
 
-        // Right panel — ops
-        let rx = w.saturating_sub(216);
-        panel(rx, 52, 200, 200, "OPS");
-        draw_text(rx + 12, 78, "EVENT FLOW", CYAN_DIM, 1);
-        draw_u32(rx + 12, 96, self.events, CYAN_BRIGHT);
-        draw_text(rx + 80, 96, "/s", CYAN_DIM, 1);
-        // spark bars from ticks
-        for i in 0..24u64 {
-            let bar_h = (((self.uptime_ticks / 3 + i * 7) % 40) as usize) + 4;
-            fill_rect(rx + 12 + i as usize * 7, 160 - bar_h, 4, bar_h, CYAN);
-        }
-        draw_text(rx + 12, 170, "INSTALLER", CYAN_DIM, 1);
-        draw_text(rx + 12, 186, "!disks  !install N", CYAN, 1);
-        draw_text(rx + 12, 202, "ERASE N to confirm", YELLOW, 1);
-
-        // Console log panel
-        let log_y = h.saturating_sub(210);
-        panel(16, log_y, w.saturating_sub(32), 120, "CONSOLE");
-        for i in 0..self.log_rows {
+        // ——— Console card ———
+        let log_y = h.saturating_sub(200);
+        panel_rounded(24, log_y, w.saturating_sub(48), 100, 14, PANEL, CYAN_DIM);
+        draw_text(44, log_y + 14, "Console", CYAN_BRIGHT, 1);
+        for i in 0..self.log_rows.min(5) {
             draw_text_bytes(
-                28,
-                log_y + 28 + i * 12,
+                44,
+                log_y + 36 + i * 12,
                 &self.log[i][..self.log_len[i]],
-                CYAN_DIM,
+                MUTED,
                 1,
             );
         }
 
-        // Input bar
-        let iy = h.saturating_sub(48);
-        fill_rect(0, iy, w, 48, PANEL);
-        hline(0, iy, w, CYAN);
-        draw_text(16, iy + 16, "ASK>", CYAN_BRIGHT, 2);
-        draw_text_bytes(80, iy + 20, &self.line[..self.line_len], WHITE, 1);
-        // cursor
-        let cx_in = 80 + self.line_len * 9;
-        fill_rect(cx_in, iy + 18, 8, 14, CYAN_BRIGHT);
-        draw_text(16, iy + 36, "help | status | hw report | !learn X is a type of Y", CYAN_DIM, 1);
+        // ——— Ask bar ———
+        let iy = h.saturating_sub(72);
+        fill_rect(0, iy, w, 72, PANEL2);
+        hline(0, iy, w, CYAN_SOFT);
+        draw_text(28, iy + 18, "Ask", CYAN_BRIGHT, 1);
+        // input field
+        panel_rounded(80, iy + 12, w.saturating_sub(120), 32, 10, BG0, CYAN_DIM);
+        draw_text_bytes(96, iy + 20, &self.line[..self.line_len], WHITE, 1);
+        let cx = 96 + self.line_len * 9;
+        fill_rect_alpha(cx, iy + 18, 2, 18, CYAN_BRIGHT, 255);
+        draw_text(
+            28,
+            iy + 52,
+            "help   status   hw report   !learn X is a type of Y   !disks",
+            MUTED,
+            1,
+        );
     }
 }
 
-fn panel(x: usize, y: usize, w: usize, h: usize, title: &str) {
-    fill_rect(x, y, w, h, PANEL);
-    rect_outline(x, y, w, h, CYAN_DIM);
-    // corner ticks
-    hline(x, y, 12, CYAN);
-    vline(x, y, 12, CYAN);
-    hline(x + w - 12, y, 12, CYAN);
-    vline(x + w - 1, y, 12, CYAN);
-    draw_text(x + 10, y + 8, title, CYAN_BRIGHT, 1);
+fn pill(x: usize, y: usize, w: usize, h: usize, accent: u32) {
+    panel_rounded(x, y, w, h, h / 2, PANEL2, accent);
 }
 
 fn node(x: i32, y: i32, label: &str, ok: bool) {
     let col = if ok { CYAN } else { RED };
-    circle(x, y, 22, col);
-    circle(x, y, 16, CYAN_DIM);
-    fill_circle(x, y, 4, if ok { GREEN } else { RED });
-    let lx = (x as usize).saturating_sub(label.len() * 4);
-    draw_text(lx, (y as usize) + 28, label, CYAN_BRIGHT, 1);
+    soft_ring(x, y, 20, 2, col, 6);
+    soft_disc(x, y, 5, if ok { GREEN } else { RED });
+    let tw = text_width(label, 1);
+    draw_text((x as usize).saturating_sub(tw / 2), (y as usize) + 28, label, WHITE, 1);
 }
 
-fn sin_cos(deg: i32) -> (i32, i32) {
-    gfx_sin_cos(deg)
+fn metric_row(x: usize, y: usize, label: &str, v: u64) {
+    draw_text(x, y, label, MUTED, 1);
+    draw_u(x + 100, y, v, WHITE, 1);
 }
 
-fn gfx_sin_cos(mut deg: i32) -> (i32, i32) {
-    deg %= 360;
-    if deg < 0 {
-        deg += 360;
-    }
-    static SIN90: [i32; 91] = [
-        0, 4, 9, 13, 18, 22, 27, 31, 36, 40, 44, 49, 53, 58, 62, 66, 71, 75, 79, 83, 88, 92, 96,
-        100, 104, 108, 112, 116, 120, 124, 128, 132, 136, 139, 143, 147, 150, 154, 158, 161, 165,
-        168, 171, 175, 178, 181, 184, 187, 190, 193, 196, 199, 202, 204, 207, 210, 212, 215, 217,
-        219, 222, 224, 226, 228, 230, 232, 234, 236, 237, 239, 241, 242, 243, 245, 246, 247, 248,
-        249, 250, 251, 252, 253, 253, 254, 254, 255, 255, 255, 255, 255, 256,
-    ];
-    match deg {
-        0..=90 => (SIN90[deg as usize], SIN90[(90 - deg) as usize]),
-        91..=180 => (SIN90[(180 - deg) as usize], -SIN90[(deg - 90) as usize]),
-        181..=270 => (-SIN90[(deg - 180) as usize], -SIN90[(270 - deg) as usize]),
-        _ => (-SIN90[(360 - deg) as usize], SIN90[(deg - 270) as usize]),
-    }
-}
-
-fn draw_u32(x: usize, y: usize, v: u32, color: u32) {
-    let mut buf = [0u8; 12];
-    let n = u_to_dec(v as u64, &mut buf);
-    draw_text_bytes(x, y, &buf[..n], color, 1);
-}
-
-fn draw_u64(x: usize, y: usize, v: u64, color: u32) {
+fn draw_u(x: usize, y: usize, v: u64, color: u32, scale: usize) {
     let mut buf = [0u8; 20];
     let n = u_to_dec(v, &mut buf);
-    draw_text_bytes(x, y, &buf[..n], color, 1);
+    draw_text_bytes(x, y, &buf[..n], color, scale);
 }
 
-fn draw_mib(x: usize, y: usize, mib: u64) {
-    let mut buf = [0u8; 24];
+fn draw_mib_centered(cx: i32, y: usize, mib: u64) {
+    let mut buf = [0u8; 16];
     let n = u_to_dec(mib, &mut buf);
-    draw_text_bytes(x, y, &buf[..n], CYAN_BRIGHT, 1);
-    draw_text(x + n * 9, y, " MiB", CYAN_DIM, 1);
+    let tw = n * 9;
+    draw_text_bytes((cx as usize).saturating_sub(tw / 2), y, &buf[..n], WHITE, 1);
 }
 
 fn u_to_dec(mut v: u64, out: &mut [u8]) -> usize {
@@ -299,4 +273,24 @@ fn u_to_dec(mut v: u64, out: &mut [u8]) -> usize {
         out[i] = tmp[n - 1 - i];
     }
     n
+}
+
+fn sin_cos(mut deg: i32) -> (i32, i32) {
+    deg %= 360;
+    if deg < 0 {
+        deg += 360;
+    }
+    static SIN90: [i32; 91] = [
+        0, 4, 9, 13, 18, 22, 27, 31, 36, 40, 44, 49, 53, 58, 62, 66, 71, 75, 79, 83, 88, 92, 96,
+        100, 104, 108, 112, 116, 120, 124, 128, 132, 136, 139, 143, 147, 150, 154, 158, 161, 165,
+        168, 171, 175, 178, 181, 184, 187, 190, 193, 196, 199, 202, 204, 207, 210, 212, 215, 217,
+        219, 222, 224, 226, 228, 230, 232, 234, 236, 237, 239, 241, 242, 243, 245, 246, 247, 248,
+        249, 250, 251, 252, 253, 253, 254, 254, 255, 255, 255, 255, 255, 256,
+    ];
+    match deg {
+        0..=90 => (SIN90[deg as usize], SIN90[(90 - deg) as usize]),
+        91..=180 => (SIN90[(180 - deg) as usize], -SIN90[(deg - 90) as usize]),
+        181..=270 => (-SIN90[(deg - 180) as usize], -SIN90[(270 - deg) as usize]),
+        _ => (-SIN90[(360 - deg) as usize], SIN90[(deg - 270) as usize]),
+    }
 }

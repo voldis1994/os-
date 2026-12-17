@@ -60,7 +60,7 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
     loop {
         irq::poll();
         idle = idle.wrapping_add(1);
-        if idle % 20_000 == 0 {
+        if idle % 200_000 == 0 {
             console::tick_redraw();
         }
         unsafe {
