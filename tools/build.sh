@@ -25,8 +25,11 @@ print(f"stage2 padded to {need}")
 PY
 
 echo "==> Build kernel"
-export RUSTFLAGS="-C link-arg=-T${ROOT}/linker/kernel.ld -C relocation-model=static -C soft-float"
-cargo build -p nx-kernel --release --target x86_64-unknown-none
+# RUSTFLAGS must NOT leak into host `cargo test` (breaks libc-linked bins)
+(
+  export RUSTFLAGS="-C link-arg=-T${ROOT}/linker/kernel.ld -C relocation-model=static"
+  cargo build -p nx-kernel --release --target x86_64-unknown-none
+)
 KERNEL_ELF="$ROOT/target/x86_64-unknown-none/release/nx-kernel"
 objcopy -O binary "$KERNEL_ELF" "$OUT/kernel.bin"
 python3 - <<PY

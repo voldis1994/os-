@@ -1,39 +1,41 @@
 # NEURO-X GENESIS
 
-Bare-metal **x86-64 AI operating system** — no LLM, no cloud AI API, no Windows/Linux runtime on the target.
+Bare-metal **x86-64 AI operating system** — no LLM, no cloud AI API, no Windows/Linux as the target runtime.
 
-Primary target: Sony VAIO VPCEH1L9E (Legacy BIOS first). Spec: [`docs/MASTER_SPEC.md`](docs/MASTER_SPEC.md).
+Primary PC: Sony VAIO VPCEH1L9E (Legacy BIOS first). Spec: [`docs/MASTER_SPEC.md`](docs/MASTER_SPEC.md).
+
+## Reinstall your PC (USB)
+
+1. Build (or use CI artifact): `./tools/build.sh`
+2. Flash: see **[`docs/INSTALL.md`](docs/INSTALL.md)**
+3. Boot USB → `!disks` → `!install N` → `ERASE N` → power off → remove USB → boot internal disk
+
+Installer **erases** the chosen disk. GPT disks are refused (MBR only in this build).
 
 ## Status
 
-**DEVELOPMENT / VM_VERIFIED (partial I0–I1)**
+**VM_VERIFIED** for boot + Enter + ATA install path. **VAIO hardware: NOT_RUN.**
 
 | Area | State |
 |------|--------|
-| Legacy BIOS boot → long mode → kernel | PASS (QEMU) |
-| Serial boot markers B00…K12 | PASS |
-| JARVIS cyan HUD (VGA text) | PASS (QEMU) |
-| Enter without reboot | PASS (QEMU poll keyboard path) |
-| NX-LANG / MEMORY / LOGIC host tests | PASS |
-| AR9285 WiFi / USB / installer wipe | UNSUPPORTED (later phases) |
-| Physical VAIO | NOT_RUN |
+| Legacy BIOS → kernel → JARVIS HUD | PASS (QEMU) |
+| USB installer → clone to 2nd disk → boot target | PASS (QEMU) |
+| NX cognitive host library | PASS (unit tests) |
+| WiFi / native USB / UEFI / A/B updates | UNSUPPORTED |
 
-## Quick start (dev host)
+## Dev commands
 
 ```bash
 ./tools/build.sh
-./tools/run_vm.sh          # serial → artifacts/qemu_serial.log
-./tools/test_enter_vm.sh   # Enter regression
+./tools/run_vm.sh
+./tools/test_enter_vm.sh
+./tools/test_install_vm.sh
 ```
 
-Requirements: `rustc`/`cargo` (1.83+), `nasm`, `qemu-system-x86_64`, `objcopy`, `socat` (for Enter test), Python 3.
-
-## Layout
-
-See `docs/ARCHITECTURE.md`. Cognitive core lives in `nx/` (host-tested). Kernel is freestanding Rust + NASM boot.
+Needs: Rust 1.83+, nasm, qemu-system-x86_64, objcopy, socat, Python 3.
 
 ## Rules
 
-- Do not add LLM / Transformer / Ollama / paid AI APIs.
+- No LLM / Transformer / Ollama / paid AI APIs.
+- Incomplete features must be marked UNSUPPORTED / EXPERIMENTAL / FAILED.
 - Do not claim HARDWARE_VERIFIED without VAIO logs.
-- Mark incomplete drivers `UNSUPPORTED` / `EXPERIMENTAL` / `FAILED`.

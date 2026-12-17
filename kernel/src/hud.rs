@@ -11,6 +11,7 @@ pub struct HudState {
     pub key_count: u64,
     pub e820_usable_mib: u64,
     pub cpu_vendor: [u8; 12],
+    pub disk_count: u32,
     pub line: [u8; 72],
     pub line_len: usize,
     pub log: [[u8; 78]; 6],
@@ -29,6 +30,7 @@ impl HudState {
             key_count: 0,
             e820_usable_mib: 0,
             cpu_vendor: [b'?'; 12],
+            disk_count: 0,
             line: [0; 72],
             line_len: 0,
             log: [[0; 78]; 6],
@@ -81,7 +83,7 @@ pub fn draw(st: &HudState) {
     write_kv(1, 3, "CPU", vendor_str(st));
     write_mib(1, 4, "RAM", st.e820_usable_mib);
     write_kv(1, 5, "NET", if st.online { "UP" } else { "DOWN" });
-    write_kv(1, 6, "DISK", "RAM-ONLY");
+    write_u32(1, 6, "DISK", st.disk_count);
     write_u64(1, 7, "KEYS", st.key_count);
     write_u64(1, 8, "TICK", st.uptime_ticks);
 
@@ -127,7 +129,7 @@ pub fn draw(st: &HudState) {
     vga::write_str(1, 23, "ASK>", ATTR_CYAN);
     vga::write_bytes(6, 23, &st.line[..st.line_len], ATTR_CYAN);
     vga::put_char(6 + st.line_len, 23, b'_', ATTR_CYAN);
-    vga::write_str(1, 24, "F1 Home  help  status  hw report  !learn X is a type of Y", ATTR_DIM);
+    vga::write_str(1, 24, "!disks  !install N  ERASE N  |  help  status  !learn ...", ATTR_DIM);
 }
 
 fn vendor_str(st: &HudState) -> &str {
@@ -152,6 +154,10 @@ fn write_u64(x: usize, y: usize, k: &str, v: u64) {
     let mut buf = [0u8; 20];
     let n = u64_to_dec(v, &mut buf);
     vga::write_bytes(x + 5, y, &buf[..n], ATTR_CYAN);
+}
+
+fn write_u32(x: usize, y: usize, k: &str, v: u32) {
+    write_u64(x, y, k, v as u64);
 }
 
 fn u64_to_dec(mut v: u64, out: &mut [u8]) -> usize {

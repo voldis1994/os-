@@ -1,10 +1,12 @@
 #![no_std]
 #![no_main]
 
+mod ata;
 mod boot_info;
 mod console;
 mod cpuid;
 mod hud;
+mod installer;
 mod irq;
 mod keyboard;
 mod port;
@@ -19,7 +21,6 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
     serial::init();
     serial_println!("K00 entry");
 
-    // BSS already zeroed by loader image; ensure safe defaults
     let bi = unsafe {
         if boot_info.is_null() {
             serial_println!("K00 FAIL null BootInfo");
@@ -31,18 +32,17 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
         serial_println!("K00 FAIL bad BootInfo magic");
         halt();
     }
-    serial_println!("K01 GDT inherited / IDT deferred (poll input)");
+    serial_println!("K01 GDT inherited / poll input");
     serial_println!("K02 memory map count={}", bi.e820_count);
 
     let usable = sum_usable_mib(bi);
     let vendor = cpuid::vendor();
     serial_println!("K07 input/display");
     serial_println!("K10 brain online");
-    console::init(usable, vendor);
+    console::init(usable, vendor, bi.boot_disk);
     serial_println!("K11 UI ready");
     serial_println!("K12 boot healthy");
 
-    // Main event loop — selective work on input/timer poll (no busy LLM loop)
     let mut idle: u64 = 0;
     loop {
         irq::poll();
@@ -81,6 +81,5 @@ fn halt() -> ! {
 #[panic_handler]
 fn panic(info: &PanicInfo) -> ! {
     serial_println!("PANIC: {info}");
-    // Never reboot on panic — halt for diagnostics (§20)
     halt()
 }

@@ -4,6 +4,8 @@
 **/*.rs.bk
 .gdb_history
 artifacts/qemu_*.log
+artifacts/qemu_*.sock
+artifacts/qemu_*.img
 artifacts/qemu_mon.sock
 *.swp
 .DS_Store
