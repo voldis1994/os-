@@ -9,8 +9,10 @@ use core::ptr;
 
 /// Low memory, kernel image, and DMA rings stay reserved.
 const RESERVE_BELOW: u64 = 4 * 1024 * 1024;
-/// Cap heap so a tiny guest still leaves headroom for framebuffer maps.
-const HEAP_CAP: u64 = 32 * 1024 * 1024;
+/// Stage2 identity-maps the first 4 GiB with 2 MiB pages — heap stays inside that map.
+const IDENTITY_TOP: u64 = 4 * 1024 * 1024 * 1024;
+/// Always leave a little unused headroom in the chosen E820 window.
+const HEAP_TAIL_RESERVE: u64 = 16 * 1024 * 1024;
 const PAGE: u64 = 4096;
 const HEADER: usize = 16; // size:u64 + next/magic
 
@@ -79,7 +81,12 @@ pub fn init(bi: &BootInfo) -> (usize, usize) {
                 continue;
             }
             let mut lo = align_up(e.base, PAGE);
-            let hi = align_down(e.base.saturating_add(e.length), PAGE);
+            let mut hi = align_down(e.base.saturating_add(e.length), PAGE);
+            // Only use identity-mapped physical RAM.
+            if lo >= IDENTITY_TOP {
+                continue;
+            }
+            hi = hi.min(IDENTITY_TOP);
             if hi <= lo {
                 continue;
             }
@@ -111,7 +118,12 @@ pub fn init(bi: &BootInfo) -> (usize, usize) {
         return (st.used_bytes, st.capacity);
     }
 
-    let len = best_len.min(HEAP_CAP);
+    // Use the largest E820 usable fragment (identity-mapped); keep a small tail free.
+    let len = if best_len > HEAP_TAIL_RESERVE + 64 * 1024 {
+        best_len - HEAP_TAIL_RESERVE
+    } else {
+        best_len
+    };
     st.base = best_base;
     st.end = best_base + len;
     st.capacity = len as usize;

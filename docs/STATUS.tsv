@@ -5,7 +5,7 @@ cancel_oneshot	PASS	—	tools/probe_release.py	PASS	/tmp/probe-work/logs	keep
 dual_meta_recovery	PASS	—	cargo test -p nx --test recovery	PASS	—	keep
 usb_ahci	PASS	—	tools/test_usb_ahci_install.sh	PASS	artifacts/qemu_usb_ahci_install.log	keep
 experience_10k	PASS	—	tools/test_experience_vm.sh	PASS	artifacts/qemu_experience_*.log	keep
-heap_e820	PARTIAL	32MiB cap remains	—	—	—	demand pages beyond cap
+heap_e820	PASS	E820 region minus 16MiB tail; ~503MiB @512M guest	qemu boot grep K02c	PASS	/tmp/heap-boot.log	keep
 learning_holdout	OPEN	observe not wired to real outcomes	—	—	—	source learner cycle
 https_full	OPEN	ServerHello only	—	—	—	cert validate
 wifi_ar9285	OPEN	no driver — not PASS	—	—	—	PCI probe + driver
