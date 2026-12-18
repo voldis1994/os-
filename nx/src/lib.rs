@@ -96,3 +96,6 @@ pub mod goal;
 pub mod pattern;
 
 pub const VERSION: &str = "NX-CORE 0.5.1 / memory ABI 1 (alloc)";
+pub mod experience;
+#[cfg(feature = "alloc")]
+pub mod cognize;

@@ -4,6 +4,8 @@ extern crate alloc;
 
 use crate::disk;
 use crate::ata; // nxm_disk ATA index fallback
+use crate::exp_disk;
+use crate::heap;
 use crate::nxm_disk;
 use crate::desktop::Desktop;
 use crate::installer::{self, InstallError};
@@ -129,9 +131,19 @@ pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
         d.push_log("NX-MEMORY loaded from disk");
         serial_println!("K10 NXM facts loaded from disk");
     }
+    if exp_disk::init(drive) {
+        d.push_log("Experience journal ready");
+        if let Some(p) = exp_disk::learner_predict() {
+            if p {
+                d.push_log("Experience predict: true");
+            } else {
+                d.push_log("Experience predict: false");
+            }
+        }
+    }
 
     d.push_log("Desktop online — NEURO-X GENESIS");
-    d.push_log("help | !disks | !net | !memory | !install | hw report");
+    d.push_log("help | !disks | !net | !memory | !exp | !install | hw report");
     d.push_log("=== NEURO-X GENESIS ===");
     d.push_log("1 Parbaudit datoru   (!disks / status)");
     d.push_log("2 Parinstalet        (!install N)");
@@ -209,6 +221,11 @@ fn refetch_http_url(d: &mut crate::desktop::Desktop, url: &str) {
 }
 
 
+/// Run a console command line (keyboard Enter or serial automation).
+pub fn run_line(line: &str) {
+    dispatch(line);
+}
+
 fn dispatch(line: &str) {
     let d = desk();
     serial_println!("CMD: {line}");
@@ -249,6 +266,7 @@ fn dispatch(line: &str) {
     if eq_ignore(line, "help") || eq_ignore(line, "!help") {
         d.push_log("!disks  !install NUM  browser open URL  search Q");
         d.push_log("!learn X is a type of Y | Is X a type of Y?");
+        d.push_log("!exp  !exp-bench  (experience journal)");
         return;
     }
     if let Some(url) = line.strip_prefix("browser open ").or_else(|| line.strip_prefix("!browser open ")) {
@@ -460,6 +478,70 @@ fn dispatch(line: &str) {
     if eq_ignore(line, "status") || eq_ignore(line, "!version") {
         d.push_log(nx::VERSION);
         d.push_log("Mode: graphical desktop / installer");
+        let mut buf = [0u8; 64];
+        let p = b"heap used/cap KiB ";
+        buf[..p.len()].copy_from_slice(p);
+        let mut n = p.len();
+        n += write_u64_into(&mut buf[n..], (heap::used() / 1024) as u64);
+        buf[n] = b'/';
+        n += 1;
+        n += write_u64_into(&mut buf[n..], (heap::capacity() / 1024) as u64);
+        if let Ok(s) = core::str::from_utf8(&buf[..n]) {
+            d.push_log(s);
+        }
+        return;
+    }
+    if eq_ignore(line, "!exp") || eq_ignore(line, "exp") || eq_ignore(line, "!experience") {
+        let mut buf = [0u8; 72];
+        let p = b"exp count=";
+        buf[..p.len()].copy_from_slice(p);
+        let mut n = p.len();
+        n += write_u64_into(&mut buf[n..], exp_disk::count());
+        let mid = b" id=";
+        buf[n..n + mid.len()].copy_from_slice(mid);
+        n += mid.len();
+        n += write_u64_into(&mut buf[n..], exp_disk::used_id());
+        if let Ok(s) = core::str::from_utf8(&buf[..n]) {
+            d.push_log(s);
+        }
+        match exp_disk::learner_predict() {
+            Some(true) => d.push_log("predict=true"),
+            Some(false) => d.push_log("predict=false"),
+            None => d.push_log("predict=none"),
+        }
+        if !exp_disk::is_ready() {
+            d.push_log("journal offline (need MNXN install)");
+        } else if exp_disk::is_readonly() {
+            d.push_log("journal read-only");
+        }
+        return;
+    }
+    if eq_ignore(line, "!exp-bench") || eq_ignore(line, "exp-bench") {
+        if !exp_disk::is_ready() || exp_disk::is_readonly() {
+            d.push_log("exp-bench unavailable");
+            return;
+        }
+        d.push_log("Experience bench running...");
+        d.draw();
+        let w = exp_disk::bench_fill(10_000);
+        let mut buf = [0u8; 48];
+        let p = b"exp-bench wrote=";
+        buf[..p.len()].copy_from_slice(p);
+        let mut n = p.len();
+        n += write_u64_into(&mut buf[n..], w);
+        if let Ok(s) = core::str::from_utf8(&buf[..n]) {
+            d.push_log(s);
+        }
+        match exp_disk::learner_predict() {
+            Some(true) => d.push_log("predict=true"),
+            Some(false) => d.push_log("predict=false"),
+            None => d.push_log("predict=none"),
+        }
+        serial_println!(
+            "K10e RAM heap used={} free={}",
+            heap::used(),
+            heap::free_bytes()
+        );
         return;
     }
     if eq_ignore(line, "!disks") || eq_ignore(line, "disks") {

@@ -3,7 +3,7 @@ BITS 16
 ORG 0x8000
 
 KERNEL_LBA      equ 64
-KERNEL_SECTORS  equ 512          ; 256 KiB max
+KERNEL_SECTORS  equ 640          ; 320 KiB max (experience heap + journal)
 KERNEL_SEG      equ 0x1000
 KERNEL_DEST     equ 0x100000
 

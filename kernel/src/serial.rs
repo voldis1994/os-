@@ -21,6 +21,17 @@ pub fn write_byte(b: u8) {
     }
 }
 
+/// Non-blocking COM1 RX — used for test/automation commands.
+pub fn try_read() -> Option<u8> {
+    unsafe {
+        if inb(COM1 + 5) & 0x01 != 0 {
+            Some(inb(COM1))
+        } else {
+            None
+        }
+    }
+}
+
 pub fn write_str(s: &str) {
     for b in s.bytes() {
         if b == b'\n' {
