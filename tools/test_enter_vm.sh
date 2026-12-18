@@ -12,6 +12,7 @@ qemu-system-x86_64 \
   -drive "file=$IMG,format=raw,if=ide" -boot c \
   -serial "file:$LOG" -display none \
   -no-reboot -no-shutdown \
+  -netdev user,id=n0 -device e1000,netdev=n0 \
   -monitor "unix:$MON,server,nowait" &
 QPID=$!
 cleanup() { kill "$QPID" 2>/dev/null || true; wait "$QPID" 2>/dev/null || true; }
@@ -21,7 +22,12 @@ for i in $(seq 1 50); do
   if [[ -S "$MON" ]]; then break; fi
   sleep 0.1
 done
-sleep 1
+# Wait for boot (e1000 ARP probe can take a few seconds)
+for i in $(seq 1 80); do
+  if grep -q "K12 boot healthy" "$LOG" 2>/dev/null; then break; fi
+  sleep 0.1
+done
+sleep 0.3
 
 send() {
   printf '%s\n' "$1" | socat - "UNIX-CONNECT:$MON" >/dev/null 2>&1 || true

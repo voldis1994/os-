@@ -1,4 +1,4 @@
-//! PCI config space probe (type-1). Inventory only — no MMIO writes to unknown BARs.
+//! PCI config space probe (type-1). Known-device BAR/command writes only (e1000).
 
 use crate::port::{inl, outl};
 use crate::serial_println;
@@ -21,9 +21,24 @@ pub fn read32(bus: u8, dev: u8, func: u8, offset: u8) -> u32 {
     }
 }
 
+pub fn write32(bus: u8, dev: u8, func: u8, offset: u8, val: u32) {
+    unsafe {
+        outl(CONFIG_ADDR, cfg_addr(bus, dev, func, offset));
+        outl(CONFIG_DATA, val);
+    }
+}
+
 pub fn read16(bus: u8, dev: u8, func: u8, offset: u8) -> u16 {
     let v = read32(bus, dev, func, offset & 0xFC);
     ((v >> ((offset & 2) * 8)) & 0xFFFF) as u16
+}
+
+pub fn write16(bus: u8, dev: u8, func: u8, offset: u8, val: u16) {
+    let aligned = offset & 0xFC;
+    let shift = (offset & 2) * 8;
+    let mut v = read32(bus, dev, func, aligned);
+    v = (v & !(0xFFFF << shift)) | ((val as u32) << shift);
+    write32(bus, dev, func, aligned, v);
 }
 
 #[derive(Clone, Copy)]
@@ -35,6 +50,27 @@ pub struct PciDev {
     pub device: u16,
     pub class: u8,
     pub subclass: u8,
+}
+
+impl PciDev {
+    /// BAR0 MMIO base (memory BAR, type bits cleared). None if I/O BAR or empty.
+    pub fn bar0_mmio(&self) -> Option<u32> {
+        let bar = read32(self.bus, self.dev, self.func, 0x10);
+        if bar == 0 || bar == 0xFFFF_FFFF {
+            return None;
+        }
+        if bar & 1 != 0 {
+            return None;
+        }
+        Some(bar & !0xF)
+    }
+
+    /// Enable Memory Space + Bus Master in the PCI command register.
+    pub fn enable_bus_master_mmio(&self) {
+        let mut cmd = read16(self.bus, self.dev, self.func, 0x04);
+        cmd |= 1 << 1 | 1 << 2; // MEM | BusMaster
+        write16(self.bus, self.dev, self.func, 0x04, cmd);
+    }
 }
 
 static mut FOUND: [PciDev; 32] = [PciDev {
@@ -109,13 +145,23 @@ pub fn init() {
     }
 }
 
-/// Look for virtio-net (1af4:1000 or transitional 1af4:1041) or e1000 (8086:100e).
-pub fn find_nic() -> Option<PciDev> {
+/// Look for Intel e1000 (82540EM / QEMU 8086:100e).
+pub fn find_e1000() -> Option<PciDev> {
     for &d in devices() {
-        if d.vendor == 0x1AF4 && (d.device == 0x1000 || d.device == 0x1041) {
+        if d.vendor == 0x8086 && d.device == 0x100E {
             return Some(d);
         }
-        if d.vendor == 0x8086 && d.device == 0x100E {
+    }
+    None
+}
+
+/// Look for virtio-net (1af4:1000 or transitional 1af4:1041) or e1000 (8086:100e).
+pub fn find_nic() -> Option<PciDev> {
+    if let Some(d) = find_e1000() {
+        return Some(d);
+    }
+    for &d in devices() {
+        if d.vendor == 0x1AF4 && (d.device == 0x1000 || d.device == 0x1041) {
             return Some(d);
         }
         // network class 02:00

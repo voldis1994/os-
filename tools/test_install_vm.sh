@@ -19,6 +19,7 @@ qemu-system-x86_64 \
   -serial "file:$LOG" \
   -display none \
   -no-reboot -no-shutdown \
+  -netdev user,id=n0 -device e1000,netdev=n0 \
   -monitor "unix:$MON,server,nowait" &
 QPID=$!
 cleanup() { kill "$QPID" 2>/dev/null || true; wait "$QPID" 2>/dev/null || true; }
