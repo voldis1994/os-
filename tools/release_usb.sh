@@ -59,6 +59,15 @@ run_gate R01_install_ide ./tools/test_install_vm.sh
 run_gate R02_usb_ahci ./tools/test_usb_ahci_install.sh
 run_gate R_experience ./tools/test_experience_vm.sh
 
+echo "==> A/B usb_return (Live no-write + clean reinstall wipe)"
+USB_RET_OUT="$LOGDIR/usb-return"
+rm -rf "$USB_RET_OUT"
+if python3 tools/test_usb_return.py "$IMG" "$USB_RET_OUT" 2>&1 | tee "$LOGDIR/usb_return.log"; then
+  pass R_usb_return_AB
+else
+  fail R_usb_return_AB
+fi
+
 echo "==> P0 probe.py (live/cancel/gpt)"
 PROBE_DIR=$(mktemp -d)
 cp -f "$ROOT/tools/probe_release.py" "$PROBE_DIR/probe.py" 2>/dev/null || true
@@ -175,20 +184,26 @@ Controllers in VM: PIIX IDE, ICH AHCI, e1000, UHCI USB.
 AR9285 WiFi: NOT_RUN / UNSUPPORTED in this build.
 EOF
 
-cat > "$REL/KNOWN_ISSUES_LV.md" <<'EOF'
+cat > "$REL/KNOWN_ISSUES_LV.md" <<EOF
 # Zināmie ierobežojumi (USB FINAL)
 
 | ID | Statuss | Piezīme |
 |---|---|---|
+| A/B Live+reinstall | PASS | test_usb_return.py — Live SHA nemainās; tīra instalācija dzēš NXMF |
 | R07 | PARTIAL | Tīkls/pārlūks QEMU user-net OK; pilns HTTPS crypto / WiFi — OPEN |
 | R08 | NOT_RUN | Fizisks VAIO nav pārbaudīts |
-| WiFi AR9285 | UNSUPPORTED | Nav draivera |
+| WiFi AR9285 | UNSUPPORTED | Nav draivera — nav PASS |
 | TLS | PARTIAL | ServerHello OK; nav pilnas sertifikātu validācijas |
-| Real source-learning | PARTIAL | !exp-bench sintētika verificēta; neatkarīga avotu validācija — turpināma |
+| Real source-learning | PARTIAL | !exp-bench sintētika verificēta; holdout/avotu mācība — turpināma |
 | UPDATE.NXU | NAV | Atjauninājumu pakotne šajā laidienā nav |
+| heap 32MiB | PARTIAL | E820 freelist ir; fiksētais 32 MiB griestu limits paliek |
 
-Atsaukti: iepriekšējie FINAL ZIP/IMG ar 576/704 sektoru ķēdi (SHA skat. TEST_REPORT).
-Destruktīvā instalācija ieslēgta un verificēta VM (USB→AHCI). LIVE neraksta diskos.
+## Atsaukti / aizstāti laidieni
+- \`usb-final-b96c2ae\` IMG \`45faa4fd…\` — Live rakstīja faktus, ja AHCI jau bija NX (A); pārinstalācija neatbrīvoja NXMF (B). **Nav FINAL.**
+- Vecāki 576/704 sektoru ķēdes IMG (skat. TEST_REPORT).
+
+Destruktīvā instalācija verificēta VM (USB→AHCI). LIVE neraksta diskos (BootInfo + write gate).
+Avots: \`$GIT_SHA\`
 EOF
 
 cat > "$REL/TEST_REPORT_LV.md" <<EOF
