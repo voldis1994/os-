@@ -78,3 +78,74 @@ pub fn build_udp4(
     Some(total)
 }
 
+
+fn read_u16_be(b: &[u8]) -> u16 {
+    ((b[0] as u16) << 8) | b[1] as u16
+}
+
+/// Skip a DNS name (labels or compression pointer).
+fn skip_name(msg: &[u8], mut p: usize) -> Option<usize> {
+    loop {
+        if p >= msg.len() {
+            return None;
+        }
+        let len = msg[p];
+        if len == 0 {
+            return Some(p + 1);
+        }
+        if len & 0xC0 == 0xC0 {
+            // compression pointer
+            if p + 1 >= msg.len() {
+                return None;
+            }
+            return Some(p + 2);
+        }
+        p += 1 + len as usize;
+        if p > msg.len() {
+            return None;
+        }
+    }
+}
+
+/// Parse first A record IPv4 from a DNS response message. Returns (id, ip).
+pub fn parse_a_record(msg: &[u8]) -> Option<(u16, [u8; 4])> {
+    if msg.len() < 12 {
+        return None;
+    }
+    let id = read_u16_be(&msg[0..2]);
+    let flags = read_u16_be(&msg[2..4]);
+    if flags & 0x8000 == 0 {
+        return None; // not a response
+    }
+    if flags & 0x000F != 0 {
+        return None; // RCODE error
+    }
+    let qd = read_u16_be(&msg[4..6]) as usize;
+    let an = read_u16_be(&msg[6..8]) as usize;
+    let mut p = 12usize;
+    for _ in 0..qd {
+        p = skip_name(msg, p)?;
+        if p + 4 > msg.len() {
+            return None;
+        }
+        p += 4; // type + class
+    }
+    for _ in 0..an {
+        p = skip_name(msg, p)?;
+        if p + 10 > msg.len() {
+            return None;
+        }
+        let rtype = read_u16_be(&msg[p..p + 2]);
+        let _class = read_u16_be(&msg[p + 2..p + 4]);
+        let rdlen = read_u16_be(&msg[p + 8..p + 10]) as usize;
+        p += 10;
+        if p + rdlen > msg.len() {
+            return None;
+        }
+        if rtype == 1 && rdlen == 4 {
+            return Some((id, [msg[p], msg[p + 1], msg[p + 2], msg[p + 3]]));
+        }
+        p += rdlen;
+    }
+    None
+}

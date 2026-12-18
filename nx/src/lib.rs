@@ -38,6 +38,9 @@ pub mod html;
 pub mod http;
 
 #[cfg(feature = "alloc")]
+pub mod dns;
+
+#[cfg(feature = "alloc")]
 pub mod browser;
 
 #[cfg(feature = "std")]
