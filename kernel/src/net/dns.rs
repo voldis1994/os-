@@ -155,9 +155,34 @@ use crate::net::e1000;
 use crate::serial_println;
 
 static mut LAST_A_IP: Option<[u8; 4]> = None;
+static mut LAST_A_NAME: [u8; 64] = [0; 64];
+static mut LAST_A_NAME_LEN: usize = 0;
 
 pub fn last_a_ip() -> Option<[u8; 4]> {
     unsafe { LAST_A_IP }
+}
+
+fn cache_get(name: &str) -> Option<[u8; 4]> {
+    unsafe {
+        if LAST_A_NAME_LEN == 0 || LAST_A_NAME_LEN != name.len() {
+            return None;
+        }
+        if &LAST_A_NAME[..LAST_A_NAME_LEN] != name.as_bytes() {
+            return None;
+        }
+        LAST_A_IP
+    }
+}
+
+fn cache_put(name: &str, ip: [u8; 4]) {
+    if name.len() > 63 {
+        return;
+    }
+    unsafe {
+        LAST_A_IP = Some(ip);
+        LAST_A_NAME[..name.len()].copy_from_slice(name.as_bytes());
+        LAST_A_NAME_LEN = name.len();
+    }
 }
 
 fn pause_burst(n: u32) {
@@ -168,8 +193,12 @@ fn pause_burst(n: u32) {
     }
 }
 
-/// Query A record for example.com via QEMU DNS 10.0.2.3 (after ARP).
+/// Query A record via QEMU DNS 10.0.2.3 (after ARP). Uses one-slot name cache.
 pub fn resolve(name: &str) -> Option<[u8; 4]> {
+    if let Some(ip) = cache_get(name) {
+        serial_println!("DNS cache hit {}", name);
+        return Some(ip);
+    }
     let Some(src_mac) = e1000::mac() else { return None };
     let Some(gw_mac) = arp::gateway_mac() else {
         serial_println!("DNS skip: no gateway MAC");
@@ -216,7 +245,7 @@ pub fn resolve(name: &str) -> Option<[u8; 4]> {
             let dns_msg = &rx[42..];
             if let Some((rid, ip)) = parse_a_record(dns_msg) {
                 if rid == id {
-                    unsafe { LAST_A_IP = Some(ip) };
+                    cache_put(name, ip);
                     serial_println!(
                         "DNS RX A {} -> {}.{}.{}.{}",
                         name, ip[0], ip[1], ip[2], ip[3]

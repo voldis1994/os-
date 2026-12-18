@@ -60,7 +60,8 @@ C08 CSS selectors + cascade	task C08/F10	nx/src/css.rs	cargo test -p nx	PASS	ele
 C08 image magic sniff	task C08/F10	nx/src/image.rs	cargo test -p nx	PASS	PNG/JPEG/GIF/WebP detect; PNG IHDR size; no decode yet
 C08 browser back/forward + follow	task C08/C10	nx/src/browser.rs console.rs	cargo test -p nx	PASS	history stack; follow N; refetch http
 C08 HTTP chunked decode	task C08	nx/src/http.rs	cargo test -p nx	PASS	Transfer-Encoding: chunked → body
-C07 DNS A cache TTL	task C07	nx/src/dnscache.rs	cargo test -p nx	PASS	insert/lookup/expire; wire to kernel later
+C07 DNS A cache TTL	task C07	nx/src/dnscache.rs + kernel dns.rs	cargo test -p nx; QEMU	PASS	host TTL cache + kernel one-slot name cache
+C10 learn page + net reconnect	task C10	kernel/src/console.rs	QEMU console	PASS	learn page → NX-MEMORY; net reconnect ARP/DHCP
 C07 DHCP REQUEST/ACK lease	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	ACK yiaddr 10.0.2.15
 C08 HTML title + inline CSS	task C08	nx/src/html.rs css.rs	cargo test -p nx	PASS	title Example Domain on K13
 C08 HTTP redirect helpers	task C08	nx/src/http.rs	cargo test -p nx	PASS	302 Location parse

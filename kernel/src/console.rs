@@ -358,6 +358,36 @@ fn dispatch(line: &str) {
         }
         return;
     }
+    if eq_ignore(line, "net reconnect") || eq_ignore(line, "!reconnect") {
+        d.push_log("net reconnect...");
+        d.draw();
+        crate::net::arp::probe_qemu_gateway();
+        crate::net::dhcp::probe_discover();
+        d.push_log("reconnect done (see serial)");
+        return;
+    }
+    if eq_ignore(line, "learn page") || eq_ignore(line, "!learn page") {
+        let Some(tab) = browser().active_mut() else {
+            d.push_log("no page open");
+            return;
+        };
+        if tab.title.is_empty() && tab.text.is_empty() {
+            d.push_log("page empty");
+            return;
+        }
+        let title = if tab.title.is_empty() {
+            alloc::string::String::from("page")
+        } else {
+            tab.title.clone()
+        };
+        // Store "TITLE is a type of web_page" style fact
+        let subj = title.chars().take(40).collect::<alloc::string::String>();
+        store().learn(&subj, "type_of", "web_page", "page");
+        d.push_log("learned page title");
+        let drive = unsafe { BOOT_DISK_ATA };
+        let _ = nxm_disk::save(drive, store());
+        return;
+    }
     if eq_ignore(line, "memory stats") || eq_ignore(line, "!memory") {
         let (a, tot) = store().stats();
         d.push_log("NX-MEMORY RAM+disk facts");
