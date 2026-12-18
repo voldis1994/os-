@@ -1,0 +1,16 @@
+{
+  "format": "NEURO-X-IMG-1",
+  "version": 1,
+  "size_bytes": 16777216,
+  "sector_size": 512,
+  "mbr_lba": 0,
+  "stage2_lba": 1,
+  "stage2_sectors": 63,
+  "kernel_lba": 64,
+  "kernel_sectors": 512,
+  "boot_chain_sectors": 576,
+  "data_lba": 2048,
+  "signatures": {"mbr_installed": "NIXN", "data": "MNXN"},
+  "sha256_image": "1f1a50b4201e958dfdb3c0de04aa77062733a10ade60fe62402f428eeeff1649",
+  "sha256_boot_chain": "a0b8b0bb162c467798847b784f37b6502b7d98b543e0d7f67a17753a1ff26013"
+}

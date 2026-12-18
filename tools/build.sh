@@ -24,6 +24,11 @@ p.write_bytes(data + b"\x00" * (need - len(data)))
 print(f"stage2 padded to {need}")
 PY
 
+echo "==> Embed MBR/stage2 for RAM installer payload"
+mkdir -p "$ROOT/kernel/embed"
+cp -f "$OUT/boot/mbr.bin" "$ROOT/kernel/embed/mbr.bin"
+cp -f "$OUT/boot/stage2.bin" "$ROOT/kernel/embed/stage2.bin"
+
 echo "==> Build kernel"
 # RUSTFLAGS must NOT leak into host `cargo test` (breaks libc-linked bins)
 (

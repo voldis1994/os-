@@ -1,0 +1,23 @@
+NEURO-X GENESIS — USB instalācija (Windows 11)
+==============================================
+
+1) Izpakojiet NEURO-X_GENESIS_USB_FINAL.zip jaunā mapē.
+2) PowerShell pārbaudiet IMG:
+     Get-FileHash .\NEURO-X_GENESIS_INSTALL.img -Algorithm SHA256
+   Salīdziniet ar SHA256SUMS.txt.
+3) Minimālais USB: 64 MB (ieteicams 1 GB+).
+4) Ierakstiet IMG USB zibatmiņā ATTĒLA (DD) režīmā:
+   - Rufus: izvēlieties IMG, režīms "DD Image"
+   - vai balenaEtcher
+   Noraidiet Windows formatēšanas piedāvājumu pēc rakstīšanas.
+5) VAIO: Legacy/CSM BIOS, boot no USB.
+6) Ekrānā: izvēlne — Parbaudit / Parinstalet / Atjaunot / Izslegt.
+7) Diagnostika: !disks  (skatiet INT vs USB?, modeli, MiB)
+8) PIRMS instalācijas: rezerves kopija. Visi mērķa dati tiks dzēsti.
+9) !install N   pēc tam ekrānā precīzi:  ERASE N
+   GPT diskiem: !install-gpt N  un  ERASE-GPT N
+   N nekad neizvēlieties akli — salīdziniet ar !disks.
+10) Pēc INSTALL COMPLETE: izslēdziet, izņemiet USB, ieslēdziet no diska.
+11) Atkopšana: boot no USB atkārtoti, ja iekšējais disks nestartē.
+
+VM_VERIFIED ≠ fiziskā VAIO garantija. Skatiet HARDWARE_REPORT.txt.

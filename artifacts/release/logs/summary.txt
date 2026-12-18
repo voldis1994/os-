@@ -1,0 +1,6 @@
+PASS R01_enter
+PASS R01_install_ide
+PASS R02_usb_ahci
+PASS R01_e1000
+PASS R03
+PASS R06_nonic_boot

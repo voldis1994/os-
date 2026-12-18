@@ -4,19 +4,22 @@
 extern crate alloc;
 
 mod alloc_bump;
+mod ahci;
 mod ata;
-mod nxm_disk;
 mod boot_info;
 mod console;
 mod cpuid;
 mod desktop;
+mod disk;
 mod gfx;
 mod idt;
-mod pci;
-mod net;
 mod installer;
 mod irq;
 mod keyboard;
+mod net;
+mod nxm_disk;
+mod payload;
+mod pci;
 mod port;
 mod serial;
 
@@ -51,6 +54,8 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
         bi.framebuffer_bpp()
     );
 
+    payload::init(bi);
+
     if !gfx::init(bi) {
         serial_println!("K07 WARN: no VBE framebuffer — desktop requires graphics");
     } else {
@@ -60,17 +65,19 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
     let usable = sum_usable_mib(bi);
     let vendor = cpuid::vendor();
     pci::init();
+    disk::init();
     serial_println!("K10 brain online");
     console::init(usable, vendor, bi.boot_disk);
     serial_println!("K11 UI ready");
-    // Net probes after UI so HTTP can ingest into browser/HUD
-    net::init();
+    // Non-blocking: schedule net; actual probes run in idle slices after K12
+    net::start_background();
     serial_println!("K12 boot healthy");
 
     let mut idle: u64 = 0;
     loop {
         irq::poll();
         idle = idle.wrapping_add(1);
+        net::on_idle_tick(idle);
         if idle % 200_000 == 0 {
             console::tick_redraw();
         }

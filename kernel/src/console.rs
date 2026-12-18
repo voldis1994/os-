@@ -2,7 +2,8 @@
 
 extern crate alloc;
 
-use crate::ata;
+use crate::disk;
+use crate::ata; // nxm_disk ATA index fallback
 use crate::nxm_disk;
 use crate::desktop::Desktop;
 use crate::installer::{self, InstallError};
@@ -17,6 +18,7 @@ static mut STORE: Option<MemoryStore> = None;
 static mut BROWSER: Option<Browser> = None;
 static mut BOOT_DISK_ATA: usize = 0;
 static mut PENDING_INSTALL: Option<usize> = None;
+static mut PENDING_GPT: Option<usize> = None;
 
 fn store() -> &'static mut MemoryStore {
     unsafe {
@@ -95,7 +97,7 @@ pub fn desk() -> &'static mut Desktop {
 }
 
 pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
-    ata::init();
+    // disk::init already called from main (ATA+AHCI)
     let ata_idx = if boot_disk_bios >= 0x80 {
         (boot_disk_bios - 0x80) as usize
     } else {
@@ -105,7 +107,7 @@ pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
         BOOT_DISK_ATA = if ata::drives().is_empty() {
             0
         } else {
-            ata_idx.min(ata::drives().len() - 1)
+            ata_idx.min(ata::drives().len().saturating_sub(1))
         };
     }
 
@@ -113,7 +115,7 @@ pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
     d.e820_mib = e820_mib;
     d.cpu_vendor = vendor;
     d.brain_ok = true;
-    d.disk_count = ata::drives().len() as u32;
+    d.disk_count = disk::disks().len() as u32;
     // rough RAM usage gauge for UI (kernel+fb reserve), not fake sensors
     d.ram_pct = if e820_mib > 0 {
         ((32u64 * 100) / e820_mib).min(100) as i32
@@ -130,6 +132,13 @@ pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
 
     d.push_log("Desktop online — NEURO-X GENESIS");
     d.push_log("help | !disks | !net | !memory | !install | hw report");
+    d.push_log("=== NEURO-X GENESIS ===");
+    d.push_log("1 Parbaudit datoru   (!disks / status)");
+    d.push_log("2 Parinstalet        (!install N)");
+    d.push_log("3 Atjaunot           (memory / learn)");
+    d.push_log("4 Izslegt            (system reboot)");
+    d.push_log("Avots: RAM payload (USB). Merki skaties !disks.");
+    d.push_log("Tukss Enter nekad nerestarte.");
     d.push_log("!learn oak is a type of tree");
     d.draw();
 }
@@ -204,6 +213,20 @@ fn dispatch(line: &str) {
     let d = desk();
     serial_println!("CMD: {line}");
 
+    if let Some(target) = unsafe { PENDING_GPT } {
+        if let Some(n) = parse_erase_gpt(line) {
+            if n == target {
+                unsafe { PENDING_GPT = None; }
+                do_install_gpt(target);
+            } else {
+                d.push_log("ERASE-GPT numurs nesakrit. Atcelts.");
+                unsafe { PENDING_GPT = None; }
+            }
+            return;
+        }
+        d.push_log("Apstiprini: ERASE-GPT N  (vai cita komanda atcel)");
+        return;
+    }
     if let Some(target) = unsafe { PENDING_INSTALL } {
         if let Some(n) = parse_erase(line) {
             if n == target {
@@ -212,14 +235,14 @@ fn dispatch(line: &str) {
                 }
                 do_install(target);
             } else {
-                d.push_log("ERASE number mismatch. Cancelled.");
+                d.push_log("ERASE numurs nesakrit. Atcelts.");
                 unsafe {
                     PENDING_INSTALL = None;
                 }
             }
             return;
         }
-        d.push_log("Type ERASE N to confirm, or ESC.");
+        d.push_log("Ieraksti ERASE N apstiprinajumam (tukss Enter neraksta).");
         return;
     }
 
@@ -445,23 +468,45 @@ fn dispatch(line: &str) {
         });
         return;
     }
+    if let Some(n) = parse_install_gpt(line) {
+        let disks = disk::disks();
+        if n >= disks.len() {
+            d.push_log("Nederigs merkis. !disks");
+            return;
+        }
+        if disks[n].likely_removable {
+            d.push_log("Merkis izskatas pec USB — atteikts.");
+            return;
+        }
+        d.push_log("GPT->MBR + PARINSTALACIJA. Ievadi: ERASE-GPT N");
+        push_mib(d, disk::size_mib(&disks[n]));
+        unsafe { PENDING_GPT = Some(n); }
+        return;
+    }
     if let Some(n) = parse_install(line) {
-        let drives = ata::drives();
-        if n >= drives.len() {
-            d.push_log("Invalid target. Use !disks.");
+        let disks = disk::disks();
+        if n >= disks.len() {
+            d.push_log("Nederigs merkis. Lietojiet !disks.");
             return;
         }
-        let src = unsafe { BOOT_DISK_ATA };
-        if n == src {
-            d.push_log("Refusing install onto boot/USB disk.");
+        if disks[n].likely_removable {
+            d.push_log("Atteikts: merkis izskatas pec USB/removable.");
             return;
         }
-        if installer::is_gpt(n) {
-            d.push_log("GPT disks refused. Use MBR target.");
-            return;
+        match installer::gpt_status(n) {
+            installer::GptStatus::IoError => {
+                d.push_log("Diska lasisanas kluda — rakstisana aptureta.");
+                return;
+            }
+            installer::GptStatus::Gpt => {
+                d.push_log("GPT merkis. Lietojiet !install-gpt N");
+                return;
+            }
+            installer::GptStatus::MbrOnly => {}
         }
-        d.push_log("TARGET will be ERASED. Type ERASE N");
-        push_mib(d, drives[n].size_mib());
+        d.push_log("BRIDINAJUMS: VISI DATI TIKS DZESTI.");
+        d.push_log("Ieraksti ekrana: ERASE N");
+        push_mib(d, disk::size_mib(&disks[n]));
         unsafe {
             PENDING_INSTALL = Some(n);
         }
@@ -515,26 +560,33 @@ fn dispatch(line: &str) {
 
 fn do_install(target: usize) {
     let d = desk();
-    let src = unsafe { BOOT_DISK_ATA };
-    d.push_log("Installing and verifying...");
+    d.push_log("Instale un parbauda VISUS sektorus...");
     d.draw();
-    match installer::install(src, target) {
+    match installer::install(target) {
         Ok(()) => {
             d.push_log("INSTALL COMPLETE.");
-            d.push_log("Power off, remove USB, boot disk.");
+            d.push_log("Izsledz, iznem USB, iesledz no diska.");
             d.brain_ok = true;
             d.last_error = false;
         }
         Err(InstallError::GptRefused) => {
-            d.push_log("GPT disks refused.");
+            d.push_log("GPT atteikts — !install-gpt N");
             d.last_error = true;
         }
-        Err(InstallError::SameDisk) => {
-            d.push_log("Cannot install onto source.");
+        Err(InstallError::GptIoError) => {
+            d.push_log("Diska IO kluda (GPT probe).");
+            d.last_error = true;
+        }
+        Err(InstallError::RemovableTarget) => {
+            d.push_log("USB/removable merkis atteikts.");
+            d.last_error = true;
+        }
+        Err(InstallError::NoPayload) => {
+            d.push_log("Nav RAM payload — boot kluda.");
             d.last_error = true;
         }
         Err(InstallError::TooSmall) => {
-            d.push_log("Target too small.");
+            d.push_log("Merkis par mazu.");
             d.last_error = true;
         }
         Err(InstallError::VerifyFail) => {
@@ -542,7 +594,26 @@ fn do_install(target: usize) {
             d.last_error = true;
         }
         Err(_) => {
-            d.push_log("INSTALL FAILED OR UNSUPPORTED.");
+            d.push_log("INSTALL FAILED.");
+            d.last_error = true;
+        }
+    }
+}
+
+fn do_install_gpt(target: usize) {
+    let d = desk();
+    d.push_log("GPT wipe + install...");
+    d.draw();
+    match installer::install_gpt_wipe(target) {
+        Ok(()) => {
+            d.push_log("INSTALL COMPLETE (GPT wiped).");
+            d.push_log("Izsledz, iznem USB, iesledz no diska.");
+            d.brain_ok = true;
+            d.last_error = false;
+        }
+        Err(e) => {
+            d.push_log("GPT install FAILED.");
+            let _ = e;
             d.last_error = true;
         }
     }
@@ -557,11 +628,28 @@ fn parse_install(line: &str) -> Option<usize> {
     parse_usize(rest.trim())
 }
 
+fn parse_install_gpt(line: &str) -> Option<usize> {
+    let l = line.trim();
+    let rest = l
+        .strip_prefix("!install-gpt ")
+        .or_else(|| l.strip_prefix("!INSTALL-GPT "))
+        .or_else(|| l.strip_prefix("install-gpt "))?;
+    parse_usize(rest.trim())
+}
+
 fn parse_erase(line: &str) -> Option<usize> {
     let l = line.trim();
     let rest = l
         .strip_prefix("ERASE ")
         .or_else(|| l.strip_prefix("erase "))?;
+    parse_usize(rest.trim())
+}
+
+fn parse_erase_gpt(line: &str) -> Option<usize> {
+    let l = line.trim();
+    let rest = l
+        .strip_prefix("ERASE-GPT ")
+        .or_else(|| l.strip_prefix("erase-gpt "))?;
     parse_usize(rest.trim())
 }
 

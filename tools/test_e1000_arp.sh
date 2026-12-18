@@ -23,9 +23,14 @@ for _ in $(seq 1 50); do
   [[ -S "$MON" ]] && break
   sleep 0.1
 done
-# ARP/DHCP/DNS/HTTP can take ~40s before K12
+# K12 comes before net; net probes run in idle slices afterward
 for _ in $(seq 1 600); do
   if grep -q "K12 boot healthy" "$LOG" 2>/dev/null; then break; fi
+  sleep 0.1
+done
+# Wait for HTTP (background net)
+for _ in $(seq 1 900); do
+  if grep -q "HTTP RX status=" "$LOG" 2>/dev/null; then break; fi
   sleep 0.1
 done
 
