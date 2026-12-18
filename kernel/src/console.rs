@@ -389,6 +389,13 @@ fn dispatch(line: &str) {
         d.push_log("reconnect done (see serial)");
         return;
     }
+    if eq_ignore(line, "net ping") || eq_ignore(line, "!ping") {
+        d.push_log("ICMP ping gateway...");
+        d.draw();
+        crate::net::icmp::probe_gateway();
+        d.push_log("ping done (see serial)");
+        return;
+    }
     if eq_ignore(line, "learn page") || eq_ignore(line, "!learn page") {
         let Some(tab) = browser().active_mut() else {
             d.push_log("no page open");

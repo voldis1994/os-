@@ -267,6 +267,24 @@ fn http_get_to(host: &str, path: &str, dst_ip: [u8; 4], depth: u8) -> Option<u16
                     n += pt;
                     let url_s = core::str::from_utf8(&url[..n]).unwrap_or("http://");
                     console::note_http(url_s, resp.status, &buf[..used]);
+                    // Graceful close: ACK received payload + FIN
+                    let seq_fin = seq1.wrapping_add(req.len() as u32);
+                    let ack_fin = ack1.wrapping_add(payload.len() as u32);
+                    if let Some(flen) = build_tcp4(
+                        &mut frame,
+                        &src_mac,
+                        &gw_mac,
+                        src_ip,
+                        dst_ip,
+                        sport,
+                        dport,
+                        seq_fin,
+                        ack_fin,
+                        0x11, // ACK+FIN
+                        &[],
+                    ) {
+                        let _ = e1000::send(&frame[..flen]);
+                    }
                     return Some(resp.status);
                 }
             }
