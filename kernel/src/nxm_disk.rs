@@ -4,7 +4,7 @@ use crate::ata::{read_sector, write_sector};
 use crate::serial_println;
 use nx::memory::MemoryStore;
 
-/// Keep clear of boot chain (576) and installer DATA_LBA (2048).
+/// Keep clear of boot chain (704) and installer DATA_LBA (2048).
 pub const NXM_FACTS_LBA: u32 = 4096;
 const SLOT_SECTORS: u32 = 8; // 4 KiB
 const SLOT_BYTES: usize = 4096;
@@ -40,7 +40,7 @@ pub fn load(drive: usize) -> Option<MemoryStore> {
 /// Save facts into the next dual-slot (alternating).
 pub fn save(drive: usize, store: &MemoryStore) -> bool {
     let payload = store.to_bytes();
-    if payload.len() + 8 > SLOT_BYTES {
+    if payload.len() > SLOT_BYTES - 12 {
         serial_println!("K10 NXM facts too large ({})", payload.len());
         return false;
     }
@@ -65,6 +65,7 @@ pub fn save(drive: usize, store: &MemoryStore) -> bool {
             return false;
         }
     }
+    if crate::ata::flush(drive).is_err() { return false; }
     serial_println!("K10 NXM facts saved gen={} slot={} bytes={}", gen, slot, payload.len());
     true
 }

@@ -5,8 +5,9 @@ use crate::boot_info::BootInfo;
 use crate::serial_println;
 use nx::sha256::sha256;
 
-/// MBR + 63 stage2 + 512 kernel sectors.
-pub const BOOT_CHAIN_SECTORS: u32 = 576;
+/// MBR + 63 stage2 + 640 kernel sectors.
+pub const KERNEL_SECTORS: u32 = 640;
+pub const BOOT_CHAIN_SECTORS: u32 = 1 + 63 + KERNEL_SECTORS;
 pub const PAYLOAD_BYTES: usize = BOOT_CHAIN_SECTORS as usize * 512;
 
 static EMBED_MBR: &[u8] = include_bytes!("../embed/mbr.bin");
@@ -27,8 +28,8 @@ pub fn init(bi: &BootInfo) {
         return;
     }
     let k_len = k_end - k_start;
-    // Kernel image on disk is padded to 512 sectors; use up to that from phys.
-    let need = 512 * 512;
+    // Kernel image on disk is padded to KERNEL_SECTORS; use up to that from phys.
+    let need = KERNEL_SECTORS as usize * 512;
     if k_len < need {
         serial_println!("K03 payload kernel too short {}", k_len);
         unsafe {

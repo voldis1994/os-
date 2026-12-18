@@ -3,7 +3,6 @@
 
 extern crate alloc;
 
-mod alloc_bump;
 mod ahci;
 mod ata;
 mod boot_info;
@@ -11,7 +10,9 @@ mod console;
 mod cpuid;
 mod desktop;
 mod disk;
+mod exp_disk;
 mod gfx;
+mod heap;
 mod idt;
 mod installer;
 mod irq;
@@ -53,6 +54,8 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
         bi.framebuffer_pitch,
         bi.framebuffer_bpp()
     );
+    let (_used, cap) = heap::init(bi);
+    serial_println!("K02d heap capacity={} KiB", cap / 1024);
 
     payload::init(bi);
 
