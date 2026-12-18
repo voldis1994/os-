@@ -124,9 +124,36 @@ fn parent_path(path: &str) -> String {
     }
 }
 
+
+#[allow(dead_code)]
+pub fn is_redirect(status: u16) -> bool {
+    matches!(status, 301 | 302 | 303 | 307 | 308)
+}
+
+#[allow(dead_code)]
+pub fn redirect_location(resp: &HttpResponse) -> Option<&str> {
+    if !is_redirect(resp.status) {
+        return None;
+    }
+    header_value(resp, "location")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+
+pub fn is_redirect(status: u16) -> bool {
+    matches!(status, 301 | 302 | 303 | 307 | 308)
+}
+
+/// Location header value if present.
+pub fn redirect_location(resp: &HttpResponse) -> Option<&str> {
+    if !is_redirect(resp.status) {
+        return None;
+    }
+    header_value(resp, "location")
+}
 
     #[test]
     fn build_and_parse() {
@@ -144,7 +171,8 @@ mod tests {
     }
 
     #[test]
-    fn resolve_paths() {
+    fn redirect_location_header() {
+        let raw = b"HTTP/1.1 302 Found\r\nLocation: /next\r\n\r\n";
         assert_eq!(
             resolve_url("http://ex.com/a/b.html", "/x"),
             "http://ex.com/x"
