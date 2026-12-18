@@ -631,6 +631,7 @@ fn dispatch(line: &str) {
     if let Some((s, o)) = parse_learn(line) {
         store().learn(s, "type_of", o, "user");
         d.push_log("New relation learned (NX-MEMORY).");
+        serial_println!("TASK learn ok: {} is a type of {}", s, o);
         if persist::allow_persist() {
             if nxm_disk::save(store()) {
                 d.push_log("NX-MEMORY saved to disk");
@@ -646,14 +647,18 @@ fn dispatch(line: &str) {
     if let Some((s, o)) = parse_ask(line) {
         if prove_type_of(store(), s, o, 8).is_some() {
             d.push_log("Yes — proven from NX-LOGIC.");
+            serial_println!("TASK answer: Yes — {} is a type of {} (proven)", s, o);
         } else if !store().query_subject(s).is_empty() {
             d.push_log("No match for that object.");
+            serial_println!("TASK answer: No — {} is not proven as {}", s, o);
         } else {
             d.push_log("Unknown: no proof in current memory.");
+            serial_println!("TASK answer: Unknown — no proof for {} / {}", s, o);
         }
         return;
     }
     d.push_log("Statement not understood.");
+    serial_println!("TASK answer: not understood: {line}");
 }
 
 fn do_install(target: usize) {
