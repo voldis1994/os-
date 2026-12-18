@@ -10,7 +10,7 @@ Installer ATA PIO + ERASE confirm	docs/INSTALL.md	kernel/src/ata.rs installer.rs
 JARVIS HUD brackets (no square windows)	user visual + task C10	kernel/src/desktop.rs gfx.rs	QEMU screendump	PASS	artifacts/neuro-x-desktop.png
 NX-EVENT ring	task C03	nx/src/event.rs	cargo test -p nx	PASS	ring_drop_on_overflow
 NX-LANG ULEB codec	task C03	nx/src/lang.rs	cargo test -p nx	PASS	ascii/latvian/uint roundtrip
-NX-MEMORY semantic facts (RAM)	task C04	nx/src/memory.rs + kernel console	cargo test -p nx; QEMU !learn	PASS	alloc+bump heap in guest; not NXM disk yet
+NX-MEMORY semantic facts (RAM+disk)	task C04	nx/src/memory.rs + kernel console/nxm_disk	cargo test -p nx; QEMU !learn	PASS	alloc+bump heap; NXMS disk persist
 NX-LOGIC transitive type_of	task C05	nx/src/logic.rs + kernel console	cargo test -p nx; QEMU Is…?	PASS	prove_type_of wired in guest console
 NX-PATTERN parse learn/ask	task C10	nx/src/pattern.rs	cargo test -p nx	PASS	host std only (kernel has parallel parsers)
 NX-GOAL engine	task C05	nx/src/goal.rs	cargo test -p nx	PASS	host std only
@@ -18,9 +18,9 @@ P0 early impulse isolation	references/early	—	tools/run_host_references.sh	PAS
 P0 NX-UNIT codec	references/NEURO-X_NX-UNIT_CURSOR_TEST	—	tools/run_host_references.sh	PASS	host re-run PASS ~20.7s
 P1 neural language	references/NEURO-X_NEURAL_LANGUAGE_TEST	—	tools/run_host_references.sh	PASS	host re-run PASS ~0.5s
 V3 native logic host	references/NEURO-X_NATIVE_LOGIC_V3	—	tools/run_host_references.sh	PASS	host re-run 8000/8000; not in kernel
-NXM1/NXM2/…/NXW1 import	references V1–V11	—	—	UNSUPPORTED	no Rust importer yet; fixtures verified SHA-256
+NXM1/NXM2/…/NXW1 import	references V1–V11	nx/src/nxm1.rs nxm2.rs	cargo test -p nx	PARTIAL	NXM1+NXM2 PASS; NXL3/V4–V11 still open
 V4–V9 curiosity/evolution/VM	references V4–V9	—	—	UNSUPPORTED	Python references only
-V10 browser / V11 web search	references V10/V11	—	—	UNSUPPORTED	no NX-NET stack
+V10 browser / V11 web search	references V10/V11	nx/src/browser.rs html.rs http.rs	cargo test -p nx	PARTIAL	offline tab/HTML/HTTP; live net pending e1000
 NX-NET e1000/virtio + TCP/TLS	task C07	—	—	UNSUPPORTED	
 AR9285 WPA2 WiFi	task C07 / F02	—	—	NOT_RUN	needs VAIO hardware
 VAIO physical boot	task E7	—	—	NOT_RUN	no physical device in Cursor VM
@@ -33,3 +33,7 @@ NX-SHA256 freestanding	task C04	nx/src/sha256.rs	cargo test -p nx	PASS	empty+abc
 NXM1 unpack + dual slot	V1 METHOD_LV	nx/src/nxm1.rs	cargo test -p nx fixture	PASS	1072 B NX_MEMORY.nxm + raw slots
 V3 polarity Supported/Refuted/Conflict/Unknown	V3 METHOD	nx/src/polarity.rs	cargo test -p nx	PASS	minimal store; not full V3 port
 C07 PCI scan + NIC detect	task C07	kernel/src/pci.rs net/mod.rs	QEMU virtio-net	PASS	K08/K09 1af4:1000 stub (no TX/RX yet)
+NXM2 unpack + SHA-256	V2 METHOD_LV	nx/src/nxm2.rs	cargo test -p nx fixture	PASS	27622 words / 6 docs from NX_MEMORY.nxm
+NX-MEMORY facts disk dual-slot	task C04/C06	kernel/src/nxm_disk.rs + memory::to_bytes	cargo test roundtrip; QEMU !learn	PASS	NXMS@LBA4096 dual 4KiB slots
+C08 HTML/HTTP/browser baseline	task C08	nx/src/html.rs http.rs browser.rs	cargo test -p nx	PASS	extract+parse+tab model; no live net yet
+C07 frame helpers ARP/IP/UDP/DNS/TCP/DHCP	task C07	kernel/src/net/{eth,dns,dhcp}.rs	build	PASS	builders only; live TX/RX via e1000 worker
