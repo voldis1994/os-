@@ -8,6 +8,7 @@ extern crate alloc;
 
 pub mod event;
 pub mod lang;
+pub mod sha256;
 
 #[cfg(feature = "alloc")]
 pub mod memory;
