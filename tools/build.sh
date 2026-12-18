@@ -24,6 +24,11 @@ p.write_bytes(data + b"\x00" * (need - len(data)))
 print(f"stage2 padded to {need}")
 PY
 
+echo "==> Embed MBR/stage2 for RAM installer payload"
+mkdir -p "$ROOT/kernel/embed"
+cp -f "$OUT/boot/mbr.bin" "$ROOT/kernel/embed/mbr.bin"
+cp -f "$OUT/boot/stage2.bin" "$ROOT/kernel/embed/stage2.bin"
+
 echo "==> Build kernel"
 # RUSTFLAGS must NOT leak into host `cargo test` (breaks libc-linked bins)
 (
@@ -36,7 +41,7 @@ python3 - <<PY
 from pathlib import Path
 p = Path("$OUT/kernel.bin")
 data = p.read_bytes()
-need = 512 * 512
+need = 832 * 512
 if len(data) > need:
     raise SystemExit(f"kernel too large: {len(data)} > {need}")
 p.write_bytes(data + b"\x00" * (need - len(data)))

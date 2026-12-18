@@ -1,0 +1,46 @@
+B00 firmware entry
+B01 boot disk ok
+B02 kernel image loaded
+B02b VBE framebuffer
+K00 entry
+K01 GDT inherited / poll input
+K01b IDT loaded (exc 0-16)
+K02 memory map count=7
+K02b fb 0xfd000000 1024x768 pitch=3072 bpp=24
+K03 install payload ready (RAM embed+kernel) xor-digest ok
+K07 display LFB ready
+K08 PCI devices=7
+  pci 00:00.0 vend=8086 dev=1237 class=06:00
+  pci 00:01.0 vend=8086 dev=7000 class=06:01
+  pci 00:01.1 vend=8086 dev=7010 class=01:01
+  pci 00:01.3 vend=8086 dev=7113 class=06:80
+  pci 00:02.0 vend=1234 dev=1111 class=03:00
+  pci 00:03.0 vend=8086 dev=100e class=02:00
+  pci 00:04.0 vend=8086 dev=2922 class=01:06
+K06 storage: 0 ATA drive(s)
+K06b AHCI ABAR=0xfebb1000 PI=0x3f
+K06b AHCI drives=1
+K06c unified disks=1
+K10 brain online
+K11 UI ready
+K09 net: background bring-up scheduled
+K12 boot healthy
+K09 NIC found vend=8086 dev=100e @ 00:03.0 (e1000)
+K09 e1000 BAR0=0xfeb80000 MAC=52:54:00:12:34:56 status=0x80080783
+K09 e1000 ready (RX=8 TX=8)
+ARP TX who-has 10.0.2.2 tell 10.0.2.15
+K09 e1000 dbg RDH=0 RDT=7 ICR=0x3 st0=0x0 st1=0x0 st_tail=0x0 rx_tail=0
+ARP RX 10.0.2.2 is-at 52:55:0a:00:02:02
+DHCP TX DISCOVER xid=0x4e584431
+DHCP RX type=2 yiaddr=10.0.2.15
+DHCP TX REQUEST 10.0.2.15
+DHCP lease ACK 10.0.2.15
+DNS TX A? example.com id=0x4e58
+DNS RX A example.com -> 172.66.147.243
+ICMP TX echo -> 10.0.2.2
+ICMP RX echo-reply from gateway
+TCP SYN -> 172.66.147.243:80
+TCP SYN-ACK ok seq=0x1f401 ack=0x10000002
+HTTP TX GET / example.com
+HTTP RX status=200
+K09 net: bring-up complete

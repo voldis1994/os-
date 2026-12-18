@@ -1,0 +1,34 @@
+B00 firmware entry
+B01 boot disk ok
+B02 kernel image loaded
+B02b VBE framebuffer
+K00 entry
+K01 GDT inherited / poll input
+K01b IDT loaded (exc 0-16)
+K02 memory map count=7
+K02b fb 0xfd000000 1024x768 pitch=3072 bpp=24
+K02c heap E820 base=0x400000 cap=32768 KiB
+K02d heap capacity=32768 KiB
+K03 install payload ready (immutable@0x10000) sha256 ok
+K07 display LFB ready
+K08 PCI devices=6
+  pci 00:00.0 vend=8086 dev=1237 class=06:00
+  pci 00:01.0 vend=8086 dev=7000 class=06:01
+  pci 00:01.1 vend=8086 dev=7010 class=01:01
+  pci 00:01.3 vend=8086 dev=7113 class=06:80
+  pci 00:02.0 vend=1234 dev=1111 class=03:00
+  pci 00:03.0 vend=8086 dev=2922 class=01:06
+K06 storage: 0 ATA drive(s)
+K06b AHCI ABAR=0xfebf1000 PI=0x3f
+K06b AHCI drives=1
+K06c unified disks=1
+K10p persist INSTALLED disk=0 MNXN ok
+K10 brain online
+K10 NXM facts loaded from disk
+K10e experience ready count=0 last_id=0 predict=-1 ro=0
+K11 UI ready
+K09 net: background bring-up scheduled
+K12 boot healthy
+K09 NIC none
+CMD: !exp
+qemu-system-x86_64: terminating on signal 15 from pid 2 (python)

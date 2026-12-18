@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # QEMU: boot installer USB + empty target disk; run !disks, !install, ERASE; verify NIXN on target.
 set -euo pipefail
+if ! command -v socat >/dev/null 2>&1; then echo "FAIL: socat required"; exit 1; fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMG="$ROOT/artifacts/NEURO-X_GENESIS_INSTALL.img"
 TARGET="$ROOT/artifacts/qemu_target.img"

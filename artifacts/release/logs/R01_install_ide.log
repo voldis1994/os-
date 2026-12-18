@@ -1,0 +1,3 @@
+target image verified: NIXN + MNXN + stage2
+PASS: QEMU install onto second disk
+qemu-system-x86_64: terminating on signal 15 from pid 63182 (bash)

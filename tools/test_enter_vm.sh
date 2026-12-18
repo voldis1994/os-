@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # T03 Enter regression (QEMU): empty Enter + help Enter must not reboot.
 set -euo pipefail
+if ! command -v socat >/dev/null 2>&1; then echo "FAIL: socat required"; exit 1; fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMG="$ROOT/artifacts/NEURO-X_GENESIS_INSTALL.img"
 LOG="$ROOT/artifacts/qemu_enter.log"

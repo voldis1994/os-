@@ -68,3 +68,8 @@ C08 HTTP redirect follow live	task C08	kernel/src/net/tcp.rs	tools/test_e1000_ar
 C07 DHCP REQUEST/ACK lease	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	ACK yiaddr 10.0.2.15
 C08 HTML title + inline CSS	task C08	nx/src/html.rs css.rs	cargo test -p nx	PASS	title Example Domain on K13
 C08 HTTP redirect helpers	task C08	nx/src/http.rs	cargo test -p nx	PASS	302 Location parse
+
+USB RAM install payload	USB FINAL §2.2	kernel/src/payload.rs installer.rs	tools/test_usb_ahci_install.sh	PASS	no ATA source index; full sector verify
+AHCI SATA driver	USB FINAL §2.3	kernel/src/ahci.rs disk.rs	tools/test_usb_ahci_install.sh	PASS	USB boot → AHCI install COMPLETE
+R03 cold boot installed disk	USB FINAL R03	artifacts AHCI target	release_usb.sh	PASS	3x K12 without USB
+release_usb package	USB FINAL §5–6	tools/release_usb.sh	artifacts/NEURO-X_GENESIS_USB_FINAL.zip	PASS	IMG+docs+logs; VM_VERIFIED

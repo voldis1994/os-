@@ -1,0 +1,7 @@
+NEURO-X GENESIS USB FINAL build
+utc=2026-12-18T09:56:22Z
+git_sha=fdf505b08f216c6799074102b4cb79a2763aa2b7
+git_branch=cursor/usb-final-release-1a64
+img_bytes=16777216
+img_sha256=1f1a50b4201e958dfdb3c0de04aa77062733a10ade60fe62402f428eeeff1649
+base_pr1_ref=fdf505b08f216c6799074102b4cb79a2763aa2b7

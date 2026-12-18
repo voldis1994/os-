@@ -1,0 +1,18 @@
+AHCI target verified: NIXN + MNXN + stage2
+PASS: USB boot + AHCI install (R02)
+K06 storage: 0 ATA drive(s)
+K06b AHCI ABAR=0xfebb1000 PI=0x3f
+K06b AHCI drives=1
+K06c unified disks=1
+K12 boot healthy
+CMD: !disks
+CMD: !install 0
+CMD: erase 0
+install: RAM payload -> disk 0 (576 sectors)
+install: sector 1/576
+install: sector 289/576
+install: sector 576/576
+install: flush boot chain
+install: verify all 576 sectors
+install: COMPLETE target=0
+qemu-system-x86_64: terminating on signal 15 from pid 63299 (bash)

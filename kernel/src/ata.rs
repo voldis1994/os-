@@ -73,6 +73,19 @@ pub fn init() {
         probe(SECONDARY_IO, SECONDARY_CTRL, true);
         serial_println!("K06 storage: {} ATA drive(s)", DRIVE_COUNT);
     }
+    // PIO smoke: confirm LBA0 readable on each drive before console/experience.
+    for i in 0..drives().len() {
+        let mut b = [0u8; 512];
+        match read_sector(i, 0, &mut b) {
+            Ok(()) => serial_println!(
+                "K06d ata{} LBA0 ok AA55={:02x}{:02x}",
+                i,
+                b[510],
+                b[511]
+            ),
+            Err(()) => serial_println!("K06d ata{} LBA0 FAIL", i),
+        }
+    }
 }
 
 unsafe fn probe(io: u16, ctrl: u16, slave: bool) {
@@ -192,7 +205,12 @@ fn wait_ready(io: u16) -> Result<(), ()> {
     unsafe {
         for _ in 0..2_000_000u32 {
             let st = inb(io + REG_STATUS);
-            if st & STATUS_BSY == 0 && st & STATUS_RDY != 0 {
+            // Prefer BSY clear; RDY is not always set on all QEMU IDE paths after IDENTIFY.
+            if st & STATUS_BSY == 0 {
+                if st & STATUS_ERR != 0 {
+                    let _ = inb(io + REG_ERROR);
+                    return Err(());
+                }
                 return Ok(());
             }
         }

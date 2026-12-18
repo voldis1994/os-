@@ -15,3 +15,4 @@ artifacts/neuro-x-desktop*.png
 .DS_Store
 __pycache__/
 *.pyc
+artifacts/release_verify/

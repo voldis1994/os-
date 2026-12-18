@@ -1,0 +1,24 @@
+{
+  "image_sha256": "45faa4fd06ac2a7e3ea329959660e87fdcda8704c944928a7edbd78456c6ff8b",
+  "failures": [
+    "usb_again wrong boot mode",
+    "usb_again changed disk",
+    "usb_again accessed persistent facts",
+    "no_boot_code wrong boot mode",
+    "no_boot_code changed disk",
+    "no_boot_code accessed persistent facts",
+    "reinstall wrong boot mode",
+    "old unique fact remains in NXMF slots",
+    "old store loaded after clean install, verify semantic reset"
+  ],
+  "word": "nxe35480015b",
+  "usb_again": [
+    "ece554b899c60b486eb205e2b2f0f4c9cdd49d16b9a4d143d200f486ce7ebc7f",
+    "e442b2034f162bcb8bba555b35f270e23a5629b97ce92dfbbbcbd08a1119ca3f"
+  ],
+  "no_boot_code": [
+    "54d219e77b2f0040f45999a7d724570864ab07f9f9e306174b505e235f66072f",
+    "3d0b711902afaa9010a55ba8c3d657e31a582a8643603921800876f7560066c4"
+  ],
+  "status": "FAIL"
+}

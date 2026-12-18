@@ -1,0 +1,27 @@
+PASS: e1000 ARP + DHCP + DNS + ICMP + HTTP + browser + TLS ServerHello
+K09 net: background bring-up scheduled
+K09 NIC found vend=8086 dev=100e @ 00:03.0 (e1000)
+K09 e1000 BAR0=0xfeb80000 MAC=52:54:00:12:34:56 status=0x80080783
+K09 e1000 ready (RX=8 TX=8)
+ARP TX who-has 10.0.2.2 tell 10.0.2.15
+K09 e1000 dbg RDH=0 RDT=7 ICR=0x3 st0=0x0 st1=0x0 st_tail=0x0 rx_tail=0
+ARP RX 10.0.2.2 is-at 52:55:0a:00:02:02
+DHCP TX DISCOVER xid=0x4e584431
+DHCP RX type=2 yiaddr=10.0.2.15
+DHCP TX REQUEST 10.0.2.15
+DHCP lease ACK 10.0.2.15
+DNS TX A? example.com id=0x4e58
+DNS RX A example.com -> 172.66.147.243
+ICMP TX echo -> 10.0.2.2
+ICMP RX echo-reply from gateway
+TCP SYN -> 172.66.147.243:80
+TCP SYN-ACK ok seq=0x1f401 ack=0x10000002
+HTTP TX GET / example.com
+HTTP RX status=200
+K13 browser ingested status=200
+K13 title Example Domain
+K09 net: bring-up complete
+TLS TCP SYN -> :443
+TLS TX ClientHello example.com
+TLS RX ServerHello (handshake start OK; crypto NOT done)
+qemu-system-x86_64: terminating on signal 15 from pid 63429 (bash)

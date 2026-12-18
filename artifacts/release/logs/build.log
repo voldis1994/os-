@@ -1,0 +1,418 @@
+==> NX host tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/deps/nx-3bf166c1cc160269)
+
+running 73 tests
+test browser::tests::back_forward ... ok
+test browser::tests::open_ingest_close ... ok
+test autonomy::tests::parse_and_queue ... ok
+test css::tests::class_match ... ok
+test css::tests::parse_color ... ok
+test cookies::tests::store_and_header ... ok
+test autonomy::tests::web_facts_fixture_sample ... ok
+test dns::tests::parse_compressed_a ... ok
+test css::tests::stylesheet_and_cascade ... ok
+test dnscache::tests::ttl_expiry ... ok
+test event::tests::ring_drop_on_overflow ... ok
+test goal::tests::add_cancel ... ok
+test html::tests::extracts_base_href ... ok
+test html::tests::extracts_charset ... ok
+test html::tests::extracts_form ... ok
+test html::tests::extracts_inline_styles ... ok
+test html::tests::extracts_text_and_link ... ok
+test html::tests::extracts_style_blocks ... ok
+test html::tests::extracts_title ... ok
+test html::tests::fills_anchor_text ... ok
+test html::tests::skips_script ... ok
+test http::tests::build_and_parse ... ok
+test http::tests::chunked_body ... ok
+test http::tests::form_get_query ... ok
+test http::tests::form_post_body ... ok
+test http::tests::redirect_location_header ... ok
+test http::tests::resolve_paths ... ok
+test image::tests::sniffs_png_jpeg_gif ... ok
+test js::tests::eval_arith ... ok
+test js::tests::extract_one_script ... ok
+test lang::tests::reject_invalid_opcode ... ok
+test lang::tests::roundtrip_ascii ... ok
+test lang::tests::roundtrip_latvian_a ... ok
+test lang::tests::roundtrip_uint_150 ... ok
+test lang::tests::utf8_string_roundtrip ... ok
+test logic::tests::transitive_proof ... ok
+test memory::tests::learn_and_query_persists_in_store ... ok
+test memory::tests::roundtrip_bytes ... ok
+test nxb1::tests::pack_like_roundtrip_manual ... ok
+test nxb1::tests::unpack_open_fixture ... ok
+test nxb1_run::tests::forbid_file_ops ... ok
+test nxb1_catalog::tests::loads_v9_catalog ... ok
+test nxb1_run::tests::sum_squares_fixture ... ok
+test nxc6::tests::reject_bit_flip ... ok
+test nxe7::tests::reject_bit_flip ... ok
+test nxe8::tests::reject_bit_flip ... ok
+test nxl3::tests::reject_bit_flip ... ok
+test nxc6::tests::unpack_v6 ... ok
+test nxl3::tests::unpack_nx_small ... ok
+test nxm1::tests::reject_bit_flip ... ok
+test nxm1::tests::unpack_nx_memory_nxm ... ok
+test nxm1::tests::unpack_raw_dual_slot ... ok
+test nxe7::tests::unpack_v7 ... ok
+test nxm2::tests::reject_bit_flip_v2 ... ok
+test nxp9::tests::reject_bit_flip ... ok
+test nxe8::tests::unpack_v8 ... ok
+test nxl3::tests::unpack_v3_memory ... ok
+test nxm2::tests::unpack_v2_fixture ... ok
+test nxr5::tests::reject_bit_flip ... ok
+test nxw1::tests::reject_bit_flip ... ok
+test nxw1::tests::unpack_web_memory ... ok
+test pattern::tests::parse_learn_and_ask ... ok
+test polarity::tests::conflict_when_both ... ok
+test polarity::tests::refute_only ... ok
+test polarity::tests::support_only ... ok
+test polarity::tests::unknown_default ... ok
+test sha256::tests::abc ... ok
+test sha256::tests::empty_string ... ok
+test websearch::tests::ranks_page_links ... ok
+test websearch::tests::searches_web_fixture ... ok
+test nxr5::tests::unpack_v5 ... ok
+test nxp9::tests::unpack_base_v9 ... ok
+test nxp9::tests::unpack_browser ... ok
+
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+
+   Doc-tests nx
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+==> Assemble boot
+stage2 padded to 32256
+==> Embed MBR/stage2 for RAM installer payload
+==> Build kernel
+   Compiling nx-kernel v0.1.0 (/agent/repos/os-/kernel)
+warning: function `used` is never used
+  --> kernel/src/alloc_bump.rs:40:8
+   |
+40 | pub fn used() -> usize {
+   |        ^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: function `capacity` is never used
+  --> kernel/src/alloc_bump.rs:44:8
+   |
+44 | pub fn capacity() -> usize {
+   |        ^^^^^^^^
+
+warning: constant `PX_IE` is never used
+  --> kernel/src/ahci.rs:16:7
+   |
+16 | const PX_IE: usize = 0x14;
+   |       ^^^^^
+
+warning: constant `PX_SCTL` is never used
+  --> kernel/src/ahci.rs:21:7
+   |
+21 | const PX_SCTL: usize = 0x2C;
+   |       ^^^^^^^
+
+warning: method `size_mib` is never used
+  --> kernel/src/ahci.rs:49:12
+   |
+40 | impl AhciDrive {
+   | -------------- method in this implementation
+...
+49 |     pub fn size_mib(&self) -> u64 {
+   |            ^^^^^^^^
+
+warning: field `ctrl` is never read
+  --> kernel/src/ata.rs:37:9
+   |
+34 | pub struct AtaDrive {
+   |            -------- field in this struct
+...
+37 |     pub ctrl: u16,
+   |         ^^^^
+   |
+   = note: `AtaDrive` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `size_mib` is never used
+  --> kernel/src/ata.rs:55:12
+   |
+43 | impl AtaDrive {
+   | ------------- method in this implementation
+...
+55 |     pub fn size_mib(&self) -> u64 {
+   |            ^^^^^^^^
+
+warning: constant `BG1` is never used
+ --> kernel/src/gfx.rs:7:11
+  |
+7 | pub const BG1: u32 = 0x00_05_0E_18;
+  |           ^^^
+
+warning: constant `PANEL` is never used
+ --> kernel/src/gfx.rs:8:11
+  |
+8 | pub const PANEL: u32 = 0x00_08_14_1E;
+  |           ^^^^^
+
+warning: constant `PANEL2` is never used
+ --> kernel/src/gfx.rs:9:11
+  |
+9 | pub const PANEL2: u32 = 0x00_0C_1C_28;
+  |           ^^^^^^
+
+warning: constant `BLACK` is never used
+  --> kernel/src/gfx.rs:19:11
+   |
+19 | pub const BLACK: u32 = 0x00_00_00_00;
+   |           ^^^^^
+
+warning: function `clear_gradient` is never used
+  --> kernel/src/gfx.rs:82:8
+   |
+82 | pub fn clear_gradient() {
+   |        ^^^^^^^^^^^^^^
+
+warning: function `darken` is never used
+   --> kernel/src/gfx.rs:178:8
+    |
+178 | pub fn darken(c: u32, amt: u32) -> u32 {
+    |        ^^^^^^
+
+warning: function `fill_rect_alpha` is never used
+   --> kernel/src/gfx.rs:195:8
+    |
+195 | pub fn fill_rect_alpha(x: usize, y: usize, w: usize, h: usize, color: u32, alpha: u32) {
+    |        ^^^^^^^^^^^^^^^
+
+warning: function `panel_rounded` is never used
+   --> kernel/src/gfx.rs:205:8
+    |
+205 | pub fn panel_rounded(x: usize, y: usize, w: usize, h: usize, radius: usize, fill: u32, border: u32) {
+    |        ^^^^^^^^^^^^^
+
+warning: function `rounded_rect_outline` is never used
+   --> kernel/src/gfx.rs:257:8
+    |
+257 | pub fn rounded_rect_outline(
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `hline` is never used
+   --> kernel/src/gfx.rs:306:8
+    |
+306 | pub fn hline(x: usize, y: usize, w: usize, color: u32) {
+    |        ^^^^^
+
+warning: function `vline` is never used
+   --> kernel/src/gfx.rs:312:8
+    |
+312 | pub fn vline(x: usize, y: usize, h: usize, color: u32) {
+    |        ^^^^^
+
+warning: function `soft_circle_arc` is never used
+   --> kernel/src/gfx.rs:440:4
+    |
+440 | fn soft_circle_arc(cx: usize, cy: usize, r: i32, deg0: i32, deg1: i32, color: u32, alpha: u32) {
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `gauge_arc` is never used
+   --> kernel/src/gfx.rs:452:8
+    |
+452 | pub fn gauge_arc(cx: i32, cy: i32, r: i32, pct: i32, color: u32, track: u32) {
+    |        ^^^^^^^^^
+
+warning: function `is_gpt` is never used
+  --> kernel/src/installer.rs:98:8
+   |
+98 | pub fn is_gpt(drive_idx: usize) -> bool {
+   |        ^^^^^^
+
+warning: function `init` is never used
+   --> kernel/src/net/mod.rs:128:8
+    |
+128 | pub fn init() {
+    |        ^^^^
+
+warning: function `send` is never used
+   --> kernel/src/net/mod.rs:132:8
+    |
+132 | pub fn send(frame: &[u8]) -> bool {
+    |        ^^^^
+
+warning: function `poll` is never used
+   --> kernel/src/net/mod.rs:136:8
+    |
+136 | pub fn poll() -> Option<&'static [u8]> {
+    |        ^^^^
+
+warning: function `build_tcp_syn` is never used
+  --> kernel/src/net/eth.rs:73:8
+   |
+73 | pub fn build_tcp_syn(
+   |        ^^^^^^^^^^^^^
+
+warning: function `tcp_checksum` is never used
+   --> kernel/src/net/eth.rs:117:4
+    |
+117 | fn tcp_checksum(src: &[u8; 4], dst: &[u8; 4], tcp: &[u8]) -> u16 {
+    |    ^^^^^^^^^^^^
+
+warning: constant `PAYLOAD_BYTES` is never used
+  --> kernel/src/payload.rs:10:11
+   |
+10 | pub const PAYLOAD_BYTES: usize = BOOT_CHAIN_SECTORS as usize * 512;
+   |           ^^^^^^^^^^^^^
+
+warning: function `digest` is never used
+  --> kernel/src/payload.rs:66:8
+   |
+66 | pub fn digest() -> [u8; 32] {
+   |        ^^^^^^
+
+warning: creating a mutable reference to mutable static is discouraged
+  --> kernel/src/alloc_bump.rs:27:9
+   |
+27 |         HEAP.as_mut_ptr().add(aligned)
+   |         ^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+   |
+   = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+   = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+   = note: `#[warn(static_mut_refs)]` on by default
+
+warning: creating a shared reference to mutable static is discouraged
+  --> kernel/src/ata.rs:74:57
+   |
+74 |         serial_println!("K06 storage: {} ATA drive(s)", DRIVE_COUNT);
+   |                                                         ^^^^^^^^^^^ shared reference to mutable static
+   |
+   = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+   = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: creating a shared reference to mutable static is discouraged
+  --> kernel/src/console.rs:25:12
+   |
+25 |         if STORE.is_none() {
+   |            ^^^^^^^^^^^^^^^ shared reference to mutable static
+   |
+   = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+   = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: creating a mutable reference to mutable static is discouraged
+  --> kernel/src/console.rs:28:9
+   |
+28 |         STORE.as_mut().unwrap()
+   |         ^^^^^^^^^^^^^^ mutable reference to mutable static
+   |
+   = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+   = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+
+warning: creating a shared reference to mutable static is discouraged
+  --> kernel/src/console.rs:88:12
+   |
+88 |         if BROWSER.is_none() {
+   |            ^^^^^^^^^^^^^^^^^ shared reference to mutable static
+   |
+   = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+   = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: creating a mutable reference to mutable static is discouraged
+  --> kernel/src/console.rs:91:9
+   |
+91 |         BROWSER.as_mut().unwrap()
+   |         ^^^^^^^^^^^^^^^^ mutable reference to mutable static
+   |
+   = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+   = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+
+warning: creating a shared reference to mutable static is discouraged
+  --> kernel/src/disk.rs:53:21
+   |
+53 |         if COUNT >= DISKS.len() {
+   |                     ^^^^^^^^^^^ shared reference to mutable static
+   |
+   = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+   = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: creating a shared reference to mutable static is discouraged
+   --> kernel/src/net/e1000.rs:232:23
+    |
+232 |         let rx_phys = RX_RING.descs.as_ptr() as u64;
+    |                       ^^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: creating a shared reference to mutable static is discouraged
+   --> kernel/src/net/e1000.rs:255:23
+    |
+255 |         let tx_phys = TX_RING.descs.as_ptr() as u64;
+    |                       ^^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: creating a shared reference to mutable static is discouraged
+   --> kernel/src/net/e1000.rs:294:14
+    |
+294 |     unsafe { NIC.as_ref().map(|n| n.mac) }
+    |              ^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: creating a shared reference to mutable static is discouraged
+   --> kernel/src/net/e1000.rs:298:14
+    |
+298 |     unsafe { NIC.is_some() }
+    |              ^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: creating a mutable reference to mutable static is discouraged
+   --> kernel/src/net/e1000.rs:306:25
+    |
+306 |         let Some(nic) = NIC.as_mut() else {
+    |                         ^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+
+warning: creating a mutable reference to mutable static is discouraged
+   --> kernel/src/net/e1000.rs:374:25
+    |
+374 |         let Some(nic) = NIC.as_mut() else {
+    |                         ^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+
+warning: creating a shared reference to mutable static is discouraged
+   --> kernel/src/net/e1000.rs:405:25
+    |
+405 |         let Some(nic) = NIC.as_ref() else {
+    |                         ^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: creating a shared reference to mutable static is discouraged
+   --> kernel/src/pci.rs:110:32
+    |
+110 |                     if COUNT < FOUND.len() {
+    |                                ^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2024/static-mut-references.html>
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+
+warning: `nx-kernel` (bin "nx-kernel") generated 43 warnings
+    Finished `release` profile [optimized] target(s) in 2.49s
+kernel flat 251000 bytes, padded to 262144
+==> Build IMG
+wrote /agent/repos/os-/artifacts/NEURO-X_GENESIS_INSTALL.img (16777216 bytes) sha256=1f1a50b4201e958dfdb3c0de04aa77062733a10ade60fe62402f428eeeff1649
+wrote /agent/repos/os-/artifacts/NEURO-X_GENESIS_INSTALL.img.manifest.json
+==> SHA-256
+1f1a50b4201e958dfdb3c0de04aa77062733a10ade60fe62402f428eeeff1649  /agent/repos/os-/artifacts/NEURO-X_GENESIS_INSTALL.img
+OK build complete

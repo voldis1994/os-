@@ -1,0 +1,3 @@
+PASS: Enter regression (empty + help) without reboot
+CMD: help
+qemu-system-x86_64: terminating on signal 15 from pid 63114 (bash)

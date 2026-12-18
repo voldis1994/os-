@@ -1,0 +1,7 @@
+HARDWARE_VERIFIED: NOT_RUN
+Physical Sony VAIO VPCEH1L9E install was not performed in this agent environment.
+VM topology verified:
+  R02: UHCI + usb-storage (IMG) -> AHCI SATA target install + full sector verify
+  R03: 3x cold boot from installed AHCI disk, K12 healthy
+Controllers in VM: PIIX IDE, ICH AHCI, e1000, UHCI USB.
+AR9285 WiFi: NOT_RUN / UNSUPPORTED in this build.

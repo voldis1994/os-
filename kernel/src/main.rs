@@ -3,21 +3,27 @@
 
 extern crate alloc;
 
-mod alloc_bump;
+mod ahci;
 mod ata;
-mod nxm_disk;
 mod boot_info;
 mod console;
 mod cpuid;
 mod desktop;
+mod disk;
+mod exp_disk;
 mod gfx;
+mod heap;
 mod idt;
-mod pci;
-mod net;
 mod installer;
 mod irq;
 mod keyboard;
+mod net;
+mod nxm_disk;
+mod payload;
+mod pci;
+mod persist;
 mod port;
+mod research;
 mod serial;
 
 use boot_info::{BootInfo, E820Entry, BOOTINFO_MAGIC};
@@ -50,6 +56,11 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
         bi.framebuffer_pitch,
         bi.framebuffer_bpp()
     );
+    let (_used, cap) = heap::init(bi);
+    serial_println!("K02d heap capacity={} KiB", cap / 1024);
+
+    // Immutable install payload from stage2 low copy (not the running kernel image).
+    payload::init(bi);
 
     if !gfx::init(bi) {
         serial_println!("K07 WARN: no VBE framebuffer — desktop requires graphics");
@@ -60,17 +71,20 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
     let usable = sum_usable_mib(bi);
     let vendor = cpuid::vendor();
     pci::init();
+    disk::init();
+    persist::init(bi);
     serial_println!("K10 brain online");
     console::init(usable, vendor, bi.boot_disk);
     serial_println!("K11 UI ready");
-    // Net probes after UI so HTTP can ingest into browser/HUD
-    net::init();
+    // Non-blocking: schedule net; actual probes run in idle slices after K12
+    net::start_background();
     serial_println!("K12 boot healthy");
 
     let mut idle: u64 = 0;
     loop {
         irq::poll();
         idle = idle.wrapping_add(1);
+        net::on_idle_tick(idle);
         if idle % 200_000 == 0 {
             console::tick_redraw();
         }
