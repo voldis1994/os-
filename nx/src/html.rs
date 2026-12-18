@@ -13,6 +13,20 @@ pub struct Link {
     pub text: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FormField {
+    pub name: String,
+    pub kind: String,
+    pub value: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Form {
+    pub action: String,
+    pub method: String,
+    pub fields: Vec<FormField>,
+}
+
 /// Strip tags to approximate visible text; collect hrefs from <a ...>.
 pub fn extract(html: &str) -> (String, Vec<Link>) {
     let bytes = html.as_bytes();
@@ -79,6 +93,64 @@ pub fn extract(html: &str) -> (String, Vec<Link>) {
     (out, links)
 }
 
+/// Collect GET/POST forms and input fields (C08).
+pub fn extract_forms(html: &str) -> Vec<Form> {
+    let bytes = html.as_bytes();
+    let mut forms = Vec::new();
+    let mut i = 0usize;
+    let mut current: Option<Form> = None;
+    while i < bytes.len() {
+        if bytes[i] != b'<' {
+            i += 1;
+            continue;
+        }
+        let end = bytes[i..]
+            .iter()
+            .position(|&b| b == b'>')
+            .map(|p| i + p)
+            .unwrap_or(bytes.len());
+        let tag = core::str::from_utf8(&bytes[i + 1..end]).unwrap_or("");
+        let closing = tag.trim_start().starts_with('/');
+        let lower = tag_name(tag);
+        if lower == "form" {
+            if closing {
+                if let Some(f) = current.take() {
+                    forms.push(f);
+                }
+            } else {
+                let action = attr_value(tag, "action").unwrap_or_else(|| String::from(""));
+                let method = attr_value(tag, "method")
+                    .unwrap_or_else(|| String::from("get"))
+                    .to_ascii_lowercase();
+                current = Some(Form {
+                    action,
+                    method,
+                    fields: Vec::new(),
+                });
+            }
+        } else if !closing && (lower == "input" || lower == "textarea" || lower == "select") {
+            if let Some(ref mut f) = current {
+                let name = attr_value(tag, "name").unwrap_or_default();
+                if !name.is_empty() {
+                    let kind = if lower == "input" {
+                        attr_value(tag, "type").unwrap_or_else(|| String::from("text")).to_ascii_lowercase()
+                    } else {
+                        lower.clone()
+                    };
+                    let value = attr_value(tag, "value").unwrap_or_default();
+                    f.fields.push(FormField { name, kind, value });
+                }
+            }
+        }
+        i = end.saturating_add(1);
+    }
+    if let Some(f) = current {
+        forms.push(f);
+    }
+    forms
+}
+
+
 fn is_anchor_open(tag: &str, lower: &str) -> bool {
     if lower != "a" {
         return false;
@@ -134,5 +206,15 @@ mod tests {
         let (t, _) = extract("<script>var x=1</script>Visible");
         assert!(!t.contains("var"));
         assert!(t.contains("Visible"));
+    }
+
+    #[test]
+    fn extracts_form() {
+        let html = r#"<form action="/search" method="get"><input type="text" name="q" value=""><input type="submit" name="go"></form>"#;
+        let forms = extract_forms(html);
+        assert_eq!(forms.len(), 1);
+        assert_eq!(forms[0].action, "/search");
+        assert_eq!(forms[0].method, "get");
+        assert!(forms[0].fields.iter().any(|f| f.name == "q" && f.kind == "text"));
     }
 }
