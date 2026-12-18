@@ -104,6 +104,42 @@ call try_vbe_mode
 mov si, msg_vbe
 call serial_print
 
+; Probe boot medium: NIXN @ MBR 440 + MNXN @ LBA 2048 → Installed, else Live.
+; Uses INT13 on the firmware boot disk only (not "first other disk with NX").
+mov word [boot_flags], 0
+mov word [dap_count], 1
+mov word [dap_off], 0
+mov word [dap_seg], 0x700          ; buffer @ 0x7000
+mov dword [dap_lba], 0
+mov dword [dap_lba+4], 0
+mov si, dap
+mov dl, [boot_disk]
+mov ah, 0x42
+int 0x13
+jc .boot_live
+cmp dword [0x7000 + 440], 0x4E58494E  ; 'NIXN' LE
+jne .boot_live
+cmp word [0x7000 + 510], 0xAA55
+jne .boot_live
+cmp byte [0x7000 + 450], 0xDA
+jne .boot_live
+mov dword [dap_lba], 2048
+mov si, dap
+mov dl, [boot_disk]
+mov ah, 0x42
+int 0x13
+jc .boot_live
+cmp dword [0x7000], 0x4E584E4D       ; 'MNXN' LE
+jne .boot_live
+mov word [boot_flags], 1             ; bit0 = INSTALLED
+mov si, msg_inst
+call serial_print
+jmp .boot_mode_done
+.boot_live:
+mov si, msg_live
+call serial_print
+.boot_mode_done:
+
 ; A20
 mov ax, 0x2401
 int 0x15
@@ -271,9 +307,11 @@ long_entry:
 
     mov dword [0x5000], 0x4E584249
     mov word  [0x5004], 1
-    mov word  [0x5006], 0
+    movzx eax, word [boot_flags]
+    mov word  [0x5006], ax              ; flags: bit0 = INSTALLED
     mov dword [0x5008], 128
-    mov dword [0x500C], 1
+    movzx eax, word [boot_flags]
+    mov dword [0x500C], eax             ; boot_mode: 0=Live 1=Installed
     movzx eax, word [e820_count]
     mov dword [0x5010], eax
     mov dword [0x5014], 24
@@ -319,6 +357,7 @@ dap_seg:   dw 0
 dap_lba:   dq 0
 
 boot_disk: db 0
+boot_flags: dw 0
 e820_count: dw 0
 sectors_left: dw 0
 next_lba: dd 0
@@ -335,5 +374,7 @@ msg_b00: db "B00 firmware entry", 13, 10, 0
 msg_b01: db "B01 boot disk ok", 13, 10, 0
 msg_b02: db "B02 kernel image loaded", 13, 10, 0
 msg_vbe: db "B02b VBE framebuffer", 13, 10, 0
+msg_live: db "B02c boot mode LIVE", 13, 10, 0
+msg_inst: db "B02c boot mode INSTALLED", 13, 10, 0
 msg_kfail: db "NX: kernel read failed", 13, 10, 0
 msg_cfail: db "NX: CPU long mode unavailable", 13, 10, 0

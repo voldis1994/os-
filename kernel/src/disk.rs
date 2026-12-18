@@ -1,7 +1,9 @@
 //! Unified disk inventory: ATA PIO + AHCI. Marks likely USB vs internal heuristically.
+//! All writes go through `persist::allow_disk_write` (Live no-write / install grant).
 
 use crate::ahci;
 use crate::ata;
+use crate::persist;
 use crate::serial_println;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -83,6 +85,10 @@ pub fn read_sector(disk: usize, lba: u64, buf: &mut [u8; 512]) -> Result<(), ()>
 }
 
 pub fn write_sector(disk: usize, lba: u64, buf: &[u8; 512]) -> Result<(), ()> {
+    if !persist::allow_disk_write(disk, lba) {
+        serial_println!("K06c REFUSE write disk={} lba={}", disk, lba);
+        return Err(());
+    }
     let d = disks().get(disk).ok_or(())?;
     match d.backend {
         Backend::Ata => ata::write_sector(d.index, lba as u32, buf),

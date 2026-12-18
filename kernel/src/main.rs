@@ -71,7 +71,7 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
     let vendor = cpuid::vendor();
     pci::init();
     disk::init();
-    persist::init();
+    persist::init(bi);
     serial_println!("K10 brain online");
     console::init(usable, vendor, bi.boot_disk);
     serial_println!("K11 UI ready");

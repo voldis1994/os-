@@ -2,11 +2,15 @@
 //! Source is never an ATA index (USB final §2.2).
 
 use crate::disk::{self, Backend};
+use crate::exp_disk::{EXP_LBA, EXP_PAGES};
+use crate::nxm_disk::NXM_FACTS_LBA;
 use crate::payload;
 use crate::serial_println;
 
 pub const BOOT_CHAIN_SECTORS: u32 = payload::BOOT_CHAIN_SECTORS;
 pub const DATA_LBA: u32 = 2048;
+/// Dual NXMF slots (2 × 8 sectors).
+const NXM_WIPE_SECTORS: u32 = 16;
 const GPT_LBA: u64 = 1;
 const GPT_BACKUP_LBA_FROM_END: u64 = 33; // protective region size heuristic
 
@@ -165,13 +169,25 @@ pub fn install(target: usize) -> Result<(), InstallError> {
         })?;
     }
     serial_println!("install: flush boot chain");
-    let _ = disk::flush(target);
+    disk::flush(target).map_err(|_| {
+        serial_println!("install: flush boot chain FAILED");
+        InstallError::IoError
+    })?;
 
+    // Clean reinstall: wipe prior facts + experience journal before new install_id.
+    wipe_prior_user_data(target)?;
+
+    let install_id = new_install_id();
     let mut meta = [0u8; 512];
     meta[0..4].copy_from_slice(b"MNXN");
     meta[4..8].copy_from_slice(&1u32.to_le_bytes());
+    meta[8..16].copy_from_slice(&install_id.to_le_bytes());
+    serial_println!("install: MNXN install_id={:#x}", install_id);
     disk::write_sector(target, DATA_LBA as u64, &meta).map_err(|_| InstallError::IoError)?;
-    let _ = disk::flush(target);
+    disk::flush(target).map_err(|_| {
+        serial_println!("install: flush MNXN FAILED");
+        InstallError::IoError
+    })?;
 
     // Full verify every boot-chain sector against payload (MBR excepted for signature patch)
     serial_println!("install: verify all {} sectors", BOOT_CHAIN_SECTORS);
@@ -208,8 +224,64 @@ pub fn install(target: usize) -> Result<(), InstallError> {
     if &got[0..4] != b"MNXN" {
         return Err(InstallError::VerifyFail);
     }
+    if got[8..16] != install_id.to_le_bytes() {
+        serial_println!("install: install_id verify mismatch");
+        return Err(InstallError::VerifyFail);
+    }
+    // Confirm NXMF slots are empty after wipe.
+    let mut probe = [0u8; 512];
+    disk::read_sector(target, NXM_FACTS_LBA as u64, &mut probe)
+        .map_err(|_| InstallError::VerifyFail)?;
+    if &probe[0..4] == b"NXMF" {
+        serial_println!("install: NXMF still present after wipe");
+        return Err(InstallError::VerifyFail);
+    }
 
     serial_println!("install: COMPLETE target={}", target);
+    Ok(())
+}
+
+fn new_install_id() -> u64 {
+    let lo: u32;
+    let hi: u32;
+    unsafe {
+        core::arch::asm!("rdtsc", out("eax") lo, out("edx") hi, options(nostack, nomem));
+    }
+    ((hi as u64) << 32) | (lo as u64) | 1
+}
+
+fn wipe_prior_user_data(target: usize) -> Result<(), InstallError> {
+    let zero = [0u8; 512];
+    serial_println!(
+        "install: wipe NXMF LBA {}..{}",
+        NXM_FACTS_LBA,
+        NXM_FACTS_LBA + NXM_WIPE_SECTORS - 1
+    );
+    for i in 0..NXM_WIPE_SECTORS {
+        disk::write_sector(target, (NXM_FACTS_LBA + i) as u64, &zero).map_err(|_| {
+            serial_println!("install: NXMF wipe fail lba={}", NXM_FACTS_LBA + i);
+            InstallError::IoError
+        })?;
+    }
+    serial_println!(
+        "install: wipe experience LBA {}..{} ({} sectors)",
+        EXP_LBA,
+        EXP_LBA as u64 + EXP_PAGES - 1,
+        EXP_PAGES
+    );
+    for i in 0..EXP_PAGES {
+        if i % 1024 == 0 {
+            serial_println!("install: experience wipe {}/{}", i, EXP_PAGES);
+        }
+        disk::write_sector(target, EXP_LBA as u64 + i, &zero).map_err(|_| {
+            serial_println!("install: experience wipe fail lba={}", EXP_LBA as u64 + i);
+            InstallError::IoError
+        })?;
+    }
+    disk::flush(target).map_err(|_| {
+        serial_println!("install: flush after wipe FAILED");
+        InstallError::IoError
+    })?;
     Ok(())
 }
 
