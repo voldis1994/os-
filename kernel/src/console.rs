@@ -3,10 +3,10 @@
 extern crate alloc;
 
 use crate::disk;
-use crate::ata; // nxm_disk ATA index fallback
 use crate::exp_disk;
 use crate::heap;
 use crate::nxm_disk;
+use crate::persist;
 use crate::desktop::Desktop;
 use crate::installer::{self, InstallError};
 use crate::keyboard::KeyEvent;
@@ -18,9 +18,15 @@ use nx::memory::MemoryStore;
 static mut DESK: Desktop = Desktop::new();
 static mut STORE: Option<MemoryStore> = None;
 static mut BROWSER: Option<Browser> = None;
-static mut BOOT_DISK_ATA: usize = 0;
 static mut PENDING_INSTALL: Option<usize> = None;
 static mut PENDING_GPT: Option<usize> = None;
+
+fn clear_pending() {
+    unsafe {
+        PENDING_INSTALL = None;
+        PENDING_GPT = None;
+    }
+}
 
 fn store() -> &'static mut MemoryStore {
     unsafe {
@@ -98,40 +104,28 @@ pub fn desk() -> &'static mut Desktop {
     unsafe { &mut *(&raw mut DESK) }
 }
 
-pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
-    // disk::init already called from main (ATA+AHCI)
-    let ata_idx = if boot_disk_bios >= 0x80 {
-        (boot_disk_bios - 0x80) as usize
-    } else {
-        0
-    };
-    unsafe {
-        BOOT_DISK_ATA = if ata::drives().is_empty() {
-            0
-        } else {
-            ata_idx.min(ata::drives().len().saturating_sub(1))
-        };
-    }
-
+pub fn init(e820_mib: u64, vendor: [u8; 12], _boot_disk_bios: u8) {
     let d = desk();
     d.e820_mib = e820_mib;
     d.cpu_vendor = vendor;
     d.brain_ok = true;
     d.disk_count = disk::disks().len() as u32;
-    // rough RAM usage gauge for UI (kernel+fb reserve), not fake sensors
     d.ram_pct = if e820_mib > 0 {
-        ((32u64 * 100) / e820_mib).min(100) as i32
+        ((heap::used() as u64 * 100) / e820_mib.saturating_mul(1024 * 1024)).min(100) as i32
     } else {
         0
     };
-    // Restore NX-MEMORY facts from disk if present
-    let drive = unsafe { BOOT_DISK_ATA };
-    if let Some(loaded) = nxm_disk::load(drive) {
+    match persist::mode() {
+        persist::BootMode::Live => d.push_log("Rezims: LIVE (USB) — disks netiek rakstits"),
+        persist::BootMode::Installed => d.push_log("Rezims: INSTALETS — dati uz MNXN"),
+    }
+    // Restore NX-MEMORY only from verified installed data disk
+    if let Some(loaded) = nxm_disk::load() {
         unsafe { STORE = Some(loaded) };
         d.push_log("NX-MEMORY loaded from disk");
         serial_println!("K10 NXM facts loaded from disk");
     }
-    if exp_disk::init(drive) {
+    if exp_disk::init() {
         d.push_log("Experience journal ready");
         if let Some(p) = exp_disk::learner_predict() {
             if p {
@@ -150,7 +144,7 @@ pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
     d.push_log("3 Atjaunot           (memory / learn)");
     d.push_log("4 Izslegt            (system reboot)");
     d.push_log("Avots: RAM payload (USB). Merki skaties !disks.");
-    d.push_log("Tukss Enter nekad nerestarte.");
+    d.push_log("Tukss Enter / cancel / Esc atcel instalaciju.");
     d.push_log("!learn oak is a type of tree");
     d.draw();
 }
@@ -176,9 +170,7 @@ pub fn on_key(ev: KeyEvent) {
         KeyEvent::Escape => {
             d.line = [0; 72];
             d.line_len = 0;
-            unsafe {
-                PENDING_INSTALL = None;
-            }
+            clear_pending();
             d.push_log("Cancelled.");
         }
         KeyEvent::Enter => {
@@ -195,7 +187,7 @@ pub fn on_key(ev: KeyEvent) {
     }
     d.uptime_ticks = crate::irq::ticks();
     d.events = crate::irq::key_events() as u32;
-    d.disk_count = ata::drives().len() as u32;
+    d.disk_count = disk::disks().len() as u32;
     d.mark_dirty();
     d.draw_if_dirty();
 }
@@ -230,37 +222,52 @@ fn dispatch(line: &str) {
     let d = desk();
     serial_println!("CMD: {line}");
 
+    // Any cancel / empty / mismatched confirmation consumes and clears the request.
+    if eq_ignore(line, "cancel")
+        || eq_ignore(line, "!cancel")
+        || eq_ignore(line, "abort")
+        || line.trim().is_empty()
+    {
+        if unsafe { PENDING_INSTALL.is_some() || PENDING_GPT.is_some() } {
+            clear_pending();
+            d.push_log("Instalacija atcelta. Disks nav mainits.");
+            serial_println!("install: CANCELLED pending cleared");
+            return;
+        }
+    }
+
     if let Some(target) = unsafe { PENDING_GPT } {
         if let Some(n) = parse_erase_gpt(line) {
             if n == target {
-                unsafe { PENDING_GPT = None; }
+                clear_pending();
                 do_install_gpt(target);
             } else {
+                clear_pending();
                 d.push_log("ERASE-GPT numurs nesakrit. Atcelts.");
-                unsafe { PENDING_GPT = None; }
             }
             return;
         }
-        d.push_log("Apstiprini: ERASE-GPT N  (vai cita komanda atcel)");
-        return;
+        // Any other command while GPT pending cancels the request (one-shot).
+        clear_pending();
+        d.push_log("GPT pieprasijums atcelts (nav ERASE-GPT N).");
+        serial_println!("install: GPT pending cleared by other input");
+        // Fall through to handle the new command normally.
     }
     if let Some(target) = unsafe { PENDING_INSTALL } {
         if let Some(n) = parse_erase(line) {
             if n == target {
-                unsafe {
-                    PENDING_INSTALL = None;
-                }
+                clear_pending();
                 do_install(target);
             } else {
+                clear_pending();
                 d.push_log("ERASE numurs nesakrit. Atcelts.");
-                unsafe {
-                    PENDING_INSTALL = None;
-                }
             }
             return;
         }
-        d.push_log("Ieraksti ERASE N apstiprinajumam (tukss Enter neraksta).");
-        return;
+        clear_pending();
+        d.push_log("Instalacijas pieprasijums atcelts (nav ERASE N).");
+        serial_println!("install: pending cleared by other input");
+        // Fall through.
     }
 
     if eq_ignore(line, "help") || eq_ignore(line, "!help") {
@@ -455,8 +462,13 @@ fn dispatch(line: &str) {
         let subj = title.chars().take(40).collect::<alloc::string::String>();
         store().learn(&subj, "type_of", "web_page", "page");
         d.push_log("learned page title");
-        let drive = unsafe { BOOT_DISK_ATA };
-        let _ = nxm_disk::save(drive, store());
+        if persist::allow_persist() {
+            if nxm_disk::save(store()) {
+                d.push_log("NX-MEMORY saved to disk");
+            }
+        } else {
+            d.push_log("LIVE: fakts RAM (disks netiek rakstits)");
+        }
         return;
     }
     if eq_ignore(line, "memory stats") || eq_ignore(line, "!memory") {
@@ -517,8 +529,8 @@ fn dispatch(line: &str) {
         return;
     }
     if eq_ignore(line, "!exp-bench") || eq_ignore(line, "exp-bench") {
-        if !exp_disk::is_ready() || exp_disk::is_readonly() {
-            d.push_log("exp-bench unavailable");
+        if persist::is_live() || !exp_disk::is_ready() || exp_disk::is_readonly() {
+            d.push_log("exp-bench unavailable (LIVE or no journal)");
             return;
         }
         d.push_log("Experience bench running...");
@@ -619,11 +631,15 @@ fn dispatch(line: &str) {
     if let Some((s, o)) = parse_learn(line) {
         store().learn(s, "type_of", o, "user");
         d.push_log("New relation learned (NX-MEMORY).");
-        let drive = unsafe { BOOT_DISK_ATA };
-        if nxm_disk::save(drive, store()) {
-            d.push_log("NX-MEMORY saved to disk");
+        if persist::allow_persist() {
+            if nxm_disk::save(store()) {
+                d.push_log("NX-MEMORY saved to disk");
+            } else {
+                d.push_log("NX-MEMORY disk save failed");
+            }
         } else {
-            d.push_log("NX-MEMORY disk save failed");
+            d.push_log("LIVE: fakts tikai RAM — bez diska rakstisanas");
+            serial_println!("K10p learn RAM-only (live)");
         }
         return;
     }
@@ -644,7 +660,10 @@ fn do_install(target: usize) {
     let d = desk();
     d.push_log("Instale un parbauda VISUS sektorus...");
     d.draw();
-    match installer::install(target) {
+    persist::begin_install(target);
+    let result = installer::install(target);
+    persist::end_install();
+    match result {
         Ok(()) => {
             d.push_log("INSTALL COMPLETE.");
             d.push_log("Izsledz, iznem USB, iesledz no diska.");
@@ -686,7 +705,10 @@ fn do_install_gpt(target: usize) {
     let d = desk();
     d.push_log("GPT wipe + install...");
     d.draw();
-    match installer::install_gpt_wipe(target) {
+    persist::begin_install(target);
+    let result = installer::install_gpt_wipe(target);
+    persist::end_install();
+    match result {
         Ok(()) => {
             d.push_log("INSTALL COMPLETE (GPT wiped).");
             d.push_log("Izsledz, iznem USB, iesledz no diska.");

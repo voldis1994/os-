@@ -43,6 +43,7 @@ pub struct Journal<D> {
 
 impl<D: Region> Journal<D> {
     /// Open a region. Detects dual-meta layout if pages 0/1 look like NXJM.
+    /// Each meta copy is validated independently; newest fully-valid wins.
     pub fn open(disk: D) -> Result<Self, Error> {
         let mut j = Self {
             disk,
@@ -53,23 +54,34 @@ impl<D: Region> Journal<D> {
         let mut b = [0u8; 512];
         if j.disk.capacity() >= 2 {
             j.disk.read(0, &mut b)?;
-            if &b[..4] == META_MAGIC {
-                let meta_a = decode_meta(&b)?;
-                j.disk.read(1, &mut b)?;
-                let meta_b = if &b[..4] == META_MAGIC {
-                    decode_meta(&b).ok()
-                } else {
-                    None
-                };
-                // Prefer higher committed length that still verifies on disk
-                let pick = match meta_b {
-                    Some(mb) if mb.commit >= meta_a.commit => mb,
-                    _ => meta_a,
+            let looks_meta = &b[..4] == META_MAGIC;
+            let meta_a = if looks_meta {
+                decode_meta(&b).ok()
+            } else {
+                None
+            };
+            j.disk.read(1, &mut b)?;
+            let meta_b = if &b[..4] == META_MAGIC {
+                decode_meta(&b).ok()
+            } else {
+                None
+            };
+            if looks_meta || meta_b.is_some() {
+                let pick = match (meta_a, meta_b) {
+                    (Some(a), Some(b)) => {
+                        if b.commit >= a.commit {
+                            b
+                        } else {
+                            a
+                        }
+                    }
+                    (Some(a), None) => a,
+                    (None, Some(b)) => b,
+                    (None, None) => return Err(Error::Damaged),
                 };
                 j.base = RECORD_BASE;
                 j.next = j.base + pick.len;
                 j.last = pick.last_id;
-                // Verify contiguous records match meta
                 j.verify_prefix()?;
                 return Ok(j);
             }
@@ -108,8 +120,9 @@ impl<D: Region> Journal<D> {
         page[28..36].copy_from_slice(&self.base.to_le_bytes());
         let hash = sha256(&page[..480]);
         page[480..].copy_from_slice(&hash);
-        // Dual copy
+        // Write copies sequentially with flush between — never one incomplete txn over both.
         self.disk.write(0, &page)?;
+        self.disk.flush()?;
         self.disk.write(1, &page)?;
         self.disk.flush()?;
         Ok(())
@@ -200,7 +213,7 @@ impl<D: Region> Journal<D> {
         page[480..].copy_from_slice(&hash);
         self.disk.write(self.next, &page)?;
         if let Err(e) = self.disk.flush() {
-            // Best-effort rollback of the partial page
+            // Best-effort rollback of the partial page — do not advance RAM state.
             let zero = [0u8; 512];
             let _ = self.disk.write(self.next, &zero);
             let _ = self.disk.flush();
@@ -211,11 +224,17 @@ impl<D: Region> Journal<D> {
         if check != page {
             return Err(Error::Damaged);
         }
+        let prev_next = self.next;
+        let prev_last = self.last;
         self.next += 1;
         self.last = id;
         if self.base == RECORD_BASE {
-            let commit = self.next;
-            self.write_meta(commit)?;
+            if let Err(e) = self.write_meta(self.next) {
+                // Roll back in-memory commit; on-disk record may remain (trailing OK).
+                self.next = prev_next;
+                self.last = prev_last;
+                return Err(e);
+            }
         }
         Ok(())
     }

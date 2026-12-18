@@ -7,10 +7,10 @@
   "stage2_lba": 1,
   "stage2_sectors": 63,
   "kernel_lba": 64,
-  "kernel_sectors": 640,
-  "boot_chain_sectors": 704,
+  "kernel_sectors": 768,
+  "boot_chain_sectors": 832,
   "data_lba": 2048,
   "signatures": {"mbr_installed": "NIXN", "data": "MNXN"},
-  "sha256_image": "1f396797d53d2e42d506d4ad02ee5fb91a230764caf1f6d379bcbe9cdb8149e5",
-  "sha256_boot_chain": "be31c6d51183e39990142156f3b40806fabb30c76a40bfb82ab68ee5ac1478a5"
+  "sha256_image": "45faa4fd06ac2a7e3ea329959660e87fdcda8704c944928a7edbd78456c6ff8b",
+  "sha256_boot_chain": "b9a8c8cb03fba3155d654a571b7d9d4b81e02fcf8098bc3ef5f7505e7bdaa6ad"
 }

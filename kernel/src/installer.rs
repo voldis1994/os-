@@ -226,8 +226,23 @@ pub fn install_gpt_wipe(target: usize) -> Result<(), InstallError> {
     };
     serial_println!("install: wiping GPT structures on {}", target);
     let zero = [0u8; 512];
-    // Primary GPT header LBA1 + entries 2..33, and backup near end
-    for lba in 1..34u64 {
+    // Clear protective MBR (incl. type 0xEE) first so a partial failure cannot
+    // leave a hybrid that gpt_status still treats as GPT after header wipe.
+    disk::write_sector(target, 0, &zero).map_err(|_| InstallError::IoError)?;
+    // Primary GPT header LBA1 + entries — size from header when readable, else 33.
+    let mut wipe_end = 34u64;
+    let mut hdr = [0u8; 512];
+    if disk::read_sector(target, 1, &mut hdr).is_ok() && &hdr[0..8] == b"EFI PART" {
+        let entry_lba = u64::from_le_bytes(hdr[72..80].try_into().unwrap_or([0; 8]));
+        let entry_count = u32::from_le_bytes(hdr[80..84].try_into().unwrap_or([0; 4])) as u64;
+        let entry_size = u32::from_le_bytes(hdr[84..88].try_into().unwrap_or([0; 4])) as u64;
+        if entry_lba >= 2 && entry_size > 0 && entry_count > 0 {
+            let bytes = entry_count.saturating_mul(entry_size);
+            let sectors = (bytes + 511) / 512;
+            wipe_end = entry_lba.saturating_add(sectors).min(tgt.sectors);
+        }
+    }
+    for lba in 1..wipe_end {
         disk::write_sector(target, lba, &zero).map_err(|_| InstallError::IoError)?;
     }
     if tgt.sectors > GPT_BACKUP_LBA_FROM_END + 2 {
@@ -236,7 +251,16 @@ pub fn install_gpt_wipe(target: usize) -> Result<(), InstallError> {
             disk::write_sector(target, lba, &zero).map_err(|_| InstallError::IoError)?;
         }
     }
-    let _ = disk::flush(target);
+    disk::flush(target).map_err(|_| InstallError::IoError)?;
+    // Must now look like MBR-only (empty) before destructive install proceeds.
+    match gpt_status(target) {
+        GptStatus::Gpt => {
+            serial_println!("install: GPT still present after wipe — abort");
+            return Err(InstallError::GptRefused);
+        }
+        GptStatus::IoError => return Err(InstallError::GptIoError),
+        GptStatus::MbrOnly => {}
+    }
     install(target)
 }
 
