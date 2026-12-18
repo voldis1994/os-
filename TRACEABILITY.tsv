@@ -28,3 +28,8 @@ Public internet autonomous search	task E5	—	—	UNSUPPORTED	blocked on NX-NET/
 Autonomous NX code from docs	task E6	—	—	UNSUPPORTED	blocked on NX-VM + net
 Reference SHA-256 manifest	docs/task/REFERENCE_SHA256SUMS.txt	references/	tools/verify_references.sh	PASS	242/242 OK
 HEAD commit recorded	task A	git	—	PASS	882a8e009b77b7f877016353ba30e2b9d0d28b2b at task import; see TEST_REPORT for latest
+C01 IDT exceptions 0-16	task C01 / F01	kernel/src/idt.rs	QEMU boot K01b + Enter	PASS	halt-on-fault, no reboot; Enter PASS
+NX-SHA256 freestanding	task C04	nx/src/sha256.rs	cargo test -p nx	PASS	empty+abc NIST vectors
+NXM1 unpack + dual slot	V1 METHOD_LV	nx/src/nxm1.rs	cargo test -p nx fixture	PASS	1072 B NX_MEMORY.nxm + raw slots
+V3 polarity Supported/Refuted/Conflict/Unknown	V3 METHOD	nx/src/polarity.rs	cargo test -p nx	PASS	minimal store; not full V3 port
+C07 PCI scan + NIC detect	task C07	kernel/src/pci.rs net/mod.rs	QEMU virtio-net	PASS	K08/K09 1af4:1000 stub (no TX/RX yet)

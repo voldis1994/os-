@@ -3,7 +3,7 @@
 **Date:** 2026-12-18 (UTC)  
 **Repo:** https://github.com/voldis1994/os-  
 **Branch:** `cursor/neuro-x-genesis-i0-i1-1a64`  
-**HEAD at task import:** `882a8e009b77b7f877016353ba30e2b9d0d28b2b`  
+**Latest HEAD:** see git; task import was `882a8e0`; continuous C-sequence work ongoing  
 **Task package:** `docs/task/NEURO-X_CURSOR_FULL_TASK.md` (rev 2.0)
 
 ## Summary (honest)

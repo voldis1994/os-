@@ -8,12 +8,19 @@ extern crate alloc;
 
 pub mod event;
 pub mod lang;
+pub mod sha256;
 
 #[cfg(feature = "alloc")]
 pub mod memory;
 
 #[cfg(feature = "alloc")]
 pub mod logic;
+
+#[cfg(feature = "alloc")]
+pub mod nxm1;
+
+#[cfg(feature = "alloc")]
+pub mod polarity;
 
 #[cfg(feature = "std")]
 pub mod goal;

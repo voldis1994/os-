@@ -10,6 +10,9 @@ mod console;
 mod cpuid;
 mod desktop;
 mod gfx;
+mod idt;
+mod pci;
+mod net;
 mod installer;
 mod irq;
 mod keyboard;
@@ -36,6 +39,7 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
         halt();
     }
     serial_println!("K01 GDT inherited / poll input");
+    idt::init();
     serial_println!("K02 memory map count={}", bi.e820_count);
     serial_println!(
         "K02b fb {:#x} {}x{} pitch={} bpp={}",
@@ -54,6 +58,8 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
 
     let usable = sum_usable_mib(bi);
     let vendor = cpuid::vendor();
+    pci::init();
+    net::init();
     serial_println!("K10 brain online");
     console::init(usable, vendor, bi.boot_disk);
     serial_println!("K11 UI ready");

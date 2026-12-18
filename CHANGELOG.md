@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2 — 2026-12-18
+
+### Added
+- IDT (exc 0–16) via `global_asm`; fault → serial + halt (no reboot)
+- Freestanding SHA-256 + NXM1 reader with fixture parity tests
+- V3 polarity store (Supported/Refuted/Conflict/Unknown)
+- PCI config scan + virtio-net/e1000 NIC detect stub (K08/K09)
+
 ## 0.4.1 — 2026-12-18
 
 ### Added

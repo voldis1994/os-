@@ -4,7 +4,7 @@ use crate::ata;
 use crate::desktop::Desktop;
 use crate::installer::{self, InstallError};
 use crate::keyboard::KeyEvent;
-use crate::{cpuid, serial_println};
+use crate::serial_println;
 use nx::logic::prove_type_of;
 use nx::memory::MemoryStore;
 
