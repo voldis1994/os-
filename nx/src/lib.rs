@@ -23,6 +23,9 @@ pub mod nxm1;
 pub mod nxm2;
 
 #[cfg(feature = "alloc")]
+pub mod nxl3;
+
+#[cfg(feature = "alloc")]
 pub mod polarity;
 
 #[cfg(feature = "alloc")]
