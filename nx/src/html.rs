@@ -203,6 +203,29 @@ pub fn extract_title(html: &str) -> Option<String> {
 }
 
 
+/// Collect text inside `<style>...</style>` blocks.
+pub fn extract_style_blocks(html: &str) -> Vec<String> {
+    let lower = html.to_ascii_lowercase();
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while let Some(rel) = lower[i..].find("<style") {
+        let start = i + rel;
+        let Some(gt) = lower[start..].find('>') else {
+            break;
+        };
+        let body_start = start + gt + 1;
+        let Some(end_rel) = lower[body_start..].find("</style") else {
+            break;
+        };
+        let body = html[body_start..body_start + end_rel].trim();
+        if !body.is_empty() {
+            out.push(String::from(body));
+        }
+        i = body_start + end_rel + "</style".len();
+    }
+    out
+}
+
 /// Collect inline style= declarations from tags.
 pub fn extract_inline_styles(html: &str) -> Vec<crate::css::Decl> {
     use crate::css;
@@ -308,5 +331,17 @@ mod tests {
     fn extracts_base_href() {
         let b = extract_base(r#"<head><base href="http://ex.com/dir/"><title>t</title></head>"#);
         assert_eq!(b.as_deref(), Some("http://ex.com/dir/"));
+    }
+
+    #[test]
+    fn extracts_style_blocks() {
+        let blocks = extract_style_blocks("<style>p{color:red}</style><p>x</p>");
+        assert_eq!(blocks, vec![String::from("p{color:red}")]);
+    }
+
+    #[test]
+    fn fills_anchor_text() {
+        let (_, links) = extract(r#"<a href="/x">Hello</a>"#);
+        assert_eq!(links[0].text, "Hello");
     }
 }

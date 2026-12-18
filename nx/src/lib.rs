@@ -70,6 +70,9 @@ pub mod css;
 pub mod js;
 
 #[cfg(feature = "alloc")]
+pub mod image;
+
+#[cfg(feature = "alloc")]
 pub mod http;
 
 #[cfg(feature = "alloc")]
