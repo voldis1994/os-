@@ -1,5 +1,7 @@
 //! NX-NET skeleton — PCI NIC detection first; TX/RX DMA later.
 
+pub mod eth;
+
 use crate::pci;
 use crate::serial_println;
 
