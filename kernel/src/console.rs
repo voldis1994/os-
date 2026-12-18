@@ -48,6 +48,17 @@ pub fn note_http(url: &str, status: u16, raw: &[u8]) {
             if let Ok(s) = core::str::from_utf8(&buf[..n]) {
                 d.push_log(s);
             }
+            // title (truncated for HUD)
+            let tb = tab.title.as_bytes();
+            let take = tb.len().min(40);
+            let mut tbuf = [0u8; 48];
+            let pref = b"title ";
+            tbuf[..pref.len()].copy_from_slice(pref);
+            tbuf[pref.len()..pref.len() + take].copy_from_slice(&tb[..take]);
+            if let Ok(s) = core::str::from_utf8(&tbuf[..pref.len() + take]) {
+                d.push_log(s);
+                serial_println!("K13 {}", s);
+            }
         }
     } else {
         d.push_log("browser ingest failed");
