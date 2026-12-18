@@ -164,6 +164,28 @@ pub fn extract_title(html: &str) -> Option<String> {
 }
 
 
+/// Collect inline style= declarations from tags.
+pub fn extract_inline_styles(html: &str) -> Vec<crate::css::Decl> {
+    use crate::css;
+    let bytes = html.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if bytes[i] != b'<' {
+            i += 1;
+            continue;
+        }
+        let end = bytes[i..].iter().position(|&b| b == b'>').map(|p| i + p).unwrap_or(bytes.len());
+        let tag = core::str::from_utf8(&bytes[i + 1..end]).unwrap_or("");
+        if let Some(style) = attr_value(tag, "style") {
+            out.extend(css::parse_declarations(&style));
+        }
+        i = end.saturating_add(1);
+    }
+    out
+}
+
+
 fn is_anchor_open(tag: &str, lower: &str) -> bool {
     if lower != "a" {
         return false;
@@ -219,6 +241,12 @@ mod tests {
         let (t, _) = extract("<script>var x=1</script>Visible");
         assert!(!t.contains("var"));
         assert!(t.contains("Visible"));
+    }
+
+    #[test]
+    fn extracts_inline_styles() {
+        let d = extract_inline_styles(r#"<p style="color: red; background-color: #000">x</p>"#);
+        assert!(d.iter().any(|x| x.property == "color" && x.value == "red"));
     }
 
     #[test]
