@@ -11,7 +11,7 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y nasm qemu-system-x86 gcc make python3
+          sudo apt-get install -y nasm qemu-system-x86 gcc make python3 socat zip
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           rustup target add x86_64-unknown-none

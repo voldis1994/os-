@@ -22,7 +22,7 @@ qemu-system-x86_64 \
   -serial "file:$LOG" \
   -display none \
   -no-reboot -no-shutdown \
-  -netdev user,id=n0 -device e1000,netdev=n0 \
+  -nic none \
   -monitor "unix:$MON,server,nowait" &
 QPID=$!
 cleanup() { kill "$QPID" 2>/dev/null || true; wait "$QPID" 2>/dev/null || true; }
@@ -38,7 +38,15 @@ for _ in $(seq 1 900); do
 done
 sleep 0.5
 
-send() { printf '%s\n' "$1" | socat - "UNIX-CONNECT:$MON" >/dev/null 2>&1 || true; }
+if ! command -v socat >/dev/null 2>&1; then
+  echo "FAIL: socat required for QEMU monitor key injection"
+  exit 1
+fi
+send() {
+  if ! printf '%s\n' "$1" | socat - "UNIX-CONNECT:$MON" >/dev/null 2>&1; then
+    echo "WARN: monitor send failed: $1" >&2
+  fi
+}
 type_str() {
   local s="$1" ch low
   for ((i=0; i<${#s}; i++)); do

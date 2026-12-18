@@ -2,6 +2,7 @@
 # QEMU: install → 10k experience observations → power-off → cold boot restore.
 # Commands injected via serial socket (COM1); QEMU logfile captures guest output.
 set -euo pipefail
+if ! command -v socat >/dev/null 2>&1; then echo "FAIL: socat required"; exit 1; fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMG="$ROOT/artifacts/NEURO-X_GENESIS_INSTALL.img"
 TARGET="$ROOT/artifacts/qemu_experience_target.img"
