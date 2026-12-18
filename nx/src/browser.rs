@@ -69,19 +69,30 @@ impl Browser {
         let body = core::str::from_utf8(&raw[resp.body_offset..]).unwrap_or("");
         let (text, links) = html::extract(body);
         let title = html::extract_title(body);
-        if let Some(tab) = self.active_mut() {
-            tab.status = resp.status;
-            tab.text = text;
-            tab.links = links;
-            if let Some(ti) = title {
-                tab.title = ti;
-            } else if tab.title.is_empty() {
-                tab.title = tab.url.clone();
-            }
-            true
-        } else {
-            false
+        let base_href = html::extract_base(body);
+        let Some(tab) = self.active_mut() else {
+            return false;
+        };
+        let origin = match base_href {
+            Some(b) if b.starts_with("http://") || b.starts_with("https://") => b,
+            Some(b) => http::resolve_url(&tab.url, &b),
+            None => tab.url.clone(),
+        };
+        tab.status = resp.status;
+        tab.text = text;
+        tab.links = links
+            .into_iter()
+            .map(|mut l| {
+                l.href = http::resolve_url(&origin, &l.href);
+                l
+            })
+            .collect();
+        if let Some(ti) = title {
+            tab.title = ti;
+        } else if tab.title.is_empty() {
+            tab.title = tab.url.clone();
         }
+        true
     }
 
     pub fn tab_count(&self) -> usize {

@@ -34,6 +34,7 @@ pub fn extract(html: &str) -> (String, Vec<Link>) {
     let mut links = Vec::new();
     let mut i = 0usize;
     let mut in_script = false;
+    let mut in_anchor: Option<usize> = None;
     while i < bytes.len() {
         if bytes[i] == b'<' {
             let end = bytes[i..].iter().position(|&b| b == b'>').map(|p| i + p).unwrap_or(bytes.len());
@@ -48,31 +49,42 @@ pub fn extract(html: &str) -> (String, Vec<Link>) {
                         href,
                         text: String::new(),
                     });
+                    in_anchor = Some(links.len() - 1);
                 }
+            } else if closing && lower == "a" {
+                in_anchor = None;
             }
             i = end.saturating_add(1);
             continue;
         }
         if !in_script {
             // decode a few entities
-            if bytes[i] == b'&' {
+            let ch = if bytes[i] == b'&' {
                 if html[i..].starts_with("&amp;") {
-                    text.push('&');
                     i += 5;
-                    continue;
-                }
-                if html[i..].starts_with("&lt;") {
-                    text.push('<');
+                    Some('&')
+                } else if html[i..].starts_with("&lt;") {
                     i += 4;
-                    continue;
-                }
-                if html[i..].starts_with("&gt;") {
-                    text.push('>');
+                    Some('<')
+                } else if html[i..].starts_with("&gt;") {
                     i += 4;
-                    continue;
+                    Some('>')
+                } else {
+                    None
                 }
+            } else {
+                None
+            };
+            let ch = ch.unwrap_or_else(|| {
+                let c = bytes[i] as char;
+                i += 1;
+                c
+            });
+            text.push(ch);
+            if let Some(idx) = in_anchor {
+                links[idx].text.push(ch);
             }
-            text.push(bytes[i] as char);
+            continue;
         }
         i += 1;
     }
@@ -150,6 +162,33 @@ pub fn extract_forms(html: &str) -> Vec<Form> {
     forms
 }
 
+
+/// First `<base href="...">` if present.
+pub fn extract_base(html: &str) -> Option<String> {
+    let bytes = html.as_bytes();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if bytes[i] != b'<' {
+            i += 1;
+            continue;
+        }
+        let end = bytes[i..]
+            .iter()
+            .position(|&b| b == b'>')
+            .map(|p| i + p)
+            .unwrap_or(bytes.len());
+        let tag = core::str::from_utf8(&bytes[i + 1..end]).unwrap_or("");
+        if tag_name(tag) == "base" {
+            if let Some(href) = attr_value(tag, "href") {
+                if !href.is_empty() {
+                    return Some(href);
+                }
+            }
+        }
+        i = end.saturating_add(1);
+    }
+    None
+}
 
 /// First <title>...</title> text, if any.
 pub fn extract_title(html: &str) -> Option<String> {
@@ -263,5 +302,11 @@ mod tests {
         assert_eq!(forms[0].action, "/search");
         assert_eq!(forms[0].method, "get");
         assert!(forms[0].fields.iter().any(|f| f.name == "q" && f.kind == "text"));
+    }
+
+    #[test]
+    fn extracts_base_href() {
+        let b = extract_base(r#"<head><base href="http://ex.com/dir/"><title>t</title></head>"#);
+        assert_eq!(b.as_deref(), Some("http://ex.com/dir/"));
     }
 }

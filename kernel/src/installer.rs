@@ -88,6 +88,9 @@ pub fn install(source: usize, target: usize) -> Result<(), InstallError> {
 
     let mut buf = [0u8; 512];
     for lba in 0..BOOT_CHAIN_SECTORS {
+        if lba == 0 || lba == BOOT_CHAIN_SECTORS / 2 || lba + 1 == BOOT_CHAIN_SECTORS {
+            serial_println!("install: sector {}/{}", lba + 1, BOOT_CHAIN_SECTORS);
+        }
         read_sector(source, lba, &mut buf).map_err(|_| InstallError::IoError)?;
         if lba == 0 {
             // Mark installed: signature NIXN, clear partition table, AA55

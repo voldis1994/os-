@@ -52,6 +52,8 @@ C07 TLS ClientHello + ServerHello	task C07	kernel/src/net/tls.rs	tools/test_e100
 C08 JS expression subset	task C08/F10	nx/src/js.rs	cargo test -p nx	PASS	script extract + tiny arith/typeof eval
 C06 NXB1 safe catalog	task C06/V9	nx/src/nxb1_catalog.rs nxb1_run.rs	cargo test -p nx	PASS	catalog.tsv parse + safe/forbidden allow-list
 C08 browser open live http://	task C08	kernel/src/console.rs tcp.rs	QEMU console	PASS	browser open http://host/path → http_get
+C08 HTML base + form extract	task C08	nx/src/html.rs browser.rs	cargo test -p nx	PASS	base href; forms; ingest resolves links
+C08/V11 offline websearch	task C08/V11	nx/src/websearch.rs	cargo test -p nx	PASS	NXW1 record search + link rank; no Google/Bing API
 C07 DHCP REQUEST/ACK lease	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	ACK yiaddr 10.0.2.15
 C08 HTML title + inline CSS	task C08	nx/src/html.rs css.rs	cargo test -p nx	PASS	title Example Domain on K13
 C08 HTTP redirect helpers	task C08	nx/src/http.rs	cargo test -p nx	PASS	302 Location parse

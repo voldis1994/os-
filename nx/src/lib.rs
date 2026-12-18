@@ -78,6 +78,9 @@ pub mod dns;
 #[cfg(feature = "alloc")]
 pub mod browser;
 
+#[cfg(feature = "alloc")]
+pub mod websearch;
+
 #[cfg(feature = "std")]
 pub mod goal;
 #[cfg(feature = "std")]

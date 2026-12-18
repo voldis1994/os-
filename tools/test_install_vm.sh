@@ -63,7 +63,14 @@ sleep 0.8
 # lowercase accepted by parser
 type_str "erase 1"
 send "sendkey ret"
-sleep 20
+# PIO clone of 576 sectors can take a while under load — wait for outcome
+for _ in $(seq 1 600); do
+  if grep -qE "install: COMPLETE|INSTALL FAILED|install: GPT refused" "$LOG" 2>/dev/null; then
+    break
+  fi
+  sleep 0.1
+done
+sleep 0.3
 
 if ! grep -q "K12 boot healthy" "$LOG"; then
   echo "FAIL: no K12"; cat "$LOG"; exit 1
