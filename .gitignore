@@ -13,3 +13,5 @@ artifacts/hud_screen.png
 artifacts/neuro-x-desktop*.png
 *.swp
 .DS_Store
+__pycache__/
+*.pyc
