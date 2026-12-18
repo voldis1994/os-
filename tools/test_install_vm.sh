@@ -29,7 +29,12 @@ for _ in $(seq 1 50); do
   [[ -S "$MON" ]] && break
   sleep 0.1
 done
-sleep 1.5
+# Net probes (ARP/DHCP/DNS/HTTP) can take ~30s
+for _ in $(seq 1 400); do
+  if grep -q "K12 boot healthy" "$LOG" 2>/dev/null; then break; fi
+  sleep 0.1
+done
+sleep 0.5
 
 send() { printf '%s\n' "$1" | socat - "UNIX-CONNECT:$MON" >/dev/null 2>&1 || true; }
 type_str() {
