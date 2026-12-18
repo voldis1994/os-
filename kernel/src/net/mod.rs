@@ -5,6 +5,7 @@ pub mod dhcp;
 pub mod dns;
 pub mod e1000;
 pub mod eth;
+pub mod icmp;
 pub mod tcp;
 pub mod tls;
 
@@ -26,6 +27,7 @@ pub fn init() {
                 arp::probe_qemu_gateway();
                 dhcp::probe_discover();
                 dns::probe_example();
+                icmp::probe_gateway();
                 tcp::probe_http_example();
                 // TLS ClientHello is opt-in: console `net tls` (keeps boot/install gates fast).
             }

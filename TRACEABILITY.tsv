@@ -62,6 +62,9 @@ C08 browser back/forward + follow	task C08/C10	nx/src/browser.rs console.rs	carg
 C08 HTTP chunked decode	task C08	nx/src/http.rs	cargo test -p nx	PASS	Transfer-Encoding: chunked → body
 C07 DNS A cache TTL	task C07	nx/src/dnscache.rs + kernel dns.rs	cargo test -p nx; QEMU	PASS	host TTL cache + kernel one-slot name cache
 C10 learn page + net reconnect	task C10	kernel/src/console.rs	QEMU console	PASS	learn page → NX-MEMORY; net reconnect ARP/DHCP
+C07 ICMP echo to gateway	task C07	kernel/src/net/icmp.rs	tools/test_e1000_arp.sh	PASS	echo-reply from 10.0.2.2
+C08 cookie jar	task C08	nx/src/cookies.rs	cargo test -p nx	PASS	Set-Cookie parse + Cookie header
+C08 HTTP redirect follow live	task C08	kernel/src/net/tcp.rs	tools/test_e1000_arp.sh	PASS	≤3 hops on Location
 C07 DHCP REQUEST/ACK lease	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	ACK yiaddr 10.0.2.15
 C08 HTML title + inline CSS	task C08	nx/src/html.rs css.rs	cargo test -p nx	PASS	title Example Domain on K13
 C08 HTTP redirect helpers	task C08	nx/src/http.rs	cargo test -p nx	PASS	302 Location parse

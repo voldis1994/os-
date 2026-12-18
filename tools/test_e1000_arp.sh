@@ -66,6 +66,9 @@ fi
 if ! grep -q "DNS RX A example.com ->" "$LOG"; then
   echo "FAIL: no DNS A reply"; cat "$LOG"; exit 1
 fi
+if ! grep -q "ICMP RX echo-reply" "$LOG"; then
+  echo "FAIL: no ICMP echo-reply"; cat "$LOG"; exit 1
+fi
 if ! grep -q "HTTP RX status=" "$LOG"; then
   echo "FAIL: no HTTP response"; cat "$LOG"; exit 1
 fi
@@ -75,6 +78,6 @@ fi
 if ! grep -q "TLS RX ServerHello" "$LOG"; then
   echo "FAIL: no TLS ServerHello"; cat "$LOG"; exit 1
 fi
-echo "PASS: e1000 ARP + DHCP + DNS + HTTP + browser + TLS ServerHello"
-grep -E "K09|ARP|DHCP|DNS|TCP|HTTP|K13|TLS" "$LOG"
+echo "PASS: e1000 ARP + DHCP + DNS + ICMP + HTTP + browser + TLS ServerHello"
+grep -E "K09|ARP|DHCP|DNS|ICMP|TCP|HTTP|K13|TLS" "$LOG"
 exit 0
