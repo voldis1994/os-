@@ -58,6 +58,7 @@ C08 console search on tab links	task C08	kernel/src/console.rs	QEMU console	PASS
 C08 HTTP POST form builder	task C08	nx/src/http.rs	cargo test -p nx	PASS	urlencoded POST body
 C08 CSS selectors + cascade	task C08/F10	nx/src/css.rs	cargo test -p nx	PASS	element/class/id + specificity cascade
 C08 image magic sniff	task C08/F10	nx/src/image.rs	cargo test -p nx	PASS	PNG/JPEG/GIF/WebP detect; PNG IHDR size; no decode yet
+C08 browser back/forward + follow	task C08/C10	nx/src/browser.rs console.rs	cargo test -p nx	PASS	history stack; follow N; refetch http
 C07 DHCP REQUEST/ACK lease	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	ACK yiaddr 10.0.2.15
 C08 HTML title + inline CSS	task C08	nx/src/html.rs css.rs	cargo test -p nx	PASS	title Example Domain on K13
 C08 HTTP redirect helpers	task C08	nx/src/http.rs	cargo test -p nx	PASS	302 Location parse

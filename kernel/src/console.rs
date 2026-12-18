@@ -167,6 +167,27 @@ pub fn on_key(ev: KeyEvent) {
     d.draw_if_dirty();
 }
 
+fn refetch_http_url(d: &mut crate::desktop::Desktop, url: &str) {
+    if let Some(rest) = url.strip_prefix("http://") {
+        let (host, path) = match rest.find('/') {
+            Some(i) => (&rest[..i], &rest[i..]),
+            None => (rest, "/"),
+        };
+        if !host.is_empty() {
+            d.push_log("fetching...");
+            d.draw();
+            if crate::net::tcp::http_get(host, path).is_some() {
+                d.push_log("fetch ok");
+            } else {
+                d.push_log("fetch failed");
+            }
+        }
+    } else if url.starts_with("https://") {
+        d.push_log("HTTPS not ready (use http://)");
+    }
+}
+
+
 fn dispatch(line: &str) {
     let d = desk();
     serial_println!("CMD: {line}");
@@ -250,6 +271,26 @@ fn dispatch(line: &str) {
             d.push_log("browser tab closed");
         } else {
             d.push_log("no browser tab");
+        }
+        return;
+    }
+    if eq_ignore(line, "browser back") || eq_ignore(line, "!back") {
+        match browser().back() {
+            Some(url) => {
+                d.push_log("back");
+                refetch_http_url(d, &url);
+            }
+            None => d.push_log("no back history"),
+        }
+        return;
+    }
+    if eq_ignore(line, "browser forward") || eq_ignore(line, "!forward") {
+        match browser().forward() {
+            Some(url) => {
+                d.push_log("forward");
+                refetch_http_url(d, &url);
+            }
+            None => d.push_log("no forward history"),
         }
         return;
     }

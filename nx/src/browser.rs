@@ -25,6 +25,9 @@ pub struct Browser {
     next_id: u32,
     tabs: Vec<Tab>,
     active: Option<u32>,
+    /// Session history of opened URLs (shared back/forward stack).
+    history: Vec<String>,
+    history_idx: usize,
 }
 
 impl Browser {
@@ -44,6 +47,12 @@ impl Browser {
             status: 0,
         });
         self.active = Some(id);
+        // Truncate forward history when navigating anew
+        if self.history_idx < self.history.len() {
+            self.history.truncate(self.history_idx);
+        }
+        self.history.push(String::from(url));
+        self.history_idx = self.history.len();
         id
     }
 
@@ -59,6 +68,11 @@ impl Browser {
     pub fn active_mut(&mut self) -> Option<&mut Tab> {
         let id = self.active?;
         self.tabs.iter_mut().find(|t| t.id == id)
+    }
+
+    pub fn active(&self) -> Option<&Tab> {
+        let id = self.active?;
+        self.tabs.iter().find(|t| t.id == id)
     }
 
     /// Ingest a raw HTTP response into the active tab (offline/host path).
@@ -110,6 +124,44 @@ impl Browser {
             false
         }
     }
+
+    /// Move back in history; returns URL to re-fetch, if any.
+    pub fn back(&mut self) -> Option<String> {
+        if self.history_idx <= 1 {
+            return None;
+        }
+        self.history_idx -= 1;
+        let url = self.history[self.history_idx - 1].clone();
+        if let Some(tab) = self.active_mut() {
+            tab.url = url.clone();
+            tab.text.clear();
+            tab.links.clear();
+            tab.title.clear();
+            tab.status = 0;
+        }
+        Some(url)
+    }
+
+    /// Move forward in history; returns URL to re-fetch, if any.
+    pub fn forward(&mut self) -> Option<String> {
+        if self.history_idx >= self.history.len() {
+            return None;
+        }
+        self.history_idx += 1;
+        let url = self.history[self.history_idx - 1].clone();
+        if let Some(tab) = self.active_mut() {
+            tab.url = url.clone();
+            tab.text.clear();
+            tab.links.clear();
+            tab.title.clear();
+            tab.status = 0;
+        }
+        Some(url)
+    }
+
+    pub fn history_len(&self) -> usize {
+        self.history.len()
+    }
 }
 
 #[cfg(test)]
@@ -127,7 +179,19 @@ mod tests {
         assert_eq!(tab.status, 200);
         assert!(tab.text.contains("Hi"));
         assert_eq!(tab.links.len(), 1);
+        assert_eq!(tab.links[0].text, "Hi");
         assert!(b.close(id));
         assert_eq!(b.tab_count(), 0);
+    }
+
+    #[test]
+    fn back_forward() {
+        let mut b = Browser::new();
+        b.open("http://a/");
+        b.open("http://b/");
+        assert_eq!(b.back().as_deref(), Some("http://a/"));
+        assert_eq!(b.active().unwrap().url, "http://a/");
+        assert_eq!(b.forward().as_deref(), Some("http://b/"));
+        assert!(b.forward().is_none());
     }
 }
