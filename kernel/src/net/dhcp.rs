@@ -57,6 +57,57 @@ pub fn build_discover(out: &mut [u8], src_mac: &[u8; 6], xid: u32) -> Option<usi
     Some(NEED)
 }
 
+
+/// Build DHCP REQUEST for offered yiaddr.
+pub fn build_request(
+    out: &mut [u8],
+    src_mac: &[u8; 6],
+    xid: u32,
+    yiaddr: [u8; 4],
+    server_ip: [u8; 4],
+) -> Option<usize> {
+    const NEED: usize = 342;
+    if out.len() < NEED {
+        return None;
+    }
+    out.fill(0);
+    out[0..6].copy_from_slice(&[0xff; 6]);
+    out[6..12].copy_from_slice(src_mac);
+    write_u16_be(&mut out[12..14], ETH_IPV4);
+    out[14] = 0x45;
+    let udp_payload = 240 + 24;
+    let total = 20 + 8 + udp_payload;
+    write_u16_be(&mut out[16..18], total as u16);
+    write_u16_be(&mut out[18..20], 0x1002);
+    out[22] = 64;
+    out[23] = IP_PROTO_UDP;
+    out[30..34].copy_from_slice(&[255, 255, 255, 255]);
+    let csum = eth::ipv4_checksum(&out[14..34]);
+    write_u16_be(&mut out[24..26], csum);
+    write_u16_be(&mut out[34..36], 68);
+    write_u16_be(&mut out[36..38], 67);
+    write_u16_be(&mut out[38..40], (8 + udp_payload) as u16);
+    let d = 42;
+    out[d] = 1;
+    out[d + 1] = 1;
+    out[d + 2] = 6;
+    write_u32_be(&mut out[d + 4..d + 8], xid);
+    out[d + 10] = 0x80;
+    out[d + 28..d + 34].copy_from_slice(src_mac);
+    out[d + 236..d + 240].copy_from_slice(&[99, 130, 83, 99]);
+    let mut o = d + 240;
+    out[o] = 53; out[o + 1] = 1; out[o + 2] = 3; // REQUEST
+    o += 3;
+    out[o] = 50; out[o + 1] = 4; // requested IP
+    out[o + 2..o + 6].copy_from_slice(&yiaddr);
+    o += 6;
+    out[o] = 54; out[o + 1] = 4; // server id
+    out[o + 2..o + 6].copy_from_slice(&server_ip);
+    o += 6;
+    out[o] = 255;
+    Some(NEED)
+}
+
 use crate::net::e1000;
 use crate::serial_println;
 
@@ -147,7 +198,7 @@ pub fn probe_discover() {
     }
     serial_println!("DHCP TX DISCOVER xid={:#x}", xid);
 
-    let mut got = false;
+    let mut offer_ip = None;
     for _ in 0..80u32 {
         pause_burst(2_000_000);
         while let Some(rx) = e1000::poll_rx() {
@@ -160,15 +211,45 @@ pub fn probe_discover() {
                     ip[2],
                     ip[3]
                 );
-                got = true;
-                break;
+                if ty == DHCP_OFFER {
+                    offer_ip = Some(ip);
+                }
+                if ty == DHCP_ACK {
+                    serial_println!("DHCP lease ACK {}.{}.{}.{}", ip[0], ip[1], ip[2], ip[3]);
+                    return;
+                }
             }
         }
-        if got {
+        if offer_ip.is_some() {
             break;
         }
     }
-    if !got {
+    let Some(yi) = offer_ip else {
         serial_println!("DHCP RX none (no OFFER yet)");
+        return;
+    };
+    // REQUEST (QEMU server id typically 10.0.2.2)
+    let server = [10u8, 0, 2, 2];
+    let mut req = [0u8; 342];
+    let Some(rlen) = build_request(&mut req, &mac, xid, yi, server) else {
+        return;
+    };
+    if e1000::send(&req[..rlen]) {
+        serial_println!("DHCP TX REQUEST {}.{}.{}.{}", yi[0], yi[1], yi[2], yi[3]);
     }
+    for _ in 0..60u32 {
+        pause_burst(2_000_000);
+        while let Some(rx) = e1000::poll_rx() {
+            if let Some((ip, ty)) = try_parse_offer(rx, xid) {
+                if ty == DHCP_ACK {
+                    serial_println!(
+                        "DHCP lease ACK {}.{}.{}.{}",
+                        ip[0], ip[1], ip[2], ip[3]
+                    );
+                    return;
+                }
+            }
+        }
+    }
+    serial_println!("DHCP ACK none (using OFFER yiaddr)");
 }
