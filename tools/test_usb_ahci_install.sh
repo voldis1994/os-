@@ -12,7 +12,7 @@ dd if=/dev/zero of="$TARGET" bs=1M count=256 status=none
 
 qemu-system-x86_64 \
   -machine pc -cpu qemu64 -m 512M -vga std \
-  -drive "if=none,id=usbstick,file=$IMG,format=raw" \
+  -drive "if=none,id=usbstick,file=$IMG,format=raw,snapshot=on,readonly=on" \
   -device piix3-usb-uhci,id=uhci \
   -device usb-storage,drive=usbstick,bootindex=1 \
   -drive "if=none,id=hd0,file=$TARGET,format=raw" \

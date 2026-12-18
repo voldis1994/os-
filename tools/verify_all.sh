@@ -42,15 +42,29 @@ echo "$IMG_SHA  NEURO-X_GENESIS_INSTALL.img" >"$OUT/NEURO-X_GENESIS_INSTALL.img.
 # 3) USB return (A/B regression)
 run_logged usb_return python3 tools/test_usb_return.py "$OUT/NEURO-X_GENESIS_INSTALL.img" "$OUT/usb-return"
 
-# 4) Probe release paths (cancel / live / GPT)
+# Ensure no leftover QEMU holds the IMG lock between gates.
+pkill -f 'qemu-system-x86_64' 2>/dev/null || true
+sleep 1
+
+# 4) Probe release paths (cancel / live / GPT) — private workdir
 if [[ -f tools/probe_release.py ]]; then
-  run_logged probe python3 tools/probe_release.py "$OUT/NEURO-X_GENESIS_INSTALL.img" "$OUT/probe"
+  PROBE_DIR="$OUT/probe-work"
+  rm -rf "$PROBE_DIR"
+  mkdir -p "$PROBE_DIR"
+  run_logged probe bash -c "cd \"$PROBE_DIR\" && python3 \"$ROOT/tools/probe_release.py\" \"$OUT/NEURO-X_GENESIS_INSTALL.img\""
+  cp -a "$PROBE_DIR/logs" "$OUT/probe_logs" 2>/dev/null || true
 fi
+
+pkill -f 'qemu-system-x86_64' 2>/dev/null || true
+sleep 1
 
 # 5) USB→AHCI install if present
 if [[ -x tools/test_usb_ahci_install.sh ]]; then
   run_logged usb_ahci bash tools/test_usb_ahci_install.sh
 fi
+
+pkill -f 'qemu-system-x86_64' 2>/dev/null || true
+sleep 1
 
 # 6) Experience VM if present
 if [[ -x tools/test_experience_vm.sh ]]; then
