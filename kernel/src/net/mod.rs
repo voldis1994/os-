@@ -27,7 +27,6 @@ pub fn init() {
                 dhcp::probe_discover();
                 dns::probe_example();
                 tcp::probe_http_example();
-                tls::probe_tls_example();
             }
         }
         None => match pci::find_nic() {
@@ -53,3 +52,9 @@ pub fn send(frame: &[u8]) -> bool {
 pub fn poll() -> Option<&'static [u8]> {
     e1000::poll_rx()
 }
+
+/// Manual TLS ClientHello probe (HTTPS incomplete until full crypto).
+pub fn probe_tls() {
+    tls::probe_tls_example();
+}
+

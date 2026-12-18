@@ -202,6 +202,13 @@ fn dispatch(line: &str) {
         }
         return;
     }
+    if eq_ignore(line, "net tls") || eq_ignore(line, "!tls") {
+        d.push_log("TLS probe (partial)...");
+        d.draw();
+        crate::net::probe_tls();
+        d.push_log("TLS probe done (see serial)");
+        return;
+    }
     if eq_ignore(line, "net status") || eq_ignore(line, "!net") {
         if crate::pci::find_nic().is_some() {
             d.push_log("NIC present (serial K08/K09)");
