@@ -88,6 +88,9 @@ pub mod browser;
 pub mod websearch;
 
 #[cfg(feature = "alloc")]
+pub mod claims;
+
+#[cfg(feature = "alloc")]
 pub mod cookies;
 
 #[cfg(feature = "std")]

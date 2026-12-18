@@ -24,7 +24,7 @@ def main() -> None:
         raise SystemExit(f"MBR must be 512 bytes, got {len(mbr)}")
     if len(stage2) != 63 * 512:
         raise SystemExit(f"stage2 must be 63 sectors, got {len(stage2)}")
-    kernel_sectors = 768
+    kernel_sectors = 832
     if len(kernel) != kernel_sectors * 512:
         raise SystemExit(
             f"kernel must be {kernel_sectors} sectors, got {len(kernel) // 512}"

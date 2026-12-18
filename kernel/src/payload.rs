@@ -6,8 +6,8 @@ use crate::boot_info::BootInfo;
 use crate::serial_println;
 use nx::sha256::sha256;
 
-/// MBR + 63 stage2 + 768 kernel sectors.
-pub const KERNEL_SECTORS: u32 = 768;
+/// MBR + 63 stage2 + 832 kernel sectors.
+pub const KERNEL_SECTORS: u32 = 832;
 pub const BOOT_CHAIN_SECTORS: u32 = 1 + 63 + KERNEL_SECTORS;
 pub const PAYLOAD_BYTES: usize = BOOT_CHAIN_SECTORS as usize * 512;
 

@@ -23,6 +23,7 @@ mod payload;
 mod pci;
 mod persist;
 mod port;
+mod research;
 mod serial;
 
 use boot_info::{BootInfo, E820Entry, BOOTINFO_MAGIC};

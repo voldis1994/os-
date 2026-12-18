@@ -3,7 +3,7 @@ BITS 16
 ORG 0x8000
 
 KERNEL_LBA      equ 64
-KERNEL_SECTORS  equ 768          ; 384 KiB max (persist + learning)
+KERNEL_SECTORS  equ 832          ; 416 KiB max (research + persist)
 KERNEL_SEG      equ 0x1000
 KERNEL_DEST     equ 0x100000
 

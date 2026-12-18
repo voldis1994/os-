@@ -140,20 +140,62 @@ pub fn probe_http_example() {
 }
 
 /// Resolve (if needed) + HTTP GET. Returns status code when headers parse.
+/// `host` may be `name`, `name:port`, or dotted IPv4 (`10.0.2.2` / `10.0.2.2:8080`).
 pub fn http_get(host: &str, path: &str) -> Option<u16> {
     http_get_depth(host, path, 0)
 }
 
-fn http_get_depth(host: &str, path: &str, depth: u8) -> Option<u16> {
-    let dst_ip = if host == "example.com" {
-        dns::last_a_ip().or_else(|| dns::resolve(host))?
-    } else {
-        dns::resolve(host)?
-    };
-    http_get_to(host, path, dst_ip, depth)
+fn split_host_port(host: &str) -> (&str, u16) {
+    if let Some((h, p)) = host.rsplit_once(':') {
+        // Avoid treating IPv6-like junk; only decimal ports.
+        if !h.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) {
+            if let Ok(port) = p.parse::<u16>() {
+                if port != 0 {
+                    return (h, port);
+                }
+            }
+        }
+    }
+    (host, 80)
 }
 
-fn http_get_to(host: &str, path: &str, dst_ip: [u8; 4], depth: u8) -> Option<u16> {
+fn parse_ipv4(s: &str) -> Option<[u8; 4]> {
+    let mut out = [0u8; 4];
+    let mut idx = 0usize;
+    for part in s.split('.') {
+        if idx >= 4 {
+            return None;
+        }
+        let v: u8 = part.parse().ok()?;
+        out[idx] = v;
+        idx += 1;
+    }
+    if idx == 4 {
+        Some(out)
+    } else {
+        None
+    }
+}
+
+fn http_get_depth(host: &str, path: &str, depth: u8) -> Option<u16> {
+    let (host_only, dport) = split_host_port(host);
+    let dst_ip = if let Some(ip) = parse_ipv4(host_only) {
+        ip
+    } else if host_only == "example.com" {
+        dns::last_a_ip().or_else(|| dns::resolve(host_only))?
+    } else {
+        dns::resolve(host_only)?
+    };
+    // Host header without :port when default 80 (HTTP/1.1 habit); keep port otherwise.
+    let host_hdr = if dport == 80 {
+        host_only
+    } else {
+        host
+    };
+    http_get_to(host_hdr, path, dst_ip, dport, depth)
+}
+
+fn http_get_to(host: &str, path: &str, dst_ip: [u8; 4], dport: u16, depth: u8) -> Option<u16> {
     let src_mac = e1000::mac()?;
     let gw_mac = match arp::gateway_mac() {
         Some(m) => m,
@@ -163,8 +205,17 @@ fn http_get_to(host: &str, path: &str, dst_ip: [u8; 4], depth: u8) -> Option<u16
         }
     };
     let src_ip = arp::QEMU_GUEST_IP;
-    let sport = 49152u16;
-    let dport = 80u16;
+    // Unique ephemeral port per request — reuse of 49152 breaks back-to-back GETs.
+    static mut NEXT_SPORT: u16 = 49152;
+    let sport = unsafe {
+        let p = NEXT_SPORT;
+        NEXT_SPORT = if NEXT_SPORT >= 60000 {
+            49152
+        } else {
+            NEXT_SPORT.wrapping_add(1)
+        };
+        p
+    };
     let seq0 = 0x1000_0001u32;
 
     let mut frame = [0u8; 1514];
@@ -176,8 +227,12 @@ fn http_get_to(host: &str, path: &str, dst_ip: [u8; 4], depth: u8) -> Option<u16
         return None;
     }
     serial_println!(
-        "TCP SYN -> {}.{}.{}.{}:80",
-        dst_ip[0], dst_ip[1], dst_ip[2], dst_ip[3]
+        "TCP SYN -> {}.{}.{}.{}:{}",
+        dst_ip[0],
+        dst_ip[1],
+        dst_ip[2],
+        dst_ip[3],
+        dport
     );
 
     let mut synack: Option<(u32, u32)> = None;

@@ -39,8 +39,14 @@ fn store() -> &'static mut MemoryStore {
 
 
 
+/// Active tab URL for research seed discovery (no hardcoded hosts).
+pub fn browser_active_url() -> Option<alloc::string::String> {
+    browser().active().map(|t| t.url.clone())
+}
+
 /// Called from net stack when HTTP fetch completes.
 pub fn note_http(url: &str, status: u16, raw: &[u8]) {
+    crate::research::note_http_body(url, raw);
     let d = desk();
     let br = browser();
     // Reuse active tab when URL matches (reload/back); else open a new tab.
@@ -273,6 +279,8 @@ fn dispatch(line: &str) {
     if eq_ignore(line, "help") || eq_ignore(line, "!help") {
         d.push_log("!disks  !install NUM  browser open URL  search Q");
         d.push_log("!learn X is a type of Y | Is X a type of Y?");
+        d.push_log("!search-engine HOST  (no hardcoded URLs; forms discovered)");
+        d.push_log("Unknown asks auto-research via internet forms/links");
         d.push_log("!exp  !exp-bench  (experience journal)");
         return;
     }
@@ -644,6 +652,24 @@ fn dispatch(line: &str) {
         }
         return;
     }
+    // !search-engine HOST — runtime seed only (host/IP); paths discovered via HTML forms.
+    if let Some(host) = line
+        .trim()
+        .strip_prefix("!search-engine ")
+        .or_else(|| line.trim().strip_prefix("search-engine "))
+    {
+        let host = host.trim();
+        if crate::research::set_search_engine(host) {
+            store().learn("search_host", "type_of", host, "user");
+            d.push_log("Search engine host set (forms/links discovered at runtime).");
+            if persist::allow_persist() {
+                let _ = nxm_disk::save(store());
+            }
+        } else {
+            d.push_log("Bad search-engine host.");
+        }
+        return;
+    }
     if let Some((s, o)) = parse_ask(line) {
         if prove_type_of(store(), s, o, 8).is_some() {
             d.push_log("Yes — proven from NX-LOGIC.");
@@ -652,13 +678,29 @@ fn dispatch(line: &str) {
             d.push_log("No match for that object.");
             serial_println!("TASK answer: No — {} is not proven as {}", s, o);
         } else {
-            d.push_log("Unknown: no proof in current memory.");
-            serial_println!("TASK answer: Unknown — no proof for {} / {}", s, o);
+            d.push_log("Unknown — researching web...");
+            serial_println!("TASK answer: Unknown — researching {} / {}", s, o);
+            if crate::research::research_type_of(store(), s, o) {
+                d.push_log("Yes — proven after research.");
+                serial_println!("TASK answer: Yes — {} is a type of {} (researched)", s, o);
+            } else {
+                d.push_log("Unknown: research found no proof.");
+                serial_println!("TASK answer: Unknown — research failed for {} / {}", s, o);
+            }
         }
         return;
     }
-    d.push_log("Statement not understood.");
-    serial_println!("TASK answer: not understood: {line}");
+    // Free-form: try web research instead of giving up.
+    d.push_log("Not in grammar — researching...");
+    serial_println!("TASK answer: researching free-form: {line}");
+    let n = crate::research::research_query(store(), line);
+    if n > 0 {
+        d.push_log("Research ingested claims — ask again with Is X a type of Y?");
+        serial_println!("TASK research ingested {} claims", n);
+    } else {
+        d.push_log("Statement not understood / research empty.");
+        serial_println!("TASK answer: not understood: {line}");
+    }
 }
 
 fn do_install(target: usize) {
