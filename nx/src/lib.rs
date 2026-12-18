@@ -45,6 +45,9 @@ pub mod nxe8;
 #[cfg(feature = "alloc")]
 pub mod nxp9;
 
+#[cfg(feature = "alloc")]
+pub mod nxb1;
+
 
 #[cfg(feature = "alloc")]
 pub mod polarity;
@@ -69,4 +72,4 @@ pub mod goal;
 #[cfg(feature = "std")]
 pub mod pattern;
 
-pub const VERSION: &str = "NX-CORE 0.4.8 / memory ABI 1 (alloc)";
+pub const VERSION: &str = "NX-CORE 0.4.9 / memory ABI 1 (alloc)";
