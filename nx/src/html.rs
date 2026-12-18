@@ -199,6 +199,24 @@ pub fn extract_base(html: &str) -> Option<String> {
     None
 }
 
+
+/// Best-effort charset from `<meta charset>` or http-equiv Content-Type.
+pub fn extract_charset(html: &str) -> Option<String> {
+    let lower = html.to_ascii_lowercase();
+    if let Some(i) = lower.find("charset=") {
+        let rest = &html[i + 8..];
+        let rest = rest.trim_start_matches(|c: char| c == '"' || c == '\'' || c == ' ');
+        let end = rest
+            .find(|c: char| c == '"' || c == '\'' || c == ' ' || c == ';' || c == '>')
+            .unwrap_or(rest.len().min(32));
+        let cs = rest[..end].trim();
+        if !cs.is_empty() {
+            return Some(cs.to_ascii_lowercase());
+        }
+    }
+    None
+}
+
 /// First <title>...</title> text, if any.
 pub fn extract_title(html: &str) -> Option<String> {
     let lower = html.to_ascii_lowercase();
@@ -352,5 +370,10 @@ mod tests {
     fn fills_anchor_text() {
         let (_, links) = extract(r#"<a href="/x">Hello</a>"#);
         assert_eq!(links[0].text, "Hello");
+    }
+
+    #[test]
+    fn extracts_charset() {
+        assert_eq!(extract_charset(r#"<meta charset="UTF-8">"#).as_deref(), Some("utf-8"));
     }
 }
