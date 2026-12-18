@@ -62,6 +62,9 @@ pub mod autonomy;
 pub mod html;
 
 #[cfg(feature = "alloc")]
+pub mod css;
+
+#[cfg(feature = "alloc")]
 pub mod http;
 
 #[cfg(feature = "alloc")]
@@ -75,4 +78,4 @@ pub mod goal;
 #[cfg(feature = "std")]
 pub mod pattern;
 
-pub const VERSION: &str = "NX-CORE 0.5.0 / memory ABI 1 (alloc)";
+pub const VERSION: &str = "NX-CORE 0.5.1 / memory ABI 1 (alloc)";
