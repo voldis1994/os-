@@ -39,7 +39,29 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(img)
     digest = hashlib.sha256(img).hexdigest()
+    chain = bytes(img[0 : 576 * 512])
+    chain_digest = hashlib.sha256(chain).hexdigest()
+    manifest = out.with_suffix(out.suffix + ".manifest.json")
+    manifest.write_text(
+        "{\n"
+        '  "format": "NEURO-X-IMG-1",\n'
+        '  "version": 1,\n'
+        f'  "size_bytes": {len(img)},\n'
+        '  "sector_size": 512,\n'
+        '  "mbr_lba": 0,\n'
+        '  "stage2_lba": 1,\n'
+        '  "stage2_sectors": 63,\n'
+        '  "kernel_lba": 64,\n'
+        '  "kernel_sectors": 512,\n'
+        '  "boot_chain_sectors": 576,\n'
+        '  "data_lba": 2048,\n'
+        '  "signatures": {"mbr_installed": "NIXN", "data": "MNXN"},\n'
+        f'  "sha256_image": "{digest}",\n'
+        f'  "sha256_boot_chain": "{chain_digest}"\n'
+        "}\n"
+    )
     print(f"wrote {out} ({len(img)} bytes) sha256={digest}")
+    print(f"wrote {manifest}")
 
 
 if __name__ == "__main__":

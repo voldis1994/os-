@@ -18,4 +18,9 @@ Status vocabulary: `OPEN`, `MITIGATED`, `UNSUPPORTED`, `NOT_RUN`.
 | K04 | GPT disks refused by installer | OPEN | By design until GPT writer exists. |
 | K05 | Kernel unused nx cognitive crates | MITIGATED | `memory`+`logic` wired via `alloc`; pattern/goal still host-only. |
 
+| USB-SRC | Install from ATA source index | MITIGATED | RAM payload (embed MBR/stage2 + live kernel); USB→AHCI R02 PASS |
+| NET-BLOCK | Blocking net::init before input | MITIGATED | Stepwise background net after K12 |
+| AHCI | No AHCI driver | MITIGATED | Minimal AHCI IDENTIFY/R/W; QEMU R02/R03 PASS |
+| R08 | Physical VAIO | NOT_RUN | HARDWARE_VERIFIED forbidden without logs |
+
 Root HEAD at task import: `882a8e009b77b7f877016353ba30e2b9d0d28b2b`.
