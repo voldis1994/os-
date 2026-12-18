@@ -33,7 +33,19 @@ fn store() -> &'static mut MemoryStore {
 pub fn note_http(url: &str, status: u16, raw: &[u8]) {
     let d = desk();
     let br = browser();
-    let _ = br.open(url);
+    // Reuse active tab when URL matches (reload/back); else open a new tab.
+    let reuse = br
+        .active()
+        .map(|t| t.url.as_str() == url)
+        .unwrap_or(false);
+    if !reuse {
+        let _ = br.open(url);
+    } else if let Some(tab) = br.active_mut() {
+        tab.status = 0;
+        tab.text.clear();
+        tab.links.clear();
+        tab.title.clear();
+    }
     if br.ingest_http(raw) {
         serial_println!("K13 browser ingested status={}", status);
         d.push_log("browser ingested HTTP page");
