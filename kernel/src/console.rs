@@ -26,6 +26,36 @@ fn store() -> &'static mut MemoryStore {
 }
 
 
+
+/// Called from net stack when HTTP fetch completes.
+pub fn note_http(url: &str, status: u16, raw: &[u8]) {
+    let d = desk();
+    let br = browser();
+    let _ = br.open(url);
+    if br.ingest_http(raw) {
+        serial_println!("K13 browser ingested status={}", status);
+        d.push_log("browser ingested HTTP page");
+        if let Some(tab) = br.active_mut() {
+            let mut buf = [0u8; 48];
+            let p = b"http ";
+            buf[..p.len()].copy_from_slice(p);
+            let mut n = p.len();
+            n += write_u64_into(&mut buf[n..], status as u64);
+            let mid = b" links=";
+            buf[n..n + mid.len()].copy_from_slice(mid);
+            n += mid.len();
+            n += write_u64_into(&mut buf[n..], tab.links.len() as u64);
+            if let Ok(s) = core::str::from_utf8(&buf[..n]) {
+                d.push_log(s);
+            }
+        }
+    } else {
+        d.push_log("browser ingest failed");
+    }
+    d.mark_dirty();
+    d.draw_if_dirty();
+}
+
 fn browser() -> &'static mut Browser {
     unsafe {
         if BROWSER.is_none() {

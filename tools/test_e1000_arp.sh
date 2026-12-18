@@ -27,6 +27,9 @@ fi
 if ! grep -q "HTTP RX status=" "$LOG"; then
   echo "FAIL: no HTTP response"; cat "$LOG"; exit 1
 fi
-echo "PASS: e1000 ARP + DHCP + DNS + HTTP"
-grep -E "K09|ARP|DHCP|DNS|TCP|HTTP" "$LOG"
+if ! grep -q "K13 browser ingested status=" "$LOG"; then
+  echo "FAIL: browser did not ingest"; cat "$LOG"; exit 1
+fi
+echo "PASS: e1000 ARP + DHCP + DNS + HTTP + browser"
+grep -E "K09|ARP|DHCP|DNS|TCP|HTTP|K13" "$LOG"
 exit 0

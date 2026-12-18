@@ -4,6 +4,7 @@ use crate::net::arp;
 use crate::net::dns;
 use crate::net::e1000;
 use crate::net::eth::{self, write_u16_be, write_u32_be, ETH_IPV4, IP_PROTO_TCP};
+use crate::console;
 use crate::serial_println;
 use nx::http;
 
@@ -255,7 +256,7 @@ pub fn probe_http_example() {
                 }
                 if let Ok(resp) = http::parse_response(&buf[..used]) {
                     serial_println!("HTTP RX status={}", resp.status);
-                    // ingest into browser if desired later
+                    console::note_http("http://example.com/", resp.status, &buf[..used]);
                     return;
                 }
             }
