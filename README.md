@@ -2,37 +2,48 @@
 
 Bare-metal **x86-64 AI operating system** — no LLM, no cloud AI API, no Windows/Linux as the target runtime.
 
-Primary PC: Sony VAIO VPCEH1L9E (Legacy BIOS first). Spec: [`docs/MASTER_SPEC.md`](docs/MASTER_SPEC.md).
+Primary PC: Sony VAIO VPCEH1L9E (Legacy BIOS first). Spec: [`docs/MASTER_SPEC.md`](docs/MASTER_SPEC.md). Acceptance: [`docs/ACCEPTANCE_LV.md`](docs/ACCEPTANCE_LV.md).
 
-## Reinstall your PC (USB)
+## Viena lejupielāde (Windows 11)
 
-1. Build (or use CI artifact): `./tools/build.sh`
-2. Flash: see **[`docs/INSTALL.md`](docs/INSTALL.md)**
-3. Boot USB → `!disks` → `!install N` → `ERASE N` → power off → remove USB → boot internal disk
+**Pārbaudītais laidienis:** [usb-final-e19654c](https://github.com/voldis1994/os-/releases/tag/usb-final-e19654c)
 
-Installer **erases** the chosen disk. GPT disks are refused (MBR only in this build).
+- ZIP: [NEURO-X_GENESIS_USB_FINAL.zip](https://github.com/voldis1994/os-/releases/download/usb-final-e19654c/NEURO-X_GENESIS_USB_FINAL.zip)
+- ZIP SHA-256: `5c3a5a5ac1a6ae686d7615357b5fd8f6a69a5b42b996a95f8b4b5bf05837ea7e`
+- IMG SHA-256: `d7bea3ada8fcd2d19ebb378e13b680245a293e4d24055afe31b131d15e6a5285`
+- Avots: `e19654c8846195e1f73c0b44ab126a68876ccb95`
+
+Izpakojiet → `Get-FileHash` → ierakstiet IMG kā RAW/DD → Legacy BIOS → Live diagnostika → rezerves kopija → `!install N` / `ERASE N` → izņemiet USB → startējiet no diska. **Kompilācija īpašniekam nav vajadzīga.**
+
+**Atsaukts:** `usb-final-b96c2ae` / IMG `45faa4fd…` — nav FINAL (Live/reinstall regresijas).
+
+## Ierobežojumi
+
+- **VM_VERIFIED** (USB→AHCI, Live no-write, tīra pārinstalācija, experience 10k). **VAIO: NOT_RUN.**
+- WiFi AR9285: **UNSUPPORTED** (nav PASS).
+- Pilns HTTPS sertifikātu ķēdes / holdout mācība: PARTIAL — skat. ZIP `KNOWN_ISSUES_LV.md`.
 
 ## Status
-
-**VM_VERIFIED** for boot + Enter + ATA install path. **VAIO hardware: NOT_RUN.**
 
 | Area | State |
 |------|--------|
 | Legacy BIOS → kernel → JARVIS HUD | PASS (QEMU) |
-| USB installer → clone to 2nd disk → boot target | PASS (QEMU) |
+| Live USB neraksta, ja diskā jau ir NX | PASS (`test_usb_return`) |
+| Tīra pārinstalācija dzēš vecos faktus | PASS (`test_usb_return`) |
+| USB installer → AHCI → cold boot | PASS (QEMU) |
 | NX cognitive host library | PASS (unit tests) |
-| WiFi / native USB / UEFI / A/B updates | UNSUPPORTED |
+| WiFi / UEFI / A/B UPDATE.NXU | UNSUPPORTED / NAV |
 
 ## Dev commands
 
 ```bash
 ./tools/build.sh
-./tools/run_vm.sh
-./tools/test_enter_vm.sh
-./tools/test_install_vm.sh
+./tools/test_usb_return.py artifacts/NEURO-X_GENESIS_INSTALL.img out/usb-return
+./tools/release_usb.sh
+./tools/verify_all.sh
 ```
 
-Needs: Rust 1.83+, nasm, qemu-system-x86_64, objcopy, socat, Python 3.
+Needs: Rust 1.83+, nasm, qemu-system-x86_64, objcopy, socat, Python 3.11+.
 
 ## Rules
 

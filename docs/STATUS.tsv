@@ -11,4 +11,4 @@ https_full	OPEN	ServerHello only	—	—	—	cert validate
 wifi_ar9285	OPEN	no driver — not PASS	—	—	—	PCI probe + driver
 vaio_hw	NOT_RUN	no physical access	—	—	—	owner diagnostics only
 ci_verify	PASS	workflow added	.github/workflows/verify.yml	present	—	watch CI
-final_release	IN_PROGRESS	A/B green; pack new ZIP	tools/release_usb.sh	—	—	publish + re-download
+final_release	PASS	published usb-final-e19654c; re-download A/B PASS	tools/release_usb.sh + gh release	PASS	https://github.com/voldis1994/os-/releases/tag/usb-final-e19654c	keep hardening OPEN items
