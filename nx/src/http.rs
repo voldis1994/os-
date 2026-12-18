@@ -22,6 +22,15 @@ pub enum HttpError {
     BadHeader,
 }
 
+/// Apply jar cookies into extra headers for `host`/`path` (returns owned Cookie value).
+pub fn cookie_header_from_jar(
+    jar: &crate::cookies::CookieJar,
+    host: &str,
+    path: &str,
+) -> Option<String> {
+    jar.cookie_header(host, path)
+}
+
 /// Build HTTP/1.1 GET request bytes (no body).
 pub fn build_get(host: &str, path: &str, extra_headers: &[(&str, &str)]) -> Vec<u8> {
     let mut out = Vec::new();

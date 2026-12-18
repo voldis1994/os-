@@ -66,9 +66,18 @@ pub fn extract(html: &str) -> (String, Vec<Link>) {
                 } else if html[i..].starts_with("&lt;") {
                     i += 4;
                     Some('<')
-                } else if html[i..].starts_with("&gt;") {
+                } else                 if html[i..].starts_with("&gt;") {
                     i += 4;
                     Some('>')
+                } else if html[i..].starts_with("&quot;") {
+                    i += 6;
+                    Some('"')
+                } else if html[i..].starts_with("&apos;") {
+                    i += 6;
+                    Some('\'')
+                } else if html[i..].starts_with("&nbsp;") {
+                    i += 6;
+                    Some(' ')
                 } else {
                     None
                 }
