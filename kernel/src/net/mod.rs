@@ -22,6 +22,7 @@ pub fn init() {
             );
             if e1000::init(d) {
                 arp::probe_qemu_gateway();
+                dhcp::probe_discover();
             }
         }
         None => match pci::find_nic() {

@@ -56,3 +56,119 @@ pub fn build_discover(out: &mut [u8], src_mac: &[u8; 6], xid: u32) -> Option<usi
     out[o] = 255;
     Some(NEED)
 }
+
+use crate::net::e1000;
+use crate::serial_println;
+
+const DHCP_OFFER: u8 = 2;
+const DHCP_ACK: u8 = 5;
+
+/// Parse DHCP OFFER/ACK from Ethernet frame. Returns (yiaddr, msg_type) if found.
+pub fn try_parse_offer(frame: &[u8], want_xid: u32) -> Option<([u8; 4], u8)> {
+    if frame.len() < 282 {
+        return None;
+    }
+    let ethertype = u16::from_be_bytes([frame[12], frame[13]]);
+    if ethertype != ETH_IPV4 {
+        return None;
+    }
+    if frame[23] != IP_PROTO_UDP {
+        return None;
+    }
+    let dst_port = u16::from_be_bytes([frame[36], frame[37]]);
+    if dst_port != 68 {
+        return None;
+    }
+    let d = 42usize;
+    if frame[d] != 2 {
+        return None; // BOOTREPLY
+    }
+    let xid = u32::from_be_bytes([frame[d + 4], frame[d + 5], frame[d + 6], frame[d + 7]]);
+    if xid != want_xid {
+        return None;
+    }
+    if &frame[d + 236..d + 240] != [99, 130, 83, 99] {
+        return None;
+    }
+    let mut yiaddr = [0u8; 4];
+    yiaddr.copy_from_slice(&frame[d + 16..d + 20]);
+    let mut msg_type = 0u8;
+    let mut o = d + 240;
+    while o < frame.len() {
+        let code = frame[o];
+        if code == 255 {
+            break;
+        }
+        if code == 0 {
+            o += 1;
+            continue;
+        }
+        if o + 1 >= frame.len() {
+            break;
+        }
+        let len = frame[o + 1] as usize;
+        if o + 2 + len > frame.len() {
+            break;
+        }
+        if code == 53 && len >= 1 {
+            msg_type = frame[o + 2];
+        }
+        o += 2 + len;
+    }
+    if msg_type == DHCP_OFFER || msg_type == DHCP_ACK {
+        Some((yiaddr, msg_type))
+    } else {
+        None
+    }
+}
+
+fn pause_burst(n: u32) {
+    for _ in 0..n {
+        unsafe {
+            core::arch::asm!("pause", options(nomem, nostack, preserves_flags));
+        }
+    }
+}
+
+/// Broadcast DHCP DISCOVER and poll for OFFER (QEMU user-net).
+pub fn probe_discover() {
+    let Some(mac) = e1000::mac() else {
+        return;
+    };
+    let xid = 0x4e58_4431u32; // 'NXD1'
+    let mut frame = [0u8; 342];
+    let Some(len) = build_discover(&mut frame, &mac, xid) else {
+        serial_println!("DHCP DISCOVER build FAIL");
+        return;
+    };
+    if !e1000::send(&frame[..len]) {
+        serial_println!("DHCP DISCOVER TX FAIL");
+        return;
+    }
+    serial_println!("DHCP TX DISCOVER xid={:#x}", xid);
+
+    let mut got = false;
+    for _ in 0..80u32 {
+        pause_burst(2_000_000);
+        while let Some(rx) = e1000::poll_rx() {
+            if let Some((ip, ty)) = try_parse_offer(rx, xid) {
+                serial_println!(
+                    "DHCP RX type={} yiaddr={}.{}.{}.{}",
+                    ty,
+                    ip[0],
+                    ip[1],
+                    ip[2],
+                    ip[3]
+                );
+                got = true;
+                break;
+            }
+        }
+        if got {
+            break;
+        }
+    }
+    if !got {
+        serial_println!("DHCP RX none (no OFFER yet)");
+    }
+}
