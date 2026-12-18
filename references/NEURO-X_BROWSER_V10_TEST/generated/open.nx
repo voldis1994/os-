@@ -1,0 +1,6 @@
+INPUT browser
+INPUT browser
+INPUT address
+CALL normalize_url 1
+CALL fetch_page 2
+CALL attach_tab 2

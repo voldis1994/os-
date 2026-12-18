@@ -1,0 +1,14 @@
+RULES 6 CANDIDATES 406 TRAIN_PASS 16 VALID_REJECT 8 REDUNDANT_REMOVED 2 LEARN_MS 5.61
+RULE implies nxv5_relation_09 nxv5_relation_09 => nxv5_relation_19 1 TRAIN 20 VALID 12
+RULE implies nxv5_relation_17 nxv5_relation_17 => nxv5_relation_12 0 TRAIN 20 VALID 12
+RULE reverse nxv5_relation_13 nxv5_relation_13 => nxv5_relation_23 1 TRAIN 20 VALID 12
+RULE reverse nxv5_relation_35 nxv5_relation_35 => nxv5_relation_35 1 TRAIN 20 VALID 12
+RULE and nxv5_relation_39 nxv5_relation_26 => nxv5_relation_33 1 TRAIN 20 VALID 12
+RULE chain nxv5_relation_04 nxv5_relation_00 => nxv5_relation_20 1 TRAIN 20 VALID 12
+EXPECTED_RULES_FOUND 6 OF 6
+TEST 2046 CORRECT 2046 DETAIL [(('disputed', True), 600), (('missing', True), 600), (('missing_first', True), 200), (('targetconflict', True), 6), (('unlearned', True), 40), (('yes', True), 600)] INFER_MS 4.215
+NO_LEARNED_RULES 1440 DETAIL [(('disputed', True), 600), (('missing', True), 600), (('missing_first', True), 200), (('targetconflict', False), 6), (('unlearned', True), 40), (('yes', False), 600)]
+DISTRIBUTION_SHIFT 60 CORRECT 0 NOTE hidden exceptions not supplied as evidence
+FRESH_PROCESS 2046 PASS SIGNAL_PASS 2046
+PRESERVED_V4 32988 319600 5292 FINAL_NODES 40730 NEW_FACTS 1120 V4_BYTES 1161265 V5_BYTES 1368146 GROWTH 206881 SHA256 68725ae5e2260da6d57bdb10e4ee0d3178e9047218f07c0147bf558b7ccfd5d5
+TOTAL_SECONDS 3.293 PEAK_RSS_KIB 191376

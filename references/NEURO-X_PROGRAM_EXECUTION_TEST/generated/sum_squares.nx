@@ -1,0 +1,5 @@
+INPUT limit
+CALL range1 1
+CALL squares 1
+CALL sum_squares 1
+CALL print_num 1

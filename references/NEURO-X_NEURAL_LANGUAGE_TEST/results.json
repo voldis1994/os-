@@ -1,0 +1,237 @@
+{
+  "training_sentences": 46,
+  "word_neurons": 75,
+  "context_neurons": 109,
+  "connections": 162,
+  "training_seconds": 0.0003361980002409837,
+  "word_tests": [
+    {
+      "query": "kaķis",
+      "positive": "runcis",
+      "negative": "suns",
+      "positive_score": 1.0,
+      "negative_score": -4.047199432843499e-18,
+      "pass": true
+    },
+    {
+      "query": "suns",
+      "positive": "krancis",
+      "negative": "kaķis",
+      "positive_score": 1.0,
+      "negative_score": 9.024612641780169e-18,
+      "pass": true
+    },
+    {
+      "query": "auto",
+      "positive": "mašīna",
+      "negative": "māja",
+      "positive_score": 0.75,
+      "negative_score": 0.25000000000000006,
+      "pass": true
+    },
+    {
+      "query": "māja",
+      "positive": "nams",
+      "negative": "auto",
+      "positive_score": 0.7500000000000001,
+      "negative_score": 0.25000000000000006,
+      "pass": true
+    },
+    {
+      "query": "ārsts",
+      "positive": "dakteris",
+      "negative": "bērns",
+      "positive_score": 1.0,
+      "negative_score": 6.7754993387769255e-18,
+      "pass": true
+    },
+    {
+      "query": "zeme",
+      "positive": "planēta",
+      "negative": "zivs",
+      "positive_score": 1.0000000000000002,
+      "negative_score": -2.8587668946712845e-19,
+      "pass": true
+    }
+  ],
+  "sentence_tests": [
+    {
+      "query": "kaķis guļ klusi",
+      "positive": "runcis guļ klusi",
+      "negative": "suns guļ klusi",
+      "positive_score": 1.0000000000000004,
+      "negative_score": 0.6666666666666669,
+      "pass": true
+    },
+    {
+      "query": "suns skrien skaļi",
+      "positive": "krancis skrien skaļi",
+      "negative": "kaķis skrien skaļi",
+      "positive_score": 1.0,
+      "negative_score": 0.6666666666666667,
+      "pass": true
+    },
+    {
+      "query": "auto brauc pilsētā",
+      "positive": "mašīna brauc pilsētā",
+      "negative": "māja brauc pilsētā",
+      "positive_score": 0.9166666666666671,
+      "negative_score": 0.7500000000000003,
+      "pass": true
+    },
+    {
+      "query": "māja stāv pilsētā",
+      "positive": "nams stāv pilsētā",
+      "negative": "auto stāv pilsētā",
+      "positive_score": 0.916666666666667,
+      "negative_score": 0.7500000000000002,
+      "pass": true
+    },
+    {
+      "query": "ārsts palīdz slimnīcā",
+      "positive": "dakteris palīdz slimnīcā",
+      "negative": "bērns palīdz slimnīcā",
+      "positive_score": 1.0000000000000004,
+      "negative_score": 0.6666666666666669,
+      "pass": true
+    },
+    {
+      "query": "zeme kustas ap sauli",
+      "positive": "planēta kustas ap sauli",
+      "negative": "zivs kustas ap sauli",
+      "positive_score": 1.0000000000000002,
+      "negative_score": 0.7500000000000001,
+      "pass": true
+    }
+  ],
+  "recall_top3": {
+    "kaķis": [
+      [
+        "runcis",
+        1.0
+      ],
+      [
+        "putns",
+        1.8792595669327694e-17
+      ],
+      [
+        "gaismu",
+        1.0087032028203864e-17
+      ]
+    ],
+    "suns": [
+      [
+        "krancis",
+        1.0
+      ],
+      [
+        "atdzesē",
+        1.2433448443589281e-17
+      ],
+      [
+        "kaķis",
+        9.024612641780169e-18
+      ]
+    ],
+    "auto": [
+      [
+        "mašīna",
+        0.75
+      ],
+      [
+        "māja",
+        0.25000000000000006
+      ],
+      [
+        "nams",
+        0.25000000000000006
+      ]
+    ],
+    "māja": [
+      [
+        "nams",
+        0.7500000000000001
+      ],
+      [
+        "auto",
+        0.25000000000000006
+      ],
+      [
+        "mašīna",
+        0.25000000000000006
+      ]
+    ],
+    "ārsts": [
+      [
+        "dakteris",
+        1.0
+      ],
+      [
+        "ūdenī",
+        1.789362639052615e-17
+      ],
+      [
+        "silta",
+        1.6920362154149634e-17
+      ]
+    ],
+    "zeme": [
+      [
+        "planēta",
+        1.0000000000000002
+      ],
+      [
+        "skaļi",
+        1.367123765320741e-17
+      ],
+      [
+        "pilsētā",
+        1.297653904925403e-17
+      ]
+    ]
+  },
+  "novel_sentences_all_unseen": true,
+  "wave_tests": {
+    "trials_per_noise_level": 1000,
+    "max_roundtrip_error": 1.1102230246251565e-16,
+    "correct_pair_rankings": {
+      "0": 1000,
+      "0.1": 1000,
+      "0.5": 1000,
+      "1": 1000,
+      "2": 1000
+    },
+    "noise_sigma_units": "RMS of clean waveform; independent Gaussian samples"
+  },
+  "unknown_word_nonzero": false,
+  "negation_similarity": 1.0,
+  "word_order_similarity": 1.0000000000000002,
+  "antonym_control_similarity": 0.9999999999999998,
+  "antonym_control_training": [
+    "ūdens ir karsts",
+    "ūdens ir auksts",
+    "karsts ūdens plūst",
+    "auksts ūdens plūst"
+  ],
+  "reload_all_vectors_exact": true,
+  "incremental": {
+    "new_word_neurons": 5,
+    "existing_ids_unchanged": true,
+    "existing_context_ids_unchanged": true,
+    "untouched_word_vectors_unchanged": 75,
+    "old_word_neurons": 75
+  },
+  "example": {
+    "word": "kaķis",
+    "active_at_threshold_0.8": [
+      "kaķis",
+      "runcis"
+    ],
+    "wave_samples": 2048,
+    "pixel_count": 75,
+    "impulse_count": 2
+  },
+  "memory_json_bytes": 4767,
+  "raw_training_utf8_bytes": 927,
+  "memory_sha256": "60f33b5892c366c8647eecea9748628ce1b8306728a31047d0c6919a84bff089"
+}

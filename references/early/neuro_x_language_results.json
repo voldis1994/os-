@@ -1,0 +1,348 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "numpy": "2.3.5",
+  "records": 1082,
+  "nodes": 64,
+  "wave_samples_per_frame": 256,
+  "seed": 20261217,
+  "knowledge": {
+    "payload_bytes": 431130,
+    "padded_bytes": 431168,
+    "node_bytes": 6737,
+    "raw_zlib_bytes": 129656,
+    "schemes": {
+      "binary": {
+        "stored_bytes": 431168,
+        "zlib_bytes": 129660,
+        "encode_ms": 0.011878,
+        "decode_ms": 0.010776,
+        "read_one_node_ms": 0.000511,
+        "sha256_match": true
+      },
+      "ternary": {
+        "stored_bytes": 517440,
+        "zlib_bytes": 215445,
+        "encode_ms": 18.445527,
+        "decode_ms": 10.464037,
+        "read_one_node_ms": 0.136877,
+        "sha256_match": true
+      },
+      "hex16": {
+        "stored_bytes": 431168,
+        "zlib_bytes": 129660,
+        "encode_ms": 0.269888,
+        "decode_ms": 0.238481,
+        "read_one_node_ms": 0.005799,
+        "sha256_match": true
+      },
+      "wave256": {
+        "stored_bytes": 6898688,
+        "zlib_bytes": 6394951,
+        "encode_ms": 8.028735,
+        "decode_ms": 11.187901,
+        "read_one_node_ms": 1.778969,
+        "sha256_match": true
+      }
+    },
+    "noise": [
+      {
+        "snr_db": 40,
+        "binary": {
+          "symbol_errors": 0,
+          "symbols": 524288,
+          "byte_accuracy_pct": 100.0
+        },
+        "ternary": {
+          "symbol_errors": 0,
+          "symbols": 393216,
+          "byte_accuracy_pct": 100.0
+        },
+        "hex16": {
+          "symbol_errors": 0,
+          "symbols": 131072,
+          "byte_accuracy_pct": 100.0
+        },
+        "wave256": {
+          "symbol_errors": 0,
+          "symbols": 65536,
+          "byte_accuracy_pct": 100.0
+        }
+      },
+      {
+        "snr_db": 30,
+        "binary": {
+          "symbol_errors": 0,
+          "symbols": 524288,
+          "byte_accuracy_pct": 100.0
+        },
+        "ternary": {
+          "symbol_errors": 0,
+          "symbols": 393216,
+          "byte_accuracy_pct": 100.0
+        },
+        "hex16": {
+          "symbol_errors": 17,
+          "symbols": 131072,
+          "byte_accuracy_pct": 99.97406005859375
+        },
+        "wave256": {
+          "symbol_errors": 12,
+          "symbols": 65536,
+          "byte_accuracy_pct": 99.981689453125
+        }
+      },
+      {
+        "snr_db": 20,
+        "binary": {
+          "symbol_errors": 0,
+          "symbols": 524288,
+          "byte_accuracy_pct": 100.0
+        },
+        "ternary": {
+          "symbol_errors": 0,
+          "symbols": 393216,
+          "byte_accuracy_pct": 100.0
+        },
+        "hex16": {
+          "symbol_errors": 30907,
+          "symbols": 131072,
+          "byte_accuracy_pct": 58.3740234375
+        },
+        "wave256": {
+          "symbol_errors": 18555,
+          "symbols": 65536,
+          "byte_accuracy_pct": 71.68731689453125
+        }
+      },
+      {
+        "snr_db": 10,
+        "binary": {
+          "symbol_errors": 404,
+          "symbols": 524288,
+          "byte_accuracy_pct": 99.38507080078125
+        },
+        "ternary": {
+          "symbol_errors": 13299,
+          "symbols": 393216,
+          "byte_accuracy_pct": 81.33087158203125
+        },
+        "hex16": {
+          "symbol_errors": 91148,
+          "symbols": 131072,
+          "byte_accuracy_pct": 9.228515625
+        },
+        "wave256": {
+          "symbol_errors": 54657,
+          "symbols": 65536,
+          "byte_accuracy_pct": 16.60003662109375
+        }
+      },
+      {
+        "snr_db": 0,
+        "binary": {
+          "symbol_errors": 82830,
+          "symbols": 524288,
+          "byte_accuracy_pct": 25.3021240234375
+        },
+        "ternary": {
+          "symbol_errors": 141835,
+          "symbols": 393216,
+          "byte_accuracy_pct": 6.45904541015625
+        },
+        "hex16": {
+          "symbol_errors": 116322,
+          "symbols": 131072,
+          "byte_accuracy_pct": 1.22833251953125
+        },
+        "wave256": {
+          "symbol_errors": 64286,
+          "symbols": 65536,
+          "byte_accuracy_pct": 1.9073486328125
+        }
+      }
+    ],
+    "isolation": {
+      "writes": 10000,
+      "same_node_writes": 5000,
+      "other_node_byte_checks_per_scheme": 630000,
+      "full_memory_checks_per_scheme": 10,
+      "errors": {
+        "binary": {
+          "target_byte_errors": 0,
+          "other_byte_errors": 0
+        },
+        "ternary": {
+          "target_byte_errors": 0,
+          "other_byte_errors": 0
+        },
+        "hex16": {
+          "target_byte_errors": 0,
+          "other_byte_errors": 0
+        },
+        "wave256": {
+          "target_byte_errors": 0,
+          "other_byte_errors": 0
+        }
+      }
+    }
+  },
+  "random": {
+    "payload_bytes": 431130,
+    "padded_bytes": 431168,
+    "node_bytes": 6737,
+    "raw_zlib_bytes": 431271,
+    "schemes": {
+      "binary": {
+        "stored_bytes": 431168,
+        "zlib_bytes": 431309,
+        "encode_ms": 0.009234,
+        "decode_ms": 0.009565,
+        "read_one_node_ms": 0.000531,
+        "sha256_match": true
+      },
+      "ternary": {
+        "stored_bytes": 517440,
+        "zlib_bytes": 501024,
+        "encode_ms": 10.030242,
+        "decode_ms": 9.529515,
+        "read_one_node_ms": 0.120612,
+        "sha256_match": true
+      },
+      "hex16": {
+        "stored_bytes": 431168,
+        "zlib_bytes": 431309,
+        "encode_ms": 0.182195,
+        "decode_ms": 0.239742,
+        "read_one_node_ms": 0.005778,
+        "sha256_match": true
+      },
+      "wave256": {
+        "stored_bytes": 6898688,
+        "zlib_bytes": 6409112,
+        "encode_ms": 10.775348,
+        "decode_ms": 14.844959,
+        "read_one_node_ms": 2.965733,
+        "sha256_match": true
+      }
+    },
+    "noise": [
+      {
+        "snr_db": 40,
+        "binary": {
+          "symbol_errors": 0,
+          "symbols": 524288,
+          "byte_accuracy_pct": 100.0
+        },
+        "ternary": {
+          "symbol_errors": 0,
+          "symbols": 393216,
+          "byte_accuracy_pct": 100.0
+        },
+        "hex16": {
+          "symbol_errors": 0,
+          "symbols": 131072,
+          "byte_accuracy_pct": 100.0
+        },
+        "wave256": {
+          "symbol_errors": 10,
+          "symbols": 65536,
+          "byte_accuracy_pct": 99.9847412109375
+        }
+      },
+      {
+        "snr_db": 30,
+        "binary": {
+          "symbol_errors": 0,
+          "symbols": 524288,
+          "byte_accuracy_pct": 100.0
+        },
+        "ternary": {
+          "symbol_errors": 0,
+          "symbols": 393216,
+          "byte_accuracy_pct": 100.0
+        },
+        "hex16": {
+          "symbol_errors": 57,
+          "symbols": 131072,
+          "byte_accuracy_pct": 99.91302490234375
+        },
+        "wave256": {
+          "symbol_errors": 3125,
+          "symbols": 65536,
+          "byte_accuracy_pct": 95.23162841796875
+        }
+      },
+      {
+        "snr_db": 20,
+        "binary": {
+          "symbol_errors": 0,
+          "symbols": 524288,
+          "byte_accuracy_pct": 100.0
+        },
+        "ternary": {
+          "symbol_errors": 0,
+          "symbols": 393216,
+          "byte_accuracy_pct": 100.0
+        },
+        "hex16": {
+          "symbol_errors": 34315,
+          "symbols": 131072,
+          "byte_accuracy_pct": 54.443359375
+        },
+        "wave256": {
+          "symbol_errors": 34430,
+          "symbols": 65536,
+          "byte_accuracy_pct": 47.4639892578125
+        }
+      },
+      {
+        "snr_db": 10,
+        "binary": {
+          "symbol_errors": 397,
+          "symbols": 524288,
+          "byte_accuracy_pct": 99.395751953125
+        },
+        "ternary": {
+          "symbol_errors": 15791,
+          "symbols": 393216,
+          "byte_accuracy_pct": 78.15093994140625
+        },
+        "hex16": {
+          "symbol_errors": 89666,
+          "symbols": 131072,
+          "byte_accuracy_pct": 10.15167236328125
+        },
+        "wave256": {
+          "symbol_errors": 57731,
+          "symbols": 65536,
+          "byte_accuracy_pct": 11.90948486328125
+        }
+      },
+      {
+        "snr_db": 0,
+        "binary": {
+          "symbol_errors": 83477,
+          "symbols": 524288,
+          "byte_accuracy_pct": 25.07476806640625
+        },
+        "ternary": {
+          "symbol_errors": 139839,
+          "symbols": 393216,
+          "byte_accuracy_pct": 7.037353515625
+        },
+        "hex16": {
+          "symbol_errors": 112525,
+          "symbols": 131072,
+          "byte_accuracy_pct": 2.01416015625
+        },
+        "wave256": {
+          "symbol_errors": 63855,
+          "symbols": 65536,
+          "byte_accuracy_pct": 2.56500244140625
+        }
+      }
+    ],
+    "isolation": null
+  },
+  "elapsed_s": 5.338745953999933
+}

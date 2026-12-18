@@ -1,0 +1,22 @@
+B00 firmware entry
+B01 boot disk ok
+B02 kernel image loaded
+B02b VBE framebuffer
+K00 entry
+K01 GDT inherited / poll input
+K01b IDT loaded (exc 0-16)
+K02 memory map count=7
+K02b fb 0xfd000000 1024x768 pitch=3072 bpp=24
+K07 display LFB ready
+K08 PCI devices=6
+  pci 00:00.0 vend=8086 dev=1237 class=06:00
+  pci 00:01.0 vend=8086 dev=7000 class=06:01
+  pci 00:01.1 vend=8086 dev=7010 class=01:01
+  pci 00:01.3 vend=8086 dev=7113 class=06:80
+  pci 00:02.0 vend=1234 dev=1111 class=03:00
+  pci 00:03.0 vend=1af4 dev=1000 class=02:00
+K09 NIC found vend=1af4 dev=1000 @ 00:03.0 (driver stub)
+K10 brain online
+K06 storage: 1 ATA drive(s)
+K11 UI ready
+K12 boot healthy

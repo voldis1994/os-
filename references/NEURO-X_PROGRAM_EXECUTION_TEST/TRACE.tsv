@@ -1,0 +1,31 @@
+goal	hits	operations
+stdout.text	1	print_text
+text	0	
+stdout.number	1	print_num
+number.total	1	sum_squares
+numbers.squares	1	squares
+numbers.range	1	range1
+limit	0	
+file.sorted	1	write_sorted
+output.path	0	
+text.sorted	1	format_numbers
+numbers.sorted	1	sort_positive
+numbers.positive	1	positive
+numbers.file	1	parse_ints
+lines	1	split_lines
+text.file	1	read_text
+input.path	0	
+file.report	1	write_report
+text.report	1	format_counts
+ranked	1	rank_counts
+counts	1	count_words
+words	1	split_words
+text.lower	1	lower
+file.compressed	1	write_compressed
+bytes.compressed	1	compress
+bytes.raw	1	read_bytes
+file.restored	1	write_restored
+bytes.restored	1	decompress
+file.digest	1	write_digest
+text.digest	1	sha256
+file.shortest_path	0	

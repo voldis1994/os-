@@ -1,0 +1,3 @@
+INPUT browser
+INPUT tab.id
+CALL close_tab 2

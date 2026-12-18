@@ -1,0 +1,9 @@
+INPUT output.path
+INPUT input.path
+CALL read_text 1
+CALL lower 1
+CALL split_words 1
+CALL count_words 1
+CALL rank_counts 1
+CALL format_counts 1
+CALL write_report 2

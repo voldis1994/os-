@@ -1,0 +1,7 @@
+NEURO-X GENESIS — Cursor
+1. Izpako šo ZIP.
+2. Atver NEURO-X_CURSOR_FULL_TASK.md Cursor un pievieno uzdevumam.
+3. Izpako REFERENCES.tar.xz mapē references: tar -xJf REFERENCES.tar.xz -C references (vispirms izveido mapi). Var izmantot arī 7-Zip vai Python tarfile izstrādes vidē.
+4. Pārbaudi REFERENCE_SHA256SUMS.txt pret izpakotajiem failiem.
+5. Izpildi A–F un pielikumu, nevis tikai sagatavo aprakstu.
+References nav bootējama OS; tās ir hosta testi un faktiskie avoti.

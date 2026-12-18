@@ -1,0 +1,29 @@
+Training text bytes: 927
+Training sentences: 46
+Word neurons: 75
+Context neurons: 109
+Edges: 162
+Logical snapshot bytes: 1072
+Header bytes: 56
+Raw image reserved bytes: 8192
+Cross-process signal digest match: True
+Exact reserialization: True
+Signal ranking trials: 1000/1000
+Max wave roundtrip error: 1.11e-16
+New neurons (words): 5
+Old vectors unchanged: 75/75
+Grown snapshot bytes: 1150
+Torn write recovery: PASS
+Newest slot corruption fallback: PASS
+Single bit corruption tests detected: 1072/1072
+Train ms: 0.496
+Mean wave test ms: 0.0738
+Mean compact decode us: 348.95
+Signal SHA256: f6b6b7b2ae0ca4c8fb11944042f1a7acdc4538e833405d8dae7fe422b5c347e2
+Snapshot SHA256: 317cc9e94972ca4855dfcbfb9413e1e528fb3439580f5811c225a63f6444b410
+Association kaķis -> runcis: 1.000000; control suns: -0.000000
+Association suns -> krancis: 1.000000; control kaķis: 0.000000
+Association auto -> mašīna: 0.750000; control māja: 0.250000
+Association māja -> nams: 0.750000; control auto: 0.250000
+Association ārsts -> dakteris: 1.000000; control bērns: 0.000000
+Association zeme -> planēta: 1.000000; control zivs: -0.000000

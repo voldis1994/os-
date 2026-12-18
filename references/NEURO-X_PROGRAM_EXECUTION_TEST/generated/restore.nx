@@ -1,0 +1,5 @@
+INPUT output.path
+INPUT input.path
+CALL read_bytes 1
+CALL decompress 1
+CALL write_restored 2

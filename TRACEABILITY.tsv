@@ -1,0 +1,70 @@
+requirement	source	rust_module	test	status	evidence
+A1 bare-metal no Windows/Linux/LLM	docs/task/NEURO-X_CURSOR_FULL_TASK.md	kernel/ + nx/	tools/build.sh	PASS	freestanding nx-kernel; host tools only for build/test
+A1 no Google/Bing search API	task A1	(none yet)	—	UNSUPPORTED	NX-NET/NX-WEB not implemented
+C01 Legacy BIOS boot + VBE LFB	boot/bios/*.asm	kernel/src/main.rs gfx.rs	tools/run_vm.sh	PASS	serial K12; fb 1024x768 bpp=24
+C01 Enter must not reboot	F01	kernel/src/console.rs keyboard.rs	tools/test_enter_vm.sh	PASS	QEMU -no-reboot; empty+help Enter
+C01 UEFI boot	task C01	—	—	UNSUPPORTED	Legacy MBR only
+C01 IDT/PIC/APIC IRQs	task C01	kernel/src/irq.rs	—	UNSUPPORTED	poll-only input/timer
+C01 page allocator / heap	task C01	—	—	UNSUPPORTED	stage2 4GiB identity map only
+Installer ATA PIO + ERASE confirm	docs/INSTALL.md	kernel/src/ata.rs installer.rs	tools/test_install_vm.sh	PASS	second disk NIXN+MNXN verified
+JARVIS HUD brackets (no square windows)	user visual + task C10	kernel/src/desktop.rs gfx.rs	QEMU screendump	PASS	artifacts/neuro-x-desktop.png
+NX-EVENT ring	task C03	nx/src/event.rs	cargo test -p nx	PASS	ring_drop_on_overflow
+NX-LANG ULEB codec	task C03	nx/src/lang.rs	cargo test -p nx	PASS	ascii/latvian/uint roundtrip
+NX-MEMORY semantic facts (RAM+disk)	task C04	nx/src/memory.rs + kernel console/nxm_disk	cargo test -p nx; QEMU !learn	PASS	alloc+bump heap; NXMS disk persist
+NX-LOGIC transitive type_of	task C05	nx/src/logic.rs + kernel console	cargo test -p nx; QEMU Is…?	PASS	prove_type_of wired in guest console
+NX-PATTERN parse learn/ask	task C10	nx/src/pattern.rs	cargo test -p nx	PASS	host std only (kernel has parallel parsers)
+NX-GOAL engine	task C05	nx/src/goal.rs	cargo test -p nx	PASS	host std only
+P0 early impulse isolation	references/early	—	tools/run_host_references.sh	PASS	host re-run PASS ~3s; digital sim only
+P0 NX-UNIT codec	references/NEURO-X_NX-UNIT_CURSOR_TEST	—	tools/run_host_references.sh	PASS	host re-run PASS ~20.7s
+P1 neural language	references/NEURO-X_NEURAL_LANGUAGE_TEST	—	tools/run_host_references.sh	PASS	host re-run PASS ~0.5s
+V3 native logic host	references/NEURO-X_NATIVE_LOGIC_V3	—	tools/run_host_references.sh	PASS	host re-run 8000/8000; not in kernel
+NXM1…NXP9/NXW1 import	references V1–V11	nx/src/nx*.rs	cargo test -p nx	PASS	V1–V11 format readers present (47 host tests)
+V4–V9 curiosity/evolution/VM	references V4–V9	—	—	UNSUPPORTED	Python references only
+V10 browser / V11 web search	references V10/V11	nx/src/browser.rs html.rs http.rs js.rs	cargo test -p nx; tools/test_e1000_arp.sh	PASS	live HTTP GET + K13 ingest; JS subset extract/eval; full CSS/images still open
+NX-NET e1000/virtio + TCP/TLS	task C07	kernel/src/net/{e1000,tcp,tls,dhcp,dns}.rs	tools/test_e1000_arp.sh	PARTIAL	ARP/DHCP/DNS/HTTP live PASS; TLS ServerHello OK; app-data crypto NOT done
+AR9285 WPA2 WiFi	task C07 / F02	—	—	NOT_RUN	needs VAIO hardware
+VAIO physical boot	task E7	—	—	NOT_RUN	no physical device in Cursor VM
+Public internet autonomous search	task E5	—	—	UNSUPPORTED	blocked on NX-NET/NX-WEB
+Autonomous NX code from docs	task E6	—	—	UNSUPPORTED	blocked on NX-VM + net
+Reference SHA-256 manifest	docs/task/REFERENCE_SHA256SUMS.txt	references/	tools/verify_references.sh	PASS	242/242 OK
+HEAD commit recorded	task A	git	—	PASS	882a8e009b77b7f877016353ba30e2b9d0d28b2b at task import; see TEST_REPORT for latest
+C01 IDT exceptions 0-16	task C01 / F01	kernel/src/idt.rs	QEMU boot K01b + Enter	PASS	halt-on-fault, no reboot; Enter PASS
+NX-SHA256 freestanding	task C04	nx/src/sha256.rs	cargo test -p nx	PASS	empty+abc NIST vectors
+NXM1 unpack + dual slot	V1 METHOD_LV	nx/src/nxm1.rs	cargo test -p nx fixture	PASS	1072 B NX_MEMORY.nxm + raw slots
+V3 polarity Supported/Refuted/Conflict/Unknown	V3 METHOD	nx/src/polarity.rs	cargo test -p nx	PASS	minimal store; not full V3 port
+C07 PCI scan + NIC detect	task C07	kernel/src/pci.rs net/mod.rs	QEMU virtio-net	PASS	K08/K09 1af4:1000 stub (no TX/RX yet)
+NXM2 unpack + SHA-256	V2 METHOD_LV	nx/src/nxm2.rs	cargo test -p nx fixture	PASS	27622 words / 6 docs from NX_MEMORY.nxm
+NX-MEMORY facts disk dual-slot	task C04/C06	kernel/src/nxm_disk.rs + memory::to_bytes	cargo test roundtrip; QEMU !learn	PASS	NXMS@LBA4096 dual 4KiB slots
+C08 HTML/HTTP/browser baseline	task C08	nx/src/html.rs http.rs browser.rs	cargo test -p nx	PASS	extract+parse+tab model; no live net yet
+C07 frame helpers ARP/IP/UDP/DNS/TCP/DHCP	task C07	kernel/src/net/{eth,dns,dhcp}.rs	build	PASS	builders only; live TX/RX via e1000 worker
+NXL3 unpack + embedded NXM2	V3 METHOD_LV	nx/src/nxl3.rs	cargo test -p nx fixture	PASS	NX_SMALL + NX_MEMORY_V3 digest+facts
+NXW1 unpack URL/sentence records	V11 METHOD_LV	nx/src/nxw1.rs	cargo test -p nx fixture	PASS	NX_MEMORY_WEB.nxm digest+records
+C07 e1000 TX/RX + ARP who-has 10.0.2.2	task C07	kernel/src/net/e1000.rs arp.rs	tools/test_e1000_arp.sh	PASS	ARP RX is-at under QEMU user-net
+C07 live DHCP DISCOVER/OFFER	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	yiaddr 10.0.2.15 type=2
+C07 live DNS A example.com	task C07	kernel/src/net/dns.rs	tools/test_e1000_arp.sh	PASS	A record via 10.0.2.3
+C07/C08 live TCP+HTTP GET example.com	task C07/C08	kernel/src/net/tcp.rs	tools/test_e1000_arp.sh	PASS	HTTP RX status=200
+NXR5 unpack rules+facts	V5 METHOD_LV	nx/src/nxr5.rs	cargo test -p nx fixture	PASS	NX_MEMORY_V5.nxm digest+rules
+NXC6 curiosity models	V6	nx/src/nxc6.rs	cargo test -p nx	PASS	NX_MEMORY_V6.nxm
+NXE7 evolution programs	V7	nx/src/nxe7.rs	cargo test -p nx	PASS	NX_MEMORY_V7.nxm
+NXE8 genesis macros	V8	nx/src/nxe8.rs	cargo test -p nx	PASS	NX_MEMORY_V8.nxm
+NXP9 planner/browser (V9/V10)	V9/V10	nx/src/nxp9.rs	cargo test -p nx	PASS	BASE_V9 + NX_MEMORY_BROWSER nested
+C07 TLS ClientHello + ServerHello	task C07	kernel/src/net/tls.rs	tools/test_e1000_arp.sh	PARTIAL	ECDHE-ECDSA ClientHello → ServerHello; no key exchange/app data yet
+C08 JS expression subset	task C08/F10	nx/src/js.rs	cargo test -p nx	PASS	script extract + tiny arith/typeof eval
+C06 NXB1 safe catalog	task C06/V9	nx/src/nxb1_catalog.rs nxb1_run.rs	cargo test -p nx	PASS	catalog.tsv parse + safe/forbidden allow-list
+C08 browser open live http://	task C08	kernel/src/console.rs tcp.rs	QEMU console	PASS	browser open http://host/path → http_get
+C08 HTML base + form extract	task C08	nx/src/html.rs browser.rs	cargo test -p nx	PASS	base href; forms; ingest resolves links
+C08/V11 offline websearch	task C08/V11	nx/src/websearch.rs	cargo test -p nx	PASS	NXW1 record search + link rank; no Google/Bing API
+C08 console search on tab links	task C08	kernel/src/console.rs	QEMU console	PASS	search QUERY ranks ingested links
+C08 HTTP POST form builder	task C08	nx/src/http.rs	cargo test -p nx	PASS	urlencoded POST body
+C08 CSS selectors + cascade	task C08/F10	nx/src/css.rs	cargo test -p nx	PASS	element/class/id + specificity cascade
+C08 image magic sniff	task C08/F10	nx/src/image.rs	cargo test -p nx	PASS	PNG/JPEG/GIF/WebP detect; PNG IHDR size; no decode yet
+C08 browser back/forward + follow	task C08/C10	nx/src/browser.rs console.rs	cargo test -p nx	PASS	history stack; follow N; refetch http
+C08 HTTP chunked decode	task C08	nx/src/http.rs	cargo test -p nx	PASS	Transfer-Encoding: chunked → body
+C07 DNS A cache TTL	task C07	nx/src/dnscache.rs + kernel dns.rs	cargo test -p nx; QEMU	PASS	host TTL cache + kernel one-slot name cache
+C10 learn page + net reconnect	task C10	kernel/src/console.rs	QEMU console	PASS	learn page → NX-MEMORY; net reconnect ARP/DHCP
+C07 ICMP echo to gateway	task C07	kernel/src/net/icmp.rs	tools/test_e1000_arp.sh	PASS	echo-reply from 10.0.2.2
+C08 cookie jar	task C08	nx/src/cookies.rs	cargo test -p nx	PASS	Set-Cookie parse + Cookie header
+C08 HTTP redirect follow live	task C08	kernel/src/net/tcp.rs	tools/test_e1000_arp.sh	PASS	≤3 hops on Location
+C07 DHCP REQUEST/ACK lease	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	ACK yiaddr 10.0.2.15
+C08 HTML title + inline CSS	task C08	nx/src/html.rs css.rs	cargo test -p nx	PASS	title Example Domain on K13
+C08 HTTP redirect helpers	task C08	nx/src/http.rs	cargo test -p nx	PASS	302 Location parse

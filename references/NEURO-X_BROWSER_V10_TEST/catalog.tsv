@@ -1,0 +1,5 @@
+normalize_url	address	url	urlsplit	urllib
+fetch_page	browser,url	page	urlopen	urllib
+attach_tab	browser,page	tab.open	Notebook.add	tk
+close_tab	browser,tab.id	tab.closed	Notebook.forget	tk
+replace_tab	browser,tab.id,page	tab.updated	HTMLParser	html

@@ -1,0 +1,54 @@
+Learn PNG signature and CRC	PASS
+actual search form 0	PASS
+followed documentation link 0	PASS
+closed tabs 0	PASS
+Learn HTTP GET and status	PASS
+actual search form 1	PASS
+followed documentation link 1	PASS
+closed tabs 1	PASS
+Learn Python list append and sort	PASS
+actual search form 2	PASS
+followed documentation link 2	PASS
+closed tabs 2	PASS
+memory reuse 0 Learn PNG signature and CRC	PASS
+memory reuse 0 Learn HTTP GET and status	PASS
+memory reuse 0 Learn Python list append and sort	PASS
+memory reuse 1 Learn PNG signature and CRC	PASS
+memory reuse 1 Learn HTTP GET and status	PASS
+memory reuse 1 Learn Python list append and sort	PASS
+memory reuse 2 Learn PNG signature and CRC	PASS
+memory reuse 2 Learn HTTP GET and status	PASS
+memory reuse 2 Learn Python list append and sort	PASS
+memory reuse 3 Learn PNG signature and CRC	PASS
+memory reuse 3 Learn HTTP GET and status	PASS
+memory reuse 3 Learn Python list append and sort	PASS
+memory reuse 4 Learn PNG signature and CRC	PASS
+memory reuse 4 Learn HTTP GET and status	PASS
+memory reuse 4 Learn Python list append and sort	PASS
+memory reuse 5 Learn PNG signature and CRC	PASS
+memory reuse 5 Learn HTTP GET and status	PASS
+memory reuse 5 Learn Python list append and sort	PASS
+memory reuse 6 Learn PNG signature and CRC	PASS
+memory reuse 6 Learn HTTP GET and status	PASS
+memory reuse 6 Learn Python list append and sort	PASS
+memory reuse 7 Learn PNG signature and CRC	PASS
+memory reuse 7 Learn HTTP GET and status	PASS
+memory reuse 7 Learn Python list append and sort	PASS
+memory reuse 8 Learn PNG signature and CRC	PASS
+memory reuse 8 Learn HTTP GET and status	PASS
+memory reuse 8 Learn Python list append and sort	PASS
+memory reuse 9 Learn PNG signature and CRC	PASS
+memory reuse 9 Learn HTTP GET and status	PASS
+memory reuse 9 Learn Python list append and sort	PASS
+no extra requests on 30 repeated goals	PASS
+no memory growth	PASS
+unknown not invented	PASS
+JS limit detected	PASS
+HTTP 404 detected	PASS
+conflicting source claims retained	PASS
+V10 bytes preserved	PASS
+all new records reload	PASS
+memory checksum identical	PASS
+corruption rejected	PASS
+fresh process offline recall	PASS
+all tabs closed at end	PASS

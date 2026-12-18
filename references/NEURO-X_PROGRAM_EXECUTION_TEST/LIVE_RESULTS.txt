@@ -1,0 +1,11 @@
+PUBLIC DOC FAILED https://docs.python.org/3/library/functions.html URLError(gaierror(-3, 'Temporary failure in name resolution'))
+LIVE PLAN hello UNKNOWN
+LIVE PLAN sum_squares UNKNOWN
+PUBLIC DOC FAILED https://docs.python.org/3/library/pathlib.html URLError(gaierror(-3, 'Temporary failure in name resolution'))
+LIVE PLAN sort_positive UNKNOWN
+LIVE PLAN word_report UNKNOWN
+LIVE PLAN compress UNKNOWN
+LIVE PLAN restore UNKNOWN
+LIVE PLAN checksum UNKNOWN
+LIVE PLAN unsupported UNKNOWN
+LIVE PLANS 0 /8

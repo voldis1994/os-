@@ -1,0 +1,12 @@
+[package]
+name = "nx-kernel"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+nx = { path = "../nx", default-features = false, features = ["alloc"] }
+
+[[bin]]
+name = "nx-kernel"
+path = "src/main.rs"

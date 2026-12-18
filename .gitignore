@@ -1,0 +1,17 @@
+/target/
+/kernel/target/
+/nx/target/
+**/*.rs.bk
+.gdb_history
+artifacts/qemu_*.log
+artifacts/qemu_*.sock
+artifacts/qemu_*.img
+artifacts/qemu_mon.sock
+artifacts/host_reference_rerun/work_*/
+artifacts/test_*_latest.txt
+artifacts/hud_screen.png
+artifacts/neuro-x-desktop*.png
+*.swp
+.DS_Store
+__pycache__/
+*.pyc

@@ -1,0 +1,27 @@
+LOCAL CHECKS: 23/23
+PUBLIC OK: 0/8
+ELAPSED: 12.873s
+
+PASS	cold planner no catalog	
+PASS	generated programs	3/3; catalog requests=8
+PASS	previous memory byte exact	1379237 -> 1379768 bytes
+PASS	offline replanning	
+PASS	HTTP HTML	NX Test
+PASS	two independent tabs	
+PASS	link navigation	
+PASS	close independent tab	
+PASS	close last tab	
+PASS	close nonexistent tab	
+PASS	/redirect	OK HTTP=200; 
+PASS	/js	JS_LIMIT HTTP=200; Scripts not executed
+PASS	/mixed	OK HTTP=200; Scripts not executed
+PASS	/css	OK HTTP=200; 
+PASS	/forbidden	HTTP_ERROR HTTP=403; HTTP Error 403: Forbidden
+PASS	/missing	HTTP_ERROR HTTP=404; HTTP Error 404: Not Found
+PASS	/image	UNSUPPORTED_CONTENT HTTP=200; image/png
+PASS	50 repeated two-tab cycles	50/50, 100 opens + 100 closes
+PASS	HTTPS untrusted certificate rejected	[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1029)
+PASS	HTTPS trusted local certificate	OK HTTP=200
+PASS	GUI two tabs rendered	
+PASS	GUI navigate	
+PASS	GUI close	

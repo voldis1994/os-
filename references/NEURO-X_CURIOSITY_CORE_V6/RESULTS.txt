@@ -1,0 +1,19 @@
+V5_BASE_BYTES 1368146 V5_SHA256 68725ae5e2260da6d57bdb10e4ee0d3178e9047218f07c0147bf558b7ccfd5d5 V5_REGRESSION 2046
+INITIAL_HYPOTHESES 93 EXPANDED_HYPOTHESES 149 FEATURES 8 QUERY_BUDGET 16
+ACTIVE {'total': 36864, 'correct': 36864, 'unknown': 0, 'wrong': 0, 'baseline_v5': 27648}
+RANDOM {'total': 36864, 'correct': 33942, 'unknown': 2922, 'wrong': 0, 'baseline_v5': 27648}
+EXACT_MODELS {'active': 144, 'random': 108}
+COMMON_UNSEEN {'active_total': 32530, 'active_correct': 32530, 'active_unknown': 0, 'active_wrong': 0, 'active_baseline_v5': 24423, 'random_total': 32530, 'random_correct': 29784, 'random_unknown': 2746, 'random_wrong': 0, 'random_baseline_v5': 24423}
+BY_TYPE {'none': {'total': 9216, 'correct': 9216, 'unknown': 0, 'wrong': 0, 'baseline_v5': 9216}, 'single': {'total': 9216, 'correct': 9216, 'unknown': 0, 'wrong': 0, 'baseline_v5': 4608}, 'pair': {'total': 9216, 'correct': 9216, 'unknown': 0, 'wrong': 0, 'baseline_v5': 6912}, 'signed_pair': {'total': 9216, 'correct': 9216, 'unknown': 0, 'wrong': 0, 'baseline_v5': 6912}}
+CONTROL {'missing_total': 144, 'missing_correct': 144, 'disputed_total': 144, 'disputed_correct': 144, 'conflict_total': 144, 'conflict_correct': 144}
+ACTIVE_UNIQUE_QUERY_MEDIAN 8 UNIQUE_COUNT 144
+ACTIVE_AND_RANDOM_LEARNING_SECONDS 0.9345
+XOR_FIXED {'empty_models': 24, 'expanded_models': 0, 'total': 6144, 'correct': 0, 'unknown': 6144, 'wrong': 0, 'baseline_v5': 3072}
+XOR_ADAPTIVE {'empty_models': 0, 'expanded_models': 24, 'total': 6144, 'correct': 6144, 'unknown': 0, 'wrong': 0, 'baseline_v5': 3072, 'unseen_total': 5760, 'unseen_correct': 5760, 'unseen_unknown': 0, 'unseen_wrong': 0, 'unseen_baseline_v5': 2877}
+OR_FIXED {'empty_models': 24, 'expanded_models': 0, 'total': 6144, 'correct': 0, 'unknown': 6144, 'wrong': 0, 'baseline_v5': 1536}
+OR_ADAPTIVE {'empty_models': 0, 'expanded_models': 24, 'total': 6144, 'correct': 6144, 'unknown': 0, 'wrong': 0, 'baseline_v5': 1536, 'unseen_total': 5760, 'unseen_correct': 5760, 'unseen_unknown': 0, 'unseen_wrong': 0, 'unseen_baseline_v5': 1439}
+PARITY3_FIXED {'empty_models': 24, 'expanded_models': 0, 'total': 6144, 'correct': 0, 'unknown': 6144, 'wrong': 0, 'baseline_v5': 3072}
+PARITY3_ADAPTIVE {'empty_models': 24, 'expanded_models': 24, 'total': 6144, 'correct': 0, 'unknown': 6144, 'wrong': 0, 'baseline_v5': 3072, 'unseen_total': 5760, 'unseen_correct': 0, 'unseen_unknown': 5760, 'unseen_wrong': 0, 'unseen_baseline_v5': 2864}
+FRESH_PROCESS 55296 IDENTICAL SIGNAL_ROUNDTRIP 55296 ALL_MODELS 216 V5_REGRESSION 2046
+V6_BYTES 1376194 GROWTH_BYTES 8048 PRESERVED_V5_BYTES 1368146 MODELS 216 SHA256 30e4b98ee4f334cc8c91b968f19c8e42b629c3c7f46ddaa9932ba190727f51a5
+TOTAL_SECONDS 5.56 PEAK_RSS_KIB 184456

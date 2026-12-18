@@ -1,0 +1,11 @@
+V6_BASE 1376194 30e4b98ee4f334cc8c91b968f19c8e42b629c3c7f46ddaa9932ba190727f51a5 MODELS 216
+BOOLEAN_GENERATED_BY_COST [10, 8, 84, 196, 1176] TOTAL 1474
+BOOLEAN_INITIAL {'unique': 20, 'no_match': 0} EXTRA_QUERIES 4 MAX 1 HELDOUT {'promoted': 24, 'v6_total': 5564, 'v6_correct': 0, 'v6_unknown': 5564, 'v6_wrong': 0, 'v7_total': 5564, 'v7_correct': 5564, 'v7_unknown': 0, 'v7_wrong': 0} CONTROLS {'total': 72, 'correct': 72}
+ARITHMETIC_GENERATED_BY_COST [7, 0, 46, 0, 338] TOTAL 391
+ARITHMETIC_HELDOUT {'supported_tasks': 24, 'supported_promoted': 24, 'supported_total': 6144, 'supported_correct': 6144, 'supported_unknown': 0, 'supported_wrong': 0, 'unsupported_tasks': 8, 'unsupported_promoted': 0, 'unsupported_total': 2048, 'unsupported_correct': 0, 'unsupported_unknown': 2048, 'unsupported_wrong': 0}
+V7_BYTES 1376730 GROWTH 536 PROGRAMS 48 BYTECODE_BYTES 240 SHA256 9a4b253a72d30be59771b92e23578a229e3fbf428aa42156da80d6e09305c724
+TRAIN_AND_EVAL_SECONDS 0.824
+V7_FRESH_PROCESS 13756 IDENTICAL BOOLEAN_SIGNAL_CHECKS 5564
+V7_RUNTIME_UNCHANGED_V6_CASES 49152
+FRESH_PROCESS 55296 IDENTICAL SIGNAL_ROUNDTRIP 55296 ALL_MODELS 216 V5_REGRESSION 2046
+TOTAL_SECONDS 3.719 PEAK_RSS_KIB 154496

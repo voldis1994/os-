@@ -1,0 +1,22 @@
+# source\tgroup\tcontrolled Latvian claim (source labels are synthetic, not verified)
+A	g1	Zeme ir planēta.
+A-copy	g1	Zeme ir planēta.
+B	g2	Zeme ir planēta.
+A	g1	Planēta ir debess ķermenis.
+B	g2	Katram debess ķermenis piemīt masa.
+A	g1	Zeme riņķo ap Sauli.
+C	g3	Zeme neriņķo ap Sauli.
+A	g1	Ūdens ir viela.
+A	g1	Ledus ir ūdens.
+A	g1	Katram viela piemīt masa.
+A	g1	Kaķis ir dzīvnieks.
+B	g2	Dzīvnieks ir organisms.
+A	g1	Kaķis nav planēta.
+A	g1	Kaķis piemīt aste.
+A	g1	Suns ir dzīvnieks.
+A	g1	Suns nav kaķis.
+A	g1	Karsts nav auksts.
+A	g1	Auksts nav karsts.
+A	g1	Zeme nav zvaigzne.
+A	g1	Zeme piemīt ūdens.
+B	g2	Zeme nepiemīt ūdens.

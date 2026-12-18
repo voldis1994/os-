@@ -1,0 +1,13 @@
+checks=54/54
+initial_goals=3/3
+facets=6/6
+local_http_requests=22
+research_searches=5
+research_pages_opened=8
+learned_records=8
+unique_words_indexed=47
+base_bytes=1379768
+memory_bytes=1380502
+public_success=0/6
+seconds=17.388
+

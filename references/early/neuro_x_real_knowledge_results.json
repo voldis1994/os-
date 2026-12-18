@@ -1,0 +1,166 @@
+{
+  "geo_records": 234,
+  "python_records": 861,
+  "python_modules": [
+    "json",
+    "json.decoder",
+    "json.encoder",
+    "pathlib",
+    "collections",
+    "functools",
+    "decimal",
+    "fractions",
+    "datetime",
+    "statistics",
+    "random",
+    "re",
+    "typing",
+    "enum",
+    "dataclasses",
+    "heapq",
+    "bisect",
+    "csv",
+    "argparse",
+    "logging",
+    "hashlib",
+    "secrets",
+    "urllib.parse",
+    "http.client",
+    "socket",
+    "asyncio.tasks",
+    "concurrent.futures.thread",
+    "contextlib",
+    "inspect",
+    "ast",
+    "textwrap",
+    "shutil",
+    "tempfile",
+    "zipfile",
+    "tarfile",
+    "gzip",
+    "bz2",
+    "lzma",
+    "pickle",
+    "base64",
+    "struct",
+    "string",
+    "unittest.case"
+  ],
+  "raw_json_bytes": 458673,
+  "raw_payload_bytes": 395103,
+  "whole_zlib_bytes": 131783,
+  "indexed_payload_bytes": 231888,
+  "compressed_index_bytes": 19348,
+  "indexed_total_bytes": 251236,
+  "wave_pcm_bytes": 77856000,
+  "wave_plus_index_bytes": 77875348,
+  "slots_per_frame": 100,
+  "frames": 12165,
+  "slots_total": 1216500,
+  "wave_build_seconds": 0.2137,
+  "bit_errors": [
+    0,
+    0
+  ],
+  "real_payload_bits": [
+    638648,
+    1216456
+  ],
+  "records_exact": 1095,
+  "queries": [
+    {
+      "key": "earth:latvia",
+      "original_bytes": 828,
+      "compressed_bytes": 393,
+      "descriptor_bits": 100,
+      "descriptor_bytes": 13,
+      "wave_read_bytes": 201216,
+      "slots_read": 3144,
+      "full_wave_slots": 1216500,
+      "wave_ms": 0.03459,
+      "direct_ms": 0.00314,
+      "sha256_match": true
+    },
+    {
+      "key": "earth:united kingdom",
+      "original_bytes": 2437,
+      "compressed_bytes": 1101,
+      "descriptor_bits": 100,
+      "descriptor_bytes": 13,
+      "wave_read_bytes": 563712,
+      "slots_read": 8808,
+      "full_wave_slots": 1216500,
+      "wave_ms": 0.08994,
+      "direct_ms": 0.00612,
+      "sha256_match": true
+    },
+    {
+      "key": "python:json.dumps",
+      "original_bytes": 1792,
+      "compressed_bytes": 867,
+      "descriptor_bits": 100,
+      "descriptor_bytes": 13,
+      "wave_read_bytes": 443904,
+      "slots_read": 6936,
+      "full_wave_slots": 1216500,
+      "wave_ms": 0.07194,
+      "direct_ms": 0.00509,
+      "sha256_match": true
+    },
+    {
+      "key": "python:statistics.mean",
+      "original_bytes": 346,
+      "compressed_bytes": 219,
+      "descriptor_bits": 100,
+      "descriptor_bytes": 13,
+      "wave_read_bytes": 112128,
+      "slots_read": 1752,
+      "full_wave_slots": 1216500,
+      "wave_ms": 0.02049,
+      "direct_ms": 0.00227,
+      "sha256_match": true
+    }
+  ],
+  "noise": [
+    {
+      "snr_db": 20,
+      "errors": [
+        0,
+        0
+      ],
+      "bits_per_channel": 10000
+    },
+    {
+      "snr_db": 10,
+      "errors": [
+        0,
+        0
+      ],
+      "bits_per_channel": 10000
+    },
+    {
+      "snr_db": 0,
+      "errors": [
+        0,
+        0
+      ],
+      "bits_per_channel": 10000
+    },
+    {
+      "snr_db": -5,
+      "errors": [
+        119,
+        123
+      ],
+      "bits_per_channel": 10000
+    },
+    {
+      "snr_db": -10,
+      "errors": [
+        1019,
+        1020
+      ],
+      "bits_per_channel": 10000
+    }
+  ]
+}

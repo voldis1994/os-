@@ -1,0 +1,11 @@
+http://127.0.0.1:44887/conflict-a | NX battery capacity is 100 units.
+http://127.0.0.1:44887/conflict-b | NX battery capacity is 200 units.
+http://127.0.0.1:44887/http-start | HTTP GET requests retrieve a representation.
+http://127.0.0.1:44887/image/check | PNG CRC protects the chunk type and chunk data.
+http://127.0.0.1:44887/language/order | Python sort orders the elements of a list in place.
+http://127.0.0.1:44887/png-start | PNG signature consists of eight bytes.
+http://127.0.0.1:44887/protocol/status | HTTP status 404 indicates that the resource was not found.
+http://127.0.0.1:44887/python-start | Python list append adds an item to the end.
+valid_records=8 callbacks=8
+corrupt=-1 callbacks=0
+truncated=-1 callbacks=0

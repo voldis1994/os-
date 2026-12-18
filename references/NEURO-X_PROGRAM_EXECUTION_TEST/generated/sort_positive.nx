@@ -1,0 +1,9 @@
+INPUT output.path
+INPUT input.path
+CALL read_text 1
+CALL split_lines 1
+CALL parse_ints 1
+CALL positive 1
+CALL sort_positive 1
+CALL format_numbers 1
+CALL write_sorted 2
