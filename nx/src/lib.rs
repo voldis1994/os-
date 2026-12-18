@@ -15,6 +15,9 @@ pub mod memory;
 #[cfg(feature = "alloc")]
 pub mod logic;
 
+#[cfg(feature = "alloc")]
+pub mod polarity;
+
 #[cfg(feature = "std")]
 pub mod goal;
 #[cfg(feature = "std")]
