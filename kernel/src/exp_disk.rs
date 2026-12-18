@@ -272,12 +272,22 @@ impl Region for DiskRegion {
             return Err(ExpError::Io);
         }
         let lba = self.base_lba as u64 + index;
-        disk::write_sector(self.drive, lba, page).map_err(|_| ExpError::Io)
+        for _ in 0..8 {
+            if disk::write_sector(self.drive, lba, page).is_ok() {
+                return Ok(());
+            }
+        }
+        Err(ExpError::Io)
     }
     fn flush(&mut self) -> Result<(), ExpError> {
         if self.readonly {
             return Ok(());
         }
-        disk::flush(self.drive).map_err(|_| ExpError::Io)
+        for _ in 0..8 {
+            if disk::flush(self.drive).is_ok() {
+                return Ok(());
+            }
+        }
+        Err(ExpError::Io)
     }
 }

@@ -96,16 +96,19 @@ grep -q "install: COMPLETE" "$LOG1" || { echo "FAIL: install"; cat "$LOG1"; exit
 kill_qemu
 trap - EXIT
 
-echo "==> Phase 2: cold boot target only, !exp-bench (no USB, no NIC)"
+echo "==> Phase 2: cold boot target only via AHCI, !exp-bench (no USB, no NIC)"
 boot_qemu "$LOG2" "$SER2" \
-  -drive "file=$TARGET,format=raw,if=ide,index=0,media=disk" \
+  -drive "if=none,id=hd0,file=$TARGET,format=raw" \
+  -device ahci,id=ahci \
+  -device ide-hd,drive=hd0,bus=ahci.0 \
   -nic none
 trap kill_qemu EXIT
 wait_k12 "$LOG2" || { echo "FAIL: no K12 cold"; cat "$LOG2" 2>/dev/null; exit 1; }
 sleep 1
+grep -q "K10p persist INSTALLED" "$LOG2" || { echo "FAIL: not INSTALLED"; cat "$LOG2"; exit 1; }
 grep -q "K10e experience ready" "$LOG2" || { echo "FAIL: experience not ready"; cat "$LOG2"; exit 1; }
 ser_cmd "$SER2" "!exp-bench"
-for _ in $(seq 1 1800); do
+for _ in $(seq 1 3600); do
   if grep -q "K10e bench done" "$LOG2" 2>/dev/null; then break; fi
   sleep 0.1
 done
@@ -116,9 +119,11 @@ grep -qE "predict=0" "$LOG2" \
   || { echo "FAIL: expected predict=0"; grep predict "$LOG2" || true; exit 1; }
 kill_qemu
 
-echo "==> Phase 3: cold boot restore (no USB/net)"
+echo "==> Phase 3: cold boot restore via AHCI (no USB/net)"
 boot_qemu "$LOG3" "$SER3" \
-  -drive "file=$TARGET,format=raw,if=ide,index=0,media=disk" \
+  -drive "if=none,id=hd0,file=$TARGET,format=raw" \
+  -device ahci,id=ahci \
+  -device ide-hd,drive=hd0,bus=ahci.0 \
   -nic none
 wait_k12 "$LOG3" || { echo "FAIL: no K12 restore"; cat "$LOG3" 2>/dev/null; exit 1; }
 sleep 0.5
