@@ -258,8 +258,26 @@ pub fn write_sector(drive_idx: usize, lba: u32, buf: &[u8; 512]) -> Result<(), (
             let w = buf[i * 2] as u16 | ((buf[i * 2 + 1] as u16) << 8);
             outw(d.io_base + REG_DATA, w);
         }
-        // flush
+        // Wait for write to complete (BSY clear). Caller may flush once at end.
         wait_ready(d.io_base)?;
+        let st = inb(d.io_base + REG_STATUS);
+        if st & STATUS_ERR != 0 {
+            let _ = inb(d.io_base + REG_ERROR);
+            return Err(());
+        }
+    }
+    Ok(())
+}
+
+/// Flush write cache on a drive (call after a batch of writes).
+pub fn flush(drive_idx: usize) -> Result<(), ()> {
+    let d = drives().get(drive_idx).ok_or(())?;
+    if !d.present {
+        return Err(());
+    }
+    unsafe {
+        wait_ready(d.io_base)?;
+        select(d.io_base, d.slave);
         outb(d.io_base + REG_COMMAND, CMD_CACHE_FLUSH);
         wait_ready(d.io_base)?;
         let st = inb(d.io_base + REG_STATUS);

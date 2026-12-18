@@ -1,5 +1,7 @@
 //! Console + desktop dispatch. Empty Enter never reboots.
 
+extern crate alloc;
+
 use crate::ata;
 use crate::nxm_disk;
 use crate::desktop::Desktop;
@@ -189,7 +191,7 @@ fn dispatch(line: &str) {
     }
 
     if eq_ignore(line, "help") || eq_ignore(line, "!help") {
-        d.push_log("!disks  !install NUM  browser open URL  status");
+        d.push_log("!disks  !install NUM  browser open URL  search Q");
         d.push_log("!learn X is a type of Y | Is X a type of Y?");
         return;
     }
@@ -229,6 +231,55 @@ fn dispatch(line: &str) {
             d.push_log("browser tab closed");
         } else {
             d.push_log("no browser tab");
+        }
+        return;
+    }
+    if let Some(q) = line.strip_prefix("search ").or_else(|| line.strip_prefix("!search ")) {
+        let q = q.trim();
+        if q.is_empty() {
+            d.push_log("usage: search QUERY");
+            return;
+        }
+        let Some(tab) = browser().active_mut() else {
+            d.push_log("no browser tab — open a page first");
+            return;
+        };
+        // Rank links already ingested into the active tab
+        let mut scored: alloc::vec::Vec<(u32, usize)> = alloc::vec::Vec::new();
+        let tokens: alloc::vec::Vec<alloc::string::String> = q
+            .split_whitespace()
+            .filter(|t| !t.is_empty())
+            .map(|t| t.to_ascii_lowercase())
+            .collect();
+        for (i, link) in tab.links.iter().enumerate() {
+            let hay = alloc::format!("{} {}", link.href, link.text).to_ascii_lowercase();
+            let mut score = 0u32;
+            for t in &tokens {
+                if hay.contains(t.as_str()) {
+                    score = score.saturating_add(1);
+                }
+            }
+            if score > 0 {
+                scored.push((score, i));
+            }
+        }
+        scored.sort_by(|a, b| b.0.cmp(&a.0));
+        if scored.is_empty() {
+            d.push_log("no link hits");
+            return;
+        }
+        d.push_log("search hits:");
+        for (n, (_score, idx)) in scored.iter().take(5).enumerate() {
+            let link = &tab.links[*idx];
+            let mut buf = [0u8; 72];
+            buf[0] = b'0' + (n as u8);
+            buf[1] = b' ';
+            let href = link.href.as_bytes();
+            let take = href.len().min(60);
+            buf[2..2 + take].copy_from_slice(&href[..take]);
+            if let Ok(s) = core::str::from_utf8(&buf[..2 + take]) {
+                d.push_log(s);
+            }
         }
         return;
     }

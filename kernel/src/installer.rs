@@ -115,12 +115,14 @@ pub fn install(source: usize, target: usize) -> Result<(), InstallError> {
         }
         write_sector(target, lba, &buf).map_err(|_| InstallError::IoError)?;
     }
+    ata::flush(target).map_err(|_| InstallError::IoError)?;
 
     // Data header MNXN at LBA 2048
     let mut meta = [0u8; 512];
     meta[0..4].copy_from_slice(b"MNXN");
     meta[4..8].copy_from_slice(&1u32.to_le_bytes()); // version
     write_sector(target, DATA_LBA, &meta).map_err(|_| InstallError::IoError)?;
+    ata::flush(target).map_err(|_| InstallError::IoError)?;
 
     // Verify first and last boot-chain sectors + magic
     let mut check = [0u8; 512];

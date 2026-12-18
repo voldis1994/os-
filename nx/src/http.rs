@@ -125,6 +125,33 @@ fn parent_path(path: &str) -> String {
 }
 
 
+/// Build HTTP/1.1 POST with application/x-www-form-urlencoded body.
+pub fn build_post_form(host: &str, path: &str, fields: &[(&str, &str)]) -> Vec<u8> {
+    let mut body = String::new();
+    for (i, (k, v)) in fields.iter().enumerate() {
+        if i > 0 {
+            body.push('&');
+        }
+        body.push_str(&urlencode(k));
+        body.push('=');
+        body.push_str(&urlencode(v));
+    }
+    let p = if path.is_empty() { "/" } else { path };
+    let mut out = Vec::new();
+    push_str(&mut out, "POST ");
+    push_str(&mut out, p);
+    push_str(&mut out, " HTTP/1.1\r\nHost: ");
+    push_str(&mut out, host);
+    push_str(
+        &mut out,
+        "\r\nConnection: close\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: ",
+    );
+    push_str(&mut out, &alloc::format!("{}", body.len()));
+    push_str(&mut out, "\r\nUser-Agent: NEURO-X/0.4\r\n\r\n");
+    out.extend_from_slice(body.as_bytes());
+    out
+}
+
 /// Build GET path with application/x-www-form-urlencoded query.
 pub fn build_form_get(host: &str, action: &str, fields: &[(&str, &str)]) -> Vec<u8> {
     let mut path = String::from(if action.is_empty() { "/" } else { action });
@@ -202,6 +229,15 @@ mod tests {
         let s = core::str::from_utf8(&req).unwrap();
         assert!(s.contains("GET /search?q=hello+world HTTP/1.1"));
         assert!(s.contains("Host: ex.com"));
+    }
+
+    #[test]
+    fn form_post_body() {
+        let req = build_post_form("ex.com", "/login", &[("user", "a b"), ("x", "1")]);
+        let s = core::str::from_utf8(&req).unwrap();
+        assert!(s.starts_with("POST /login HTTP/1.1\r\n"));
+        assert!(s.contains("Content-Type: application/x-www-form-urlencoded"));
+        assert!(s.ends_with("user=a+b&x=1"));
     }
 
     #[test]
