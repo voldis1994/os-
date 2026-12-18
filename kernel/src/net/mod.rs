@@ -27,6 +27,7 @@ pub fn init() {
                 dhcp::probe_discover();
                 dns::probe_example();
                 tcp::probe_http_example();
+                // TLS ClientHello is opt-in: console `net tls` (keeps boot/install gates fast).
             }
         }
         None => match pci::find_nic() {

@@ -99,6 +99,59 @@ fn call(name: &str, args: &[Value]) -> Result<Value, RunError> {
             xs.sort();
             Ok(Value::Ints(xs))
         }
+        "split_lines" => {
+            let Value::Str(s) = args.get(0).ok_or(RunError::BadArity)? else {
+                return Err(RunError::Type);
+            };
+            Ok(Value::Strs(s.lines().map(String::from).collect()))
+        }
+        "parse_ints" => {
+            let Value::Strs(lines) = args.get(0).ok_or(RunError::BadArity)? else {
+                return Err(RunError::Type);
+            };
+            let mut xs = Vec::new();
+            for line in lines {
+                if let Ok(n) = line.trim().parse::<i64>() {
+                    xs.push(n);
+                }
+            }
+            Ok(Value::Ints(xs))
+        }
+        "format_numbers" => {
+            let Value::Ints(xs) = args.get(0).ok_or(RunError::BadArity)? else {
+                return Err(RunError::Type);
+            };
+            let parts: Vec<String> = xs.iter().map(|n| alloc::format!("{n}")).collect();
+            Ok(Value::Str(parts.join("\n")))
+        }
+        "count_words" => {
+            let Value::Strs(words) = args.get(0).ok_or(RunError::BadArity)? else {
+                return Err(RunError::Type);
+            };
+            // Return parallel counts as ints aligned to unique first-seen order
+            let mut keys: Vec<String> = Vec::new();
+            let mut counts: Vec<i64> = Vec::new();
+            for w in words {
+                if let Some(i) = keys.iter().position(|k| k == w) {
+                    counts[i] += 1;
+                } else {
+                    keys.push(w.clone());
+                    counts.push(1);
+                }
+            }
+            Ok(Value::Ints(counts))
+        }
+        "format_counts" => {
+            let Value::Ints(xs) = args.get(0).ok_or(RunError::BadArity)? else {
+                return Err(RunError::Type);
+            };
+            Ok(Value::Str(
+                xs.iter()
+                    .map(|n| alloc::format!("{n}"))
+                    .collect::<Vec<_>>()
+                    .join(","),
+            ))
+        }
         // Explicitly forbidden in this safe subset
         "read_text" | "write_sorted" | "write_report" | "read_bytes" | "write_compressed"
         | "write_restored" | "write_digest" | "compress" | "decompress" => {

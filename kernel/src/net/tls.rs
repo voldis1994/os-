@@ -86,42 +86,46 @@ fn build_tcp4(
     Some(total)
 }
 
-/// Build a minimal TLS 1.2 ClientHello (no extensions required for detect).
+/// Build a TLS 1.2 ClientHello with SNI + ECDHE/ECDSA suites (Cloudflare-compatible).
 pub fn build_client_hello(out: &mut [u8], hostname: &str) -> Option<usize> {
-    // Record: type=22 handshake, version 0x0301, length...
-    // Handshake: type=1 ClientHello, length, version 0x0303, random[32], session=0,
-    // cipher suites, compression, extensions (SNI)
     let host = hostname.as_bytes();
-    if host.len() > 64 || out.len() < 200 {
+    if host.len() > 64 || out.len() < 256 {
         return None;
     }
-    // We'll fill lengths at end — build handshake body first in temp-ish layout
-    let mut hs = [0u8; 256];
+    let mut hs = [0u8; 384];
     let mut p = 0usize;
     hs[p] = 1; // ClientHello
     p += 4; // length placeholder
     write_u16_be(&mut hs[p..p + 2], 0x0303);
     p += 2;
-    // random 32 bytes (deterministic for bring-up)
     for i in 0..32 {
         hs[p + i] = (0xA0 + i) as u8;
     }
     p += 32;
     hs[p] = 0; // session id len
     p += 1;
-    // cipher suites: TLS_RSA_WITH_AES_128_CBC_SHA (0x002f) + TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
-    write_u16_be(&mut hs[p..p + 2], 4);
+    // Cipher suites: ECDHE-ECDSA/RSA GCM + RSA fallbacks
+    // 0xc02b ECDHE_ECDSA_AES_128_GCM_SHA256
+    // 0xc02c ECDHE_ECDSA_AES_256_GCM_SHA384
+    // 0xc02f ECDHE_RSA_AES_128_GCM_SHA256
+    // 0xc030 ECDHE_RSA_AES_256_GCM_SHA384
+    // 0x009c RSA_AES_128_GCM_SHA256
+    // 0x002f RSA_AES_128_CBC_SHA
+    let suites: [u16; 6] = [0xc02b, 0xc02c, 0xc02f, 0xc030, 0x009c, 0x002f];
+    write_u16_be(&mut hs[p..p + 2], (suites.len() * 2) as u16);
     p += 2;
-    write_u16_be(&mut hs[p..p + 2], 0x002f);
-    write_u16_be(&mut hs[p + 2..p + 4], 0xc02f);
-    p += 4;
+    for s in suites {
+        write_u16_be(&mut hs[p..p + 2], s);
+        p += 2;
+    }
     hs[p] = 1;
     hs[p + 1] = 0; // null compression
     p += 2;
-    // extensions: SNI
+
     let ext_start = p;
     p += 2; // extensions length placeholder
-    // type server_name = 0
+
+    // server_name (0)
     write_u16_be(&mut hs[p..p + 2], 0);
     p += 2;
     let sni_len = 5 + host.len();
@@ -135,19 +139,86 @@ pub fn build_client_hello(out: &mut [u8], hostname: &str) -> Option<usize> {
     p += 2;
     hs[p..p + host.len()].copy_from_slice(host);
     p += host.len();
+
+    // supported_groups / elliptic_curves (10): x25519, secp256r1, secp384r1
+    write_u16_be(&mut hs[p..p + 2], 10);
+    p += 2;
+    write_u16_be(&mut hs[p..p + 2], 8);
+    p += 2;
+    write_u16_be(&mut hs[p..p + 2], 6);
+    p += 2;
+    write_u16_be(&mut hs[p..p + 2], 0x001d);
+    write_u16_be(&mut hs[p + 2..p + 4], 0x0017);
+    write_u16_be(&mut hs[p + 4..p + 6], 0x0018);
+    p += 6;
+
+    // ec_point_formats (11)
+    write_u16_be(&mut hs[p..p + 2], 11);
+    p += 2;
+    write_u16_be(&mut hs[p..p + 2], 2);
+    p += 2;
+    hs[p] = 1;
+    hs[p + 1] = 0; // uncompressed
+    p += 2;
+
+    // signature_algorithms (13): ecdsa_secp256r1_sha256, rsa_pss_rsae_sha256, rsa_pkcs1_sha256, …
+    write_u16_be(&mut hs[p..p + 2], 13);
+    p += 2;
+    write_u16_be(&mut hs[p..p + 2], 12);
+    p += 2;
+    write_u16_be(&mut hs[p..p + 2], 10);
+    p += 2;
+    let sigs: [u16; 5] = [0x0403, 0x0804, 0x0401, 0x0503, 0x0501];
+    for s in sigs {
+        write_u16_be(&mut hs[p..p + 2], s);
+        p += 2;
+    }
+
     write_u16_be(&mut hs[ext_start..ext_start + 2], (p - ext_start - 2) as u16);
-    // handshake length (3 bytes after type)
     let hslen = p - 4;
     hs[1] = ((hslen >> 16) & 0xff) as u8;
     hs[2] = ((hslen >> 8) & 0xff) as u8;
     hs[3] = (hslen & 0xff) as u8;
 
-    // TLS record
     out[0] = 22; // handshake
     write_u16_be(&mut out[1..3], 0x0301);
     write_u16_be(&mut out[3..5], p as u16);
     out[5..5 + p].copy_from_slice(&hs[..p]);
     Some(5 + p)
+}
+
+/// True if payload contains a TLS handshake ServerHello (type 2).
+pub fn payload_has_server_hello(payload: &[u8]) -> bool {
+    let mut off = 0usize;
+    while off + 5 <= payload.len() {
+        let ty = payload[off];
+        let len = u16::from_be_bytes([payload[off + 3], payload[off + 4]]) as usize;
+        if ty == 22 && off + 5 < payload.len() && payload[off + 5] == 2 {
+            return true;
+        }
+        // Also scan for handshake type 2 inside record (some stacks pad)
+        if ty == 22 {
+            let end = (off + 5 + len).min(payload.len());
+            let mut i = off + 5;
+            while i + 4 <= end {
+                if payload[i] == 2 {
+                    return true;
+                }
+                let hl = ((payload[i + 1] as usize) << 16)
+                    | ((payload[i + 2] as usize) << 8)
+                    | (payload[i + 3] as usize);
+                i = i.saturating_add(4 + hl);
+                if hl == 0 {
+                    break;
+                }
+            }
+        }
+        if len == 0 {
+            break;
+        }
+        off = off.saturating_add(5 + len);
+    }
+    false
 }
 
 fn parse_synack(frame: &[u8], sport: u16, dport: u16) -> Option<(u32, u32)> {
@@ -183,7 +254,7 @@ fn tcp_payload(frame: &[u8], sport: u16, dport: u16) -> Option<&[u8]> {
 }
 
 /// After DNS: TCP:443 ClientHello; log if ServerHello record appears.
-/// Does NOT claim full TLS/HTTPS PASS.
+/// Does NOT claim full TLS/HTTPS PASS (no key exchange / app data).
 pub fn probe_tls_example() {
     let Some(src_mac) = e1000::mac() else { return };
     let Some(gw_mac) = arp::gateway_mac() else {
@@ -237,12 +308,22 @@ pub fn probe_tls_example() {
     };
     let _ = e1000::send(&frame[..flen]);
 
-    let mut hello = [0u8; 256];
+    let mut hello = [0u8; 384];
     let Some(hlen) = build_client_hello(&mut hello, "example.com") else {
         return;
     };
     let Some(flen) = build_tcp4(
-        &mut frame, &src_mac, &gw_mac, src_ip, dst_ip, sport, dport, seq1, ack1, 0x18, &hello[..hlen],
+        &mut frame,
+        &src_mac,
+        &gw_mac,
+        src_ip,
+        dst_ip,
+        sport,
+        dport,
+        seq1,
+        ack1,
+        0x18,
+        &hello[..hlen],
     ) else {
         return;
     };
@@ -252,18 +333,16 @@ pub fn probe_tls_example() {
     }
     serial_println!("TLS TX ClientHello example.com");
 
-    for _ in 0..120u32 {
+    for _ in 0..160u32 {
         pause_burst(2_000_000);
         while let Some(rx) = e1000::poll_rx() {
             if let Some(payload) = tcp_payload(rx, sport, dport) {
-                // TLS record: type 22 handshake, version, ...
-                if payload.len() >= 6 && payload[0] == 22 {
-                    let hs = payload[5];
-                    if hs == 2 {
-                        serial_println!("TLS RX ServerHello (handshake start OK; crypto NOT done)");
-                        return;
-                    }
-                    serial_println!("TLS RX handshake type={}", hs);
+                if payload_has_server_hello(payload) {
+                    serial_println!("TLS RX ServerHello (handshake start OK; crypto NOT done)");
+                    return;
+                }
+                if !payload.is_empty() && payload[0] == 21 {
+                    serial_println!("TLS RX alert (cipher/ext mismatch)");
                     return;
                 }
             }

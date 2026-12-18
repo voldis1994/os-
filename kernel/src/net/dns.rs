@@ -169,17 +169,17 @@ fn pause_burst(n: u32) {
 }
 
 /// Query A record for example.com via QEMU DNS 10.0.2.3 (after ARP).
-pub fn probe_example() {
-    let Some(src_mac) = e1000::mac() else { return };
+pub fn resolve(name: &str) -> Option<[u8; 4]> {
+    let Some(src_mac) = e1000::mac() else { return None };
     let Some(gw_mac) = arp::gateway_mac() else {
-        serial_println!("DNS skip: no gateway MAC yet");
-        return;
+        serial_println!("DNS skip: no gateway MAC");
+        return None;
     };
     let mut q = [0u8; 512];
-    let id = 0x4e58u16; // 'NX'
-    let Some(qlen) = build_query(&mut q, id, "example.com") else {
+    let id = 0x4e58u16;
+    let Some(qlen) = build_query(&mut q, id, name) else {
         serial_println!("DNS query build FAIL");
-        return;
+        return None;
     };
     let mut frame = [0u8; 1514];
     let Some(flen) = build_udp4(
@@ -192,20 +192,16 @@ pub fn probe_example() {
         53,
         &q[..qlen],
     ) else {
-        serial_println!("DNS UDP build FAIL");
-        return;
+        return None;
     };
     if !e1000::send(&frame[..flen]) {
         serial_println!("DNS TX FAIL");
-        return;
+        return None;
     }
-    serial_println!("DNS TX A? example.com id={:#x}", id);
-
-    let mut got = false;
+    serial_println!("DNS TX A? {} id={:#x}", name, id);
     for _ in 0..100u32 {
         pause_burst(2_000_000);
         while let Some(rx) = e1000::poll_rx() {
-            // IPv4 UDP payload starts at offset 42
             if rx.len() < 42 + 12 {
                 continue;
             }
@@ -222,19 +218,18 @@ pub fn probe_example() {
                 if rid == id {
                     unsafe { LAST_A_IP = Some(ip) };
                     serial_println!(
-                        "DNS RX A example.com -> {}.{}.{}.{}",
-                        ip[0], ip[1], ip[2], ip[3]
+                        "DNS RX A {} -> {}.{}.{}.{}",
+                        name, ip[0], ip[1], ip[2], ip[3]
                     );
-                    got = true;
-                    break;
+                    return Some(ip);
                 }
             }
         }
-        if got {
-            break;
-        }
     }
-    if !got {
-        serial_println!("DNS RX none (no A for example.com yet)");
-    }
+    serial_println!("DNS RX none (no A for {} yet)", name);
+    None
+}
+
+pub fn probe_example() {
+    let _ = resolve("example.com");
 }

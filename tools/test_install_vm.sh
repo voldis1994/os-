@@ -29,8 +29,8 @@ for _ in $(seq 1 50); do
   [[ -S "$MON" ]] && break
   sleep 0.1
 done
-# Net probes (ARP/DHCP/DNS/HTTP) can take ~30s
-for _ in $(seq 1 400); do
+# Net probes (ARP/DHCP/DNS/HTTP) can take ~45s before K12
+for _ in $(seq 1 600); do
   if grep -q "K12 boot healthy" "$LOG" 2>/dev/null; then break; fi
   sleep 0.1
 done
@@ -63,7 +63,7 @@ sleep 0.8
 # lowercase accepted by parser
 type_str "erase 1"
 send "sendkey ret"
-sleep 8
+sleep 20
 
 if ! grep -q "K12 boot healthy" "$LOG"; then
   echo "FAIL: no K12"; cat "$LOG"; exit 1

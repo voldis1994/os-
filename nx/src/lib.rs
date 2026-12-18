@@ -51,6 +51,8 @@ pub mod nxb1;
 #[cfg(all(feature = "alloc", feature = "std"))]
 pub mod nxb1_run;
 
+#[cfg(all(feature = "alloc", feature = "std"))]
+pub mod nxb1_catalog;
 
 #[cfg(feature = "alloc")]
 pub mod polarity;
@@ -63,6 +65,9 @@ pub mod html;
 
 #[cfg(feature = "alloc")]
 pub mod css;
+
+#[cfg(feature = "alloc")]
+pub mod js;
 
 #[cfg(feature = "alloc")]
 pub mod http;

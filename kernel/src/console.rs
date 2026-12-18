@@ -194,7 +194,8 @@ fn dispatch(line: &str) {
         return;
     }
     if let Some(url) = line.strip_prefix("browser open ").or_else(|| line.strip_prefix("!browser open ")) {
-        let id = browser().open(url.trim());
+        let url = url.trim();
+        let id = browser().open(url);
         d.push_log("browser tab opened");
         let mut buf = [0u8; 32];
         let p = b"tab id=";
@@ -202,6 +203,24 @@ fn dispatch(line: &str) {
         let n = p.len() + write_u64_into(&mut buf[p.len()..], id as u64);
         if let Ok(s) = core::str::from_utf8(&buf[..n]) {
             d.push_log(s);
+        }
+        // Live fetch for http://host/path (no TLS)
+        if let Some(rest) = url.strip_prefix("http://") {
+            let (host, path) = match rest.find('/') {
+                Some(i) => (&rest[..i], &rest[i..]),
+                None => (rest, "/"),
+            };
+            if !host.is_empty() {
+                d.push_log("fetching...");
+                d.draw();
+                if crate::net::tcp::http_get(host, path).is_some() {
+                    d.push_log("fetch ok");
+                } else {
+                    d.push_log("fetch failed");
+                }
+            }
+        } else if url.starts_with("https://") {
+            d.push_log("HTTPS not ready (use http://)");
         }
         return;
     }

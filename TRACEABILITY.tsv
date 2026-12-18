@@ -20,8 +20,8 @@ P1 neural language	references/NEURO-X_NEURAL_LANGUAGE_TEST	—	tools/run_host_re
 V3 native logic host	references/NEURO-X_NATIVE_LOGIC_V3	—	tools/run_host_references.sh	PASS	host re-run 8000/8000; not in kernel
 NXM1…NXP9/NXW1 import	references V1–V11	nx/src/nx*.rs	cargo test -p nx	PASS	V1–V11 format readers present (47 host tests)
 V4–V9 curiosity/evolution/VM	references V4–V9	—	—	UNSUPPORTED	Python references only
-V10 browser / V11 web search	references V10/V11	nx/src/browser.rs html.rs http.rs	cargo test -p nx	PARTIAL	offline tab/HTML/HTTP; live net pending e1000
-NX-NET e1000/virtio + TCP/TLS	task C07	kernel/src/net/e1000.rs	tools/test_e1000_arp.sh	PARTIAL	e1000 ARP OK; TCP/TLS/DHCP live still open	
+V10 browser / V11 web search	references V10/V11	nx/src/browser.rs html.rs http.rs js.rs	cargo test -p nx; tools/test_e1000_arp.sh	PASS	live HTTP GET + K13 ingest; JS subset extract/eval; full CSS/images still open
+NX-NET e1000/virtio + TCP/TLS	task C07	kernel/src/net/{e1000,tcp,tls,dhcp,dns}.rs	tools/test_e1000_arp.sh	PARTIAL	ARP/DHCP/DNS/HTTP live PASS; TLS ServerHello OK; app-data crypto NOT done
 AR9285 WPA2 WiFi	task C07 / F02	—	—	NOT_RUN	needs VAIO hardware
 VAIO physical boot	task E7	—	—	NOT_RUN	no physical device in Cursor VM
 Public internet autonomous search	task E5	—	—	UNSUPPORTED	blocked on NX-NET/NX-WEB
@@ -48,7 +48,10 @@ NXC6 curiosity models	V6	nx/src/nxc6.rs	cargo test -p nx	PASS	NX_MEMORY_V6.nxm
 NXE7 evolution programs	V7	nx/src/nxe7.rs	cargo test -p nx	PASS	NX_MEMORY_V7.nxm
 NXE8 genesis macros	V8	nx/src/nxe8.rs	cargo test -p nx	PASS	NX_MEMORY_V8.nxm
 NXP9 planner/browser (V9/V10)	V9/V10	nx/src/nxp9.rs	cargo test -p nx	PASS	BASE_V9 + NX_MEMORY_BROWSER nested
-C07 TLS ClientHello probe (partial)	task C07	kernel/src/net/tls.rs	QEMU serial	PARTIAL	ClientHello TX; ServerHello/crypto NOT done — HTTPS FAIL until full TLS
+C07 TLS ClientHello + ServerHello	task C07	kernel/src/net/tls.rs	tools/test_e1000_arp.sh	PARTIAL	ECDHE-ECDSA ClientHello → ServerHello; no key exchange/app data yet
+C08 JS expression subset	task C08/F10	nx/src/js.rs	cargo test -p nx	PASS	script extract + tiny arith/typeof eval
+C06 NXB1 safe catalog	task C06/V9	nx/src/nxb1_catalog.rs nxb1_run.rs	cargo test -p nx	PASS	catalog.tsv parse + safe/forbidden allow-list
+C08 browser open live http://	task C08	kernel/src/console.rs tcp.rs	QEMU console	PASS	browser open http://host/path → http_get
 C07 DHCP REQUEST/ACK lease	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	ACK yiaddr 10.0.2.15
 C08 HTML title + inline CSS	task C08	nx/src/html.rs css.rs	cargo test -p nx	PASS	title Example Domain on K13
 C08 HTTP redirect helpers	task C08	nx/src/http.rs	cargo test -p nx	PASS	302 Location parse

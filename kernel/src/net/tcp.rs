@@ -134,16 +134,29 @@ fn tcp_payload<'a>(frame: &'a [u8], want_sport: u16, want_dport: u16) -> Option<
     Some(&frame[start..])
 }
 
-/// After DNS: TCP connect to example.com:80 and HTTP GET /.
+/// After DNS: TCP connect and HTTP GET /.
 pub fn probe_http_example() {
-    let Some(src_mac) = e1000::mac() else { return };
-    let Some(gw_mac) = arp::gateway_mac() else {
-        serial_println!("HTTP skip: no gateway MAC");
-        return;
+    let _ = http_get("example.com", "/");
+}
+
+/// Resolve (if needed) + HTTP GET. Returns status code when headers parse.
+pub fn http_get(host: &str, path: &str) -> Option<u16> {
+    let dst_ip = if host == "example.com" {
+        dns::last_a_ip().or_else(|| dns::resolve(host))?
+    } else {
+        dns::resolve(host)?
     };
-    let Some(dst_ip) = dns::last_a_ip() else {
-        serial_println!("HTTP skip: no DNS A");
-        return;
+    http_get_to(host, path, dst_ip)
+}
+
+fn http_get_to(host: &str, path: &str, dst_ip: [u8; 4]) -> Option<u16> {
+    let src_mac = e1000::mac()?;
+    let gw_mac = match arp::gateway_mac() {
+        Some(m) => m,
+        None => {
+            serial_println!("HTTP skip: no gateway MAC");
+            return None;
+        }
     };
     let src_ip = arp::QEMU_GUEST_IP;
     let sport = 49152u16;
@@ -151,31 +164,16 @@ pub fn probe_http_example() {
     let seq0 = 0x1000_0001u32;
 
     let mut frame = [0u8; 1514];
-    let Some(flen) = build_tcp4(
-        &mut frame,
-        &src_mac,
-        &gw_mac,
-        src_ip,
-        dst_ip,
-        sport,
-        dport,
-        seq0,
-        0,
-        0x02, // SYN
-        &[],
-    ) else {
-        return;
-    };
+    let flen = build_tcp4(
+        &mut frame, &src_mac, &gw_mac, src_ip, dst_ip, sport, dport, seq0, 0, 0x02, &[],
+    )?;
     if !e1000::send(&frame[..flen]) {
         serial_println!("HTTP SYN TX FAIL");
-        return;
+        return None;
     }
     serial_println!(
         "TCP SYN -> {}.{}.{}.{}:80",
-        dst_ip[0],
-        dst_ip[1],
-        dst_ip[2],
-        dst_ip[3]
+        dst_ip[0], dst_ip[1], dst_ip[2], dst_ip[3]
     );
 
     let mut synack: Option<(u32, u32)> = None;
@@ -191,54 +189,31 @@ pub fn probe_http_example() {
             break;
         }
     }
-    let Some((srv_seq, our_ack)) = synack else {
-        serial_println!("TCP SYN-ACK none");
-        return;
+    let (srv_seq, our_ack) = match synack {
+        Some(v) => v,
+        None => {
+            serial_println!("TCP SYN-ACK none");
+            return None;
+        }
     };
     serial_println!("TCP SYN-ACK ok seq={:#x} ack={:#x}", srv_seq, our_ack);
 
-    // ACK
     let seq1 = our_ack;
     let ack1 = srv_seq.wrapping_add(1);
-    let Some(flen) = build_tcp4(
-        &mut frame,
-        &src_mac,
-        &gw_mac,
-        src_ip,
-        dst_ip,
-        sport,
-        dport,
-        seq1,
-        ack1,
-        0x10, // ACK
-        &[],
-    ) else {
-        return;
-    };
+    let flen = build_tcp4(
+        &mut frame, &src_mac, &gw_mac, src_ip, dst_ip, sport, dport, seq1, ack1, 0x10, &[],
+    )?;
     let _ = e1000::send(&frame[..flen]);
 
-    // HTTP GET
-    let req = http::build_get("example.com", "/", &[]);
-    let Some(flen) = build_tcp4(
-        &mut frame,
-        &src_mac,
-        &gw_mac,
-        src_ip,
-        dst_ip,
-        sport,
-        dport,
-        seq1,
-        ack1,
-        0x18, // PSH+ACK
-        &req,
-    ) else {
-        return;
-    };
+    let req = http::build_get(host, path, &[]);
+    let flen = build_tcp4(
+        &mut frame, &src_mac, &gw_mac, src_ip, dst_ip, sport, dport, seq1, ack1, 0x18, &req,
+    )?;
     if !e1000::send(&frame[..flen]) {
         serial_println!("HTTP GET TX FAIL");
-        return;
+        return None;
     }
-    serial_println!("HTTP TX GET / example.com");
+    serial_println!("HTTP TX GET {} {}", path, host);
 
     let mut buf = [0u8; 4096];
     let mut used = 0usize;
@@ -256,8 +231,22 @@ pub fn probe_http_example() {
                 }
                 if let Ok(resp) = http::parse_response(&buf[..used]) {
                     serial_println!("HTTP RX status={}", resp.status);
-                    console::note_http("http://example.com/", resp.status, &buf[..used]);
-                    return;
+                    let mut url = [0u8; 96];
+                    let pref = b"http://";
+                    let hb = host.as_bytes();
+                    let pb = path.as_bytes();
+                    let mut n = 0;
+                    url[n..n + pref.len()].copy_from_slice(pref);
+                    n += pref.len();
+                    let ht = hb.len().min(40);
+                    url[n..n + ht].copy_from_slice(&hb[..ht]);
+                    n += ht;
+                    let pt = pb.len().min(40);
+                    url[n..n + pt].copy_from_slice(&pb[..pt]);
+                    n += pt;
+                    let url_s = core::str::from_utf8(&url[..n]).unwrap_or("http://");
+                    console::note_http(url_s, resp.status, &buf[..used]);
+                    return Some(resp.status);
                 }
             }
         }
@@ -267,4 +256,5 @@ pub fn probe_http_example() {
     } else {
         serial_println!("HTTP RX none");
     }
+    None
 }
