@@ -8,7 +8,7 @@ use alloc::collections::BTreeSet;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::polarity::{PolarityStatus, PolarityStore};
+use crate::polarity::PolarityStore;
 
 #[derive(Debug, Clone)]
 pub struct FactLine {
@@ -144,6 +144,7 @@ fn eq_ci(a: &str, b: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::polarity::PolarityStatus;
 
     #[test]
     fn parse_and_queue() {
