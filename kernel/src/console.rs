@@ -53,7 +53,7 @@ pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
         0
     };
     d.push_log("Desktop online — NEURO-X GENESIS");
-    d.push_log("help | !disks | !install NUM | hw report");
+    d.push_log("help | !disks | !net | !memory | !install | hw report");
     d.push_log("!learn oak is a type of tree");
     d.draw();
 }
@@ -129,6 +129,30 @@ fn dispatch(line: &str) {
     if eq_ignore(line, "help") || eq_ignore(line, "!help") {
         d.push_log("!disks  !install NUM  status  hw report");
         d.push_log("!learn X is a type of Y | Is X a type of Y?");
+        return;
+    }
+    if eq_ignore(line, "net status") || eq_ignore(line, "!net") {
+        if crate::pci::find_nic().is_some() {
+            d.push_log("NIC present (serial K08/K09)");
+        } else {
+            d.push_log("NIC none");
+        }
+        return;
+    }
+    if eq_ignore(line, "memory stats") || eq_ignore(line, "!memory") {
+        let (a, tot) = store().stats();
+        d.push_log("NX-MEMORY RAM facts");
+        let mut line = [0u8; 40];
+        let pre = b"active=";
+        line[..pre.len()].copy_from_slice(pre);
+        let mut n = pre.len();
+        n += write_u64_into(&mut line[n..], a as u64);
+        line[n] = b'/';
+        n += 1;
+        n += write_u64_into(&mut line[n..], tot as u64);
+        if let Ok(s) = core::str::from_utf8(&line[..n]) {
+            d.push_log(s);
+        }
         return;
     }
     if eq_ignore(line, "status") || eq_ignore(line, "!version") {
