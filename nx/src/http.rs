@@ -124,6 +124,47 @@ fn parent_path(path: &str) -> String {
     }
 }
 
+
+/// Build GET path with application/x-www-form-urlencoded query.
+pub fn build_form_get(host: &str, action: &str, fields: &[(&str, &str)]) -> Vec<u8> {
+    let mut path = String::from(if action.is_empty() { "/" } else { action });
+    if !fields.is_empty() {
+        if !path.contains('?') {
+            path.push('?');
+        } else if !path.ends_with('?') && !path.ends_with('&') {
+            path.push('&');
+        }
+        for (i, (k, v)) in fields.iter().enumerate() {
+            if i > 0 {
+                path.push('&');
+            }
+            path.push_str(&urlencode(k));
+            path.push('=');
+            path.push_str(&urlencode(v));
+        }
+    }
+    build_get(host, &path, &[])
+}
+
+fn urlencode(s: &str) -> String {
+    let mut out = String::new();
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char)
+            }
+            b' ' => out.push('+'),
+            _ => {
+                out.push('%');
+                const HEX: &[u8] = b"0123456789ABCDEF";
+                out.push(HEX[(b >> 4) as usize] as char);
+                out.push(HEX[(b & 0xf) as usize] as char);
+            }
+        }
+    }
+    out
+}
+
 pub fn is_redirect(status: u16) -> bool {
     matches!(status, 301 | 302 | 303 | 307 | 308)
 }
@@ -153,6 +194,14 @@ mod tests {
         assert_eq!(r.reason, "OK");
         assert_eq!(header_value(&r, "content-type"), Some("text/html"));
         assert_eq!(&raw[r.body_offset..], b"Hello");
+    }
+
+    #[test]
+    fn form_get_query() {
+        let req = build_form_get("ex.com", "/search", &[("q", "hello world")]);
+        let s = core::str::from_utf8(&req).unwrap();
+        assert!(s.contains("GET /search?q=hello+world HTTP/1.1"));
+        assert!(s.contains("Host: ex.com"));
     }
 
     #[test]
