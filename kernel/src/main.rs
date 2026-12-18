@@ -21,6 +21,7 @@ mod net;
 mod nxm_disk;
 mod payload;
 mod pci;
+mod persist;
 mod port;
 mod serial;
 
@@ -57,6 +58,7 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
     let (_used, cap) = heap::init(bi);
     serial_println!("K02d heap capacity={} KiB", cap / 1024);
 
+    // Immutable install payload from stage2 low copy (not the running kernel image).
     payload::init(bi);
 
     if !gfx::init(bi) {
@@ -69,6 +71,7 @@ pub extern "C" fn _start(boot_info: *const BootInfo) -> ! {
     let vendor = cpuid::vendor();
     pci::init();
     disk::init();
+    persist::init();
     serial_println!("K10 brain online");
     console::init(usable, vendor, bi.boot_disk);
     serial_println!("K11 UI ready");

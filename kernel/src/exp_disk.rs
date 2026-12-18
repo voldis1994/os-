@@ -1,15 +1,16 @@
-//! Experience journal Region on a verified MNXN data partition.
-//! Never writes fixed LBAs on a guessed/removable disk. USB live = offline.
+//! Experience journal on a verified MNXN data partition (unified disk layer).
+//! Live USB: offline. Never writes fixed LBAs on guessed disks.
 
-use crate::ata;
+use crate::disk;
 use crate::installer::DATA_LBA;
+use crate::persist;
 use crate::serial_println;
 use nx::experience::{Error as ExpError, Journal, Learner, Page, Region};
 
-/// Past NXM dual slots (4096..4112) — leave recovery headroom.
+/// Past NXM dual slots — leave recovery headroom.
 pub const EXP_LBA: u32 = 8192;
-/// Dual meta (2) + 10k records — matches host stress observation count.
-pub const EXP_PAGES: u64 = 10_002;
+/// Dual meta (2) + capacity for ≥10001 records.
+pub const EXP_PAGES: u64 = 10_048;
 
 static mut LEARNER: Learner = Learner::new();
 static mut NEXT_ID: u64 = 0;
@@ -17,7 +18,7 @@ static mut READY: bool = false;
 static mut READONLY: bool = true;
 static mut DRIVE: usize = 0;
 static mut COUNT: u64 = 0;
-static mut PREDICT: i8 = -1; // -1 none, 0 false, 1 true
+static mut PREDICT: i8 = -1;
 
 pub fn learner_predict() -> Option<bool> {
     unsafe {
@@ -35,15 +36,12 @@ pub fn learner_predict() -> Option<bool> {
 pub fn count() -> u64 {
     unsafe { COUNT }
 }
-
 pub fn used_id() -> u64 {
     unsafe { NEXT_ID }
 }
-
 pub fn is_ready() -> bool {
     unsafe { READY }
 }
-
 pub fn is_readonly() -> bool {
     unsafe { READONLY }
 }
@@ -57,105 +55,59 @@ fn make_region(drive: usize, readonly: bool) -> DiskRegion {
     }
 }
 
-fn read_sector_retry(drive: usize, lba: u32, buf: &mut [u8; 512]) -> Result<(), ()> {
+fn read_sector_retry(drive: usize, lba: u64, buf: &mut [u8; 512]) -> Result<(), ()> {
     for _ in 0..8 {
-        if ata::read_sector(drive, lba, buf).is_ok() {
+        if disk::read_sector(drive, lba, buf).is_ok() {
             return Ok(());
         }
     }
     Err(())
 }
 
-/// Find ATA drive with verified MNXN data partition (never guess a writable LBA).
-fn find_mnxn_drive(preferred: usize) -> Option<usize> {
-    let drives = ata::drives();
-    if drives.is_empty() {
-        return None;
-    }
-    let mut order: [usize; 4] = [0; 4];
-    let mut n = 0usize;
-    if preferred < drives.len() {
-        order[n] = preferred;
-        n += 1;
-    }
-    for i in 0..drives.len() {
-        if i == preferred {
-            continue;
-        }
-        if n < order.len() {
-            order[n] = i;
-            n += 1;
-        }
-    }
-    let mut meta = [0u8; 512];
-    for k in 0..n {
-        let d = order[k];
-        let sectors = drives[d].sectors;
-        serial_println!("K10e probe ata{} sectors={}", d, sectors);
-        if sectors < (EXP_LBA as u64) + EXP_PAGES {
-            continue;
-        }
-        // Sanity: MBR readable?
-        if read_sector_retry(d, 0, &mut meta).is_err() {
-            serial_println!("K10e probe ata{} LBA0 IO fail", d);
-            continue;
-        }
-        serial_println!(
-            "K10e probe ata{} LBA0 sig={:02x}{:02x}",
-            d,
-            meta[510],
-            meta[511]
-        );
-        if read_sector_retry(d, DATA_LBA, &mut meta).is_err() {
-            serial_println!("K10e probe ata{} meta IO fail", d);
-            continue;
-        }
-        if &meta[0..4] == b"MNXN" {
-            return Some(d);
-        }
-        serial_println!(
-            "K10e probe ata{} sig={:02x}{:02x}{:02x}{:02x}",
-            d,
-            meta[0],
-            meta[1],
-            meta[2],
-            meta[3]
-        );
-    }
-    None
-}
-
-/// Probe boot ATA disk: require MNXN meta; open or provision journal.
-pub fn init(ata_drive: usize) -> bool {
+/// Init only when persist layer already found a verified installed data disk.
+pub fn init() -> bool {
     unsafe {
         READY = false;
         READONLY = true;
-        DRIVE = ata_drive;
         COUNT = 0;
         NEXT_ID = 0;
         LEARNER = Learner::new();
         PREDICT = -1;
     }
-    let Some(ata_drive) = find_mnxn_drive(ata_drive) else {
-        serial_println!("K10e experience: no MNXN (offline)");
+    if persist::is_live() {
+        serial_println!("K10e experience: LIVE offline");
+        return false;
+    }
+    let Some(drive) = persist::data_disk() else {
+        serial_println!("K10e experience: no data disk");
         return false;
     };
-    unsafe {
-        DRIVE = ata_drive;
+    let disks = disk::disks();
+    let Some(d) = disks.get(drive) else {
+        return false;
+    };
+    if d.sectors < (EXP_LBA as u64) + EXP_PAGES {
+        serial_println!("K10e experience: disk too small");
+        return false;
+    }
+    // Re-verify MNXN before any journal IO.
+    let mut meta = [0u8; 512];
+    if read_sector_retry(drive, DATA_LBA as u64, &mut meta).is_err() || &meta[0..4] != b"MNXN" {
+        serial_println!("K10e experience: MNXN recheck fail");
+        return false;
     }
 
-    if region_is_blank(ata_drive) {
-        match Journal::format_with_meta(make_region(ata_drive, false)) {
-            Ok(j) => return finish_open(j, ata_drive, false),
+    if region_is_blank(drive) {
+        match Journal::format_with_meta(make_region(drive, false)) {
+            Ok(j) => return finish_open(j, drive, false),
             Err(_) => {
                 serial_println!("K10e experience format fail");
                 return false;
             }
         }
     }
-
-    match Journal::open(make_region(ata_drive, false)) {
-        Ok(j) => finish_open(j, ata_drive, false),
+    match Journal::open(make_region(drive, false)) {
+        Ok(j) => finish_open(j, drive, false),
         Err(ExpError::Damaged) => {
             serial_println!("K10e experience DAMAGED — refusing wipe/write");
             false
@@ -170,7 +122,7 @@ pub fn init(ata_drive: usize) -> bool {
 fn region_is_blank(drive: usize) -> bool {
     let mut b = [0u8; 512];
     for i in [0u32, 1, 2, (EXP_PAGES as u32) / 2, (EXP_PAGES as u32) - 1] {
-        if ata::read_sector(drive, EXP_LBA + i, &mut b).is_err() {
+        if read_sector_retry(drive, (EXP_LBA + i) as u64, &mut b).is_err() {
             return false;
         }
         if b != [0u8; 512] {
@@ -224,9 +176,8 @@ fn finish_open(mut j: Journal<DiskRegion>, drive: usize, readonly: bool) -> bool
     true
 }
 
-/// Append one verified observation (choice, success).
 pub fn observe(choice: bool, success: bool) -> bool {
-    if unsafe { !READY || READONLY } {
+    if unsafe { !READY || READONLY } || !persist::allow_persist() {
         return false;
     }
     let drive = unsafe { DRIVE };
@@ -235,16 +186,14 @@ pub fn observe(choice: bool, success: bool) -> bool {
         Err(_) => return false,
     };
     let id = unsafe { NEXT_ID.wrapping_add(1) };
-    let data = [choice as u8, success as u8];
-    if j.append(id, &data).is_err() {
+    if j.append(id, &[choice as u8, success as u8]).is_err() {
         return false;
     }
     unsafe {
         NEXT_ID = id;
         LEARNER.observe(choice, success);
-        let pred = LEARNER.predict();
         COUNT = j.count();
-        PREDICT = match pred {
+        PREDICT = match LEARNER.predict() {
             Some(true) => 1,
             Some(false) => 0,
             None => -1,
@@ -253,10 +202,8 @@ pub fn observe(choice: bool, success: bool) -> bool {
     true
 }
 
-/// Host-equivalent stress: choice=id%2==0; success=choice==(id<=5000).
-/// Opens the journal once — avoids O(n²) reopen/verify per event.
 pub fn bench_fill(max: u64) -> u64 {
-    if unsafe { !READY || READONLY } {
+    if unsafe { !READY || READONLY } || !persist::allow_persist() {
         return 0;
     }
     let drive = unsafe { DRIVE };
@@ -310,30 +257,27 @@ impl Region for DiskRegion {
     fn capacity(&self) -> u64 {
         self.pages
     }
-
     fn read(&mut self, index: u64, page: &mut Page) -> Result<(), ExpError> {
         if index >= self.pages {
             return Err(ExpError::Io);
         }
-        let lba = self.base_lba.saturating_add(index as u32);
-        ata::read_sector(self.drive, lba, page).map_err(|_| ExpError::Io)
+        let lba = self.base_lba as u64 + index;
+        disk::read_sector(self.drive, lba, page).map_err(|_| ExpError::Io)
     }
-
     fn write(&mut self, index: u64, page: &Page) -> Result<(), ExpError> {
-        if self.readonly {
+        if self.readonly || !persist::allow_persist() {
             return Err(ExpError::Io);
         }
         if index >= self.pages {
             return Err(ExpError::Io);
         }
-        let lba = self.base_lba.saturating_add(index as u32);
-        ata::write_sector(self.drive, lba, page).map_err(|_| ExpError::Io)
+        let lba = self.base_lba as u64 + index;
+        disk::write_sector(self.drive, lba, page).map_err(|_| ExpError::Io)
     }
-
     fn flush(&mut self) -> Result<(), ExpError> {
         if self.readonly {
             return Ok(());
         }
-        ata::flush(self.drive).map_err(|_| ExpError::Io)
+        disk::flush(self.drive).map_err(|_| ExpError::Io)
     }
 }
