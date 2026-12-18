@@ -141,15 +141,19 @@ pub fn probe_http_example() {
 
 /// Resolve (if needed) + HTTP GET. Returns status code when headers parse.
 pub fn http_get(host: &str, path: &str) -> Option<u16> {
+    http_get_depth(host, path, 0)
+}
+
+fn http_get_depth(host: &str, path: &str, depth: u8) -> Option<u16> {
     let dst_ip = if host == "example.com" {
         dns::last_a_ip().or_else(|| dns::resolve(host))?
     } else {
         dns::resolve(host)?
     };
-    http_get_to(host, path, dst_ip)
+    http_get_to(host, path, dst_ip, depth)
 }
 
-fn http_get_to(host: &str, path: &str, dst_ip: [u8; 4]) -> Option<u16> {
+fn http_get_to(host: &str, path: &str, dst_ip: [u8; 4], depth: u8) -> Option<u16> {
     let src_mac = e1000::mac()?;
     let gw_mac = match arp::gateway_mac() {
         Some(m) => m,
@@ -231,6 +235,23 @@ fn http_get_to(host: &str, path: &str, dst_ip: [u8; 4]) -> Option<u16> {
                 }
                 if let Ok(resp) = http::parse_response(&buf[..used]) {
                     serial_println!("HTTP RX status={}", resp.status);
+                    // Follow redirects up to 3 hops (absolute http:// or path Location)
+                    if depth < 3 && http::is_redirect(resp.status) {
+                        if let Some(loc) = http::redirect_location(&resp) {
+                            serial_println!("HTTP redirect -> {}", loc);
+                            if let Some(rest) = loc.strip_prefix("http://") {
+                                let (nh, np) = match rest.find('/') {
+                                    Some(i) => (&rest[..i], &rest[i..]),
+                                    None => (rest, "/"),
+                                };
+                                if !nh.is_empty() {
+                                    return http_get_depth(nh, np, depth + 1);
+                                }
+                            } else if loc.starts_with('/') {
+                                return http_get_depth(host, loc, depth + 1);
+                            }
+                        }
+                    }
                     let mut url = [0u8; 96];
                     let pref = b"http://";
                     let hb = host.as_bytes();
