@@ -50,3 +50,5 @@ NXE8 genesis macros	V8	nx/src/nxe8.rs	cargo test -p nx	PASS	NX_MEMORY_V8.nxm
 NXP9 planner/browser (V9/V10)	V9/V10	nx/src/nxp9.rs	cargo test -p nx	PASS	BASE_V9 + NX_MEMORY_BROWSER nested
 C07 TLS ClientHello probe (partial)	task C07	kernel/src/net/tls.rs	QEMU serial	PARTIAL	ClientHello TX; ServerHello/crypto NOT done — HTTPS FAIL until full TLS
 C07 DHCP REQUEST/ACK lease	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	ACK yiaddr 10.0.2.15
+C08 HTML title + inline CSS	task C08	nx/src/html.rs css.rs	cargo test -p nx	PASS	title Example Domain on K13
+C08 HTTP redirect helpers	task C08	nx/src/http.rs	cargo test -p nx	PASS	302 Location parse
