@@ -5,6 +5,7 @@ pub mod dhcp;
 pub mod dns;
 pub mod e1000;
 pub mod eth;
+pub mod tcp;
 
 use crate::pci;
 use crate::serial_println;
@@ -24,6 +25,7 @@ pub fn init() {
                 arp::probe_qemu_gateway();
                 dhcp::probe_discover();
                 dns::probe_example();
+                tcp::probe_http_example();
             }
         }
         None => match pci::find_nic() {

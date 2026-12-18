@@ -154,6 +154,12 @@ use crate::net::arp;
 use crate::net::e1000;
 use crate::serial_println;
 
+static mut LAST_A_IP: Option<[u8; 4]> = None;
+
+pub fn last_a_ip() -> Option<[u8; 4]> {
+    unsafe { LAST_A_IP }
+}
+
 fn pause_burst(n: u32) {
     for _ in 0..n {
         unsafe {
@@ -214,6 +220,7 @@ pub fn probe_example() {
             let dns_msg = &rx[42..];
             if let Some((rid, ip)) = parse_a_record(dns_msg) {
                 if rid == id {
+                    unsafe { LAST_A_IP = Some(ip) };
                     serial_println!(
                         "DNS RX A example.com -> {}.{}.{}.{}",
                         ip[0], ip[1], ip[2], ip[3]

@@ -42,3 +42,4 @@ NXW1 unpack URL/sentence records	V11 METHOD_LV	nx/src/nxw1.rs	cargo test -p nx f
 C07 e1000 TX/RX + ARP who-has 10.0.2.2	task C07	kernel/src/net/e1000.rs arp.rs	tools/test_e1000_arp.sh	PASS	ARP RX is-at under QEMU user-net
 C07 live DHCP DISCOVER/OFFER	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	yiaddr 10.0.2.15 type=2
 C07 live DNS A example.com	task C07	kernel/src/net/dns.rs	tools/test_e1000_arp.sh	PASS	A record via 10.0.2.3
+C07/C08 live TCP+HTTP GET example.com	task C07/C08	kernel/src/net/tcp.rs	tools/test_e1000_arp.sh	PASS	HTTP RX status=200
