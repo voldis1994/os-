@@ -70,23 +70,24 @@ need_img
 rm -f "$TARGET" "$LOG1" "$LOG2" "$LOG3"
 dd if=/dev/zero of="$TARGET" bs=1M count=256 status=none
 
-echo "==> Phase 1: install onto target"
+echo "==> Phase 1: USB Live to AHCI target install"
 boot_qemu "$LOG1" "$SER1" \
-  -drive "file=$IMG,format=raw,if=ide,index=0,media=disk" \
-  -drive "file=$TARGET,format=raw,if=ide,index=1,media=disk" \
-  -netdev user,id=n0 -device e1000,netdev=n0
+  -drive "if=none,id=usbstick,file=$IMG,format=raw,snapshot=on,readonly=on" \
+  -device piix3-usb-uhci,id=uhci \
+  -device usb-storage,drive=usbstick,bootindex=1 \
+  -drive "if=none,id=hd0,file=$TARGET,format=raw" \
+  -device ahci,id=ahci \
+  -device ide-hd,drive=hd0,bus=ahci.0 \
+  -nic none
 trap kill_qemu EXIT
 wait_k12 "$LOG1" || { echo "FAIL: no K12 install boot"; cat "$LOG1" 2>/dev/null; exit 1; }
-for _ in $(seq 1 600); do
-  if grep -q "K09 net: bring-up complete" "$LOG1" 2>/dev/null; then break; fi
-  sleep 0.1
-done
 sleep 1
+grep -q "K06b AHCI" "$LOG1" || { echo "FAIL: AHCI missing on install boot"; cat "$LOG1"; exit 1; }
 ser_cmd "$SER1" "!disks"
 sleep 1
-ser_cmd "$SER1" "!install 1"
+ser_cmd "$SER1" "!install 0"
 sleep 1
-ser_cmd "$SER1" "erase 1"
+ser_cmd "$SER1" "erase 0"
 for _ in $(seq 1 1200); do
   if grep -qE "install: COMPLETE|INSTALL FAILED" "$LOG1" 2>/dev/null; then break; fi
   sleep 0.1
