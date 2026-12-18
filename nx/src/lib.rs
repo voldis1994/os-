@@ -22,9 +22,18 @@ pub mod nxm1;
 #[cfg(feature = "alloc")]
 pub mod polarity;
 
+#[cfg(feature = "alloc")]
+pub mod html;
+
+#[cfg(feature = "alloc")]
+pub mod http;
+
+#[cfg(feature = "alloc")]
+pub mod browser;
+
 #[cfg(feature = "std")]
 pub mod goal;
 #[cfg(feature = "std")]
 pub mod pattern;
 
-pub const VERSION: &str = "NX-CORE 0.4.1 / memory ABI 1 (alloc)";
+pub const VERSION: &str = "NX-CORE 0.4.3 / memory ABI 1 (alloc)";

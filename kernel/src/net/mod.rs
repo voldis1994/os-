@@ -2,6 +2,7 @@
 
 pub mod eth;
 pub mod dns;
+pub mod dhcp;
 
 use crate::pci;
 use crate::serial_println;

@@ -1,15 +1,18 @@
 //! Console + desktop dispatch. Empty Enter never reboots.
 
 use crate::ata;
+use crate::nxm_disk;
 use crate::desktop::Desktop;
 use crate::installer::{self, InstallError};
 use crate::keyboard::KeyEvent;
 use crate::serial_println;
 use nx::logic::prove_type_of;
+use nx::browser::Browser;
 use nx::memory::MemoryStore;
 
 static mut DESK: Desktop = Desktop::new();
 static mut STORE: Option<MemoryStore> = None;
+static mut BROWSER: Option<Browser> = None;
 static mut BOOT_DISK_ATA: usize = 0;
 static mut PENDING_INSTALL: Option<usize> = None;
 
@@ -19,6 +22,16 @@ fn store() -> &'static mut MemoryStore {
             STORE = Some(MemoryStore::new());
         }
         STORE.as_mut().unwrap()
+    }
+}
+
+
+fn browser() -> &'static mut Browser {
+    unsafe {
+        if BROWSER.is_none() {
+            BROWSER = Some(Browser::new());
+        }
+        BROWSER.as_mut().unwrap()
     }
 }
 
@@ -52,6 +65,14 @@ pub fn init(e820_mib: u64, vendor: [u8; 12], boot_disk_bios: u8) {
     } else {
         0
     };
+    // Restore NX-MEMORY facts from disk if present
+    let drive = unsafe { BOOT_DISK_ATA };
+    if let Some(loaded) = nxm_disk::load(drive) {
+        unsafe { STORE = Some(loaded) };
+        d.push_log("NX-MEMORY loaded from disk");
+        serial_println!("K10 NXM facts loaded from disk");
+    }
+
     d.push_log("Desktop online — NEURO-X GENESIS");
     d.push_log("help | !disks | !net | !memory | !install | hw report");
     d.push_log("!learn oak is a type of tree");
@@ -127,8 +148,28 @@ fn dispatch(line: &str) {
     }
 
     if eq_ignore(line, "help") || eq_ignore(line, "!help") {
-        d.push_log("!disks  !install NUM  status  hw report");
+        d.push_log("!disks  !install NUM  browser open URL  status");
         d.push_log("!learn X is a type of Y | Is X a type of Y?");
+        return;
+    }
+    if let Some(url) = line.strip_prefix("browser open ").or_else(|| line.strip_prefix("!browser open ")) {
+        let id = browser().open(url.trim());
+        d.push_log("browser tab opened");
+        let mut buf = [0u8; 32];
+        let p = b"tab id=";
+        buf[..p.len()].copy_from_slice(p);
+        let n = p.len() + write_u64_into(&mut buf[p.len()..], id as u64);
+        if let Ok(s) = core::str::from_utf8(&buf[..n]) {
+            d.push_log(s);
+        }
+        return;
+    }
+    if eq_ignore(line, "browser close") || eq_ignore(line, "!browser close") {
+        if browser().close_active() {
+            d.push_log("browser tab closed");
+        } else {
+            d.push_log("no browser tab");
+        }
         return;
     }
     if eq_ignore(line, "net status") || eq_ignore(line, "!net") {
@@ -141,7 +182,7 @@ fn dispatch(line: &str) {
     }
     if eq_ignore(line, "memory stats") || eq_ignore(line, "!memory") {
         let (a, tot) = store().stats();
-        d.push_log("NX-MEMORY RAM facts");
+        d.push_log("NX-MEMORY RAM+disk facts");
         let mut line = [0u8; 40];
         let pre = b"active=";
         line[..pre.len()].copy_from_slice(pre);
@@ -213,6 +254,12 @@ fn dispatch(line: &str) {
     if let Some((s, o)) = parse_learn(line) {
         store().learn(s, "type_of", o, "user");
         d.push_log("New relation learned (NX-MEMORY).");
+        let drive = unsafe { BOOT_DISK_ATA };
+        if nxm_disk::save(drive, store()) {
+            d.push_log("NX-MEMORY saved to disk");
+        } else {
+            d.push_log("NX-MEMORY disk save failed");
+        }
         return;
     }
     if let Some((s, o)) = parse_ask(line) {

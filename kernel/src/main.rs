@@ -5,6 +5,7 @@ extern crate alloc;
 
 mod alloc_bump;
 mod ata;
+mod nxm_disk;
 mod boot_info;
 mod console;
 mod cpuid;
