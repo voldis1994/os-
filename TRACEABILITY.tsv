@@ -18,7 +18,7 @@ P0 early impulse isolation	references/early	—	tools/run_host_references.sh	PAS
 P0 NX-UNIT codec	references/NEURO-X_NX-UNIT_CURSOR_TEST	—	tools/run_host_references.sh	PASS	host re-run PASS ~20.7s
 P1 neural language	references/NEURO-X_NEURAL_LANGUAGE_TEST	—	tools/run_host_references.sh	PASS	host re-run PASS ~0.5s
 V3 native logic host	references/NEURO-X_NATIVE_LOGIC_V3	—	tools/run_host_references.sh	PASS	host re-run 8000/8000; not in kernel
-NXM1/NXM2/NXL3/…/NXW1 import	references V1–V11	nx/src/nxm1.rs nxm2.rs nxl3.rs	cargo test -p nx	PARTIAL	NXM1+NXM2+NXL3 PASS; V4–V11 formats still open
+NXM1/NXM2/NXL3/NXW1 import	references V1–V11	nx/src/nxm1.rs nxm2.rs nxl3.rs nxw1.rs	cargo test -p nx	PARTIAL	NXM1+NXM2+NXL3+NXW1 PASS; V5–V10 opaque bases still open
 V4–V9 curiosity/evolution/VM	references V4–V9	—	—	UNSUPPORTED	Python references only
 V10 browser / V11 web search	references V10/V11	nx/src/browser.rs html.rs http.rs	cargo test -p nx	PARTIAL	offline tab/HTML/HTTP; live net pending e1000
 NX-NET e1000/virtio + TCP/TLS	task C07	—	—	UNSUPPORTED	
@@ -38,3 +38,4 @@ NX-MEMORY facts disk dual-slot	task C04/C06	kernel/src/nxm_disk.rs + memory::to_
 C08 HTML/HTTP/browser baseline	task C08	nx/src/html.rs http.rs browser.rs	cargo test -p nx	PASS	extract+parse+tab model; no live net yet
 C07 frame helpers ARP/IP/UDP/DNS/TCP/DHCP	task C07	kernel/src/net/{eth,dns,dhcp}.rs	build	PASS	builders only; live TX/RX via e1000 worker
 NXL3 unpack + embedded NXM2	V3 METHOD_LV	nx/src/nxl3.rs	cargo test -p nx fixture	PASS	NX_SMALL + NX_MEMORY_V3 digest+facts
+NXW1 unpack URL/sentence records	V11 METHOD_LV	nx/src/nxw1.rs	cargo test -p nx fixture	PASS	NX_MEMORY_WEB.nxm digest+records
