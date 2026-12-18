@@ -294,6 +294,17 @@ fn dispatch(line: &str) {
         }
         return;
     }
+    if eq_ignore(line, "browser reload") || eq_ignore(line, "!reload") {
+        let url = browser().active().map(|t| t.url.clone());
+        match url {
+            Some(url) => {
+                d.push_log("reload");
+                refetch_http_url(d, &url);
+            }
+            None => d.push_log("no browser tab"),
+        }
+        return;
+    }
     if let Some(q) = line.strip_prefix("search ").or_else(|| line.strip_prefix("!search ")) {
         let q = q.trim();
         if q.is_empty() {
