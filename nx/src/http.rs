@@ -203,6 +203,57 @@ pub fn redirect_location(resp: &HttpResponse) -> Option<&str> {
     header_value(resp, "location")
 }
 
+/// Decode `Transfer-Encoding: chunked` body into contiguous bytes.
+pub fn decode_chunked(body: &[u8]) -> Result<Vec<u8>, HttpError> {
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while i < body.len() {
+        // size line hex…\r\n
+        let Some(line_end) = find_crlf(body, i) else {
+            return Err(HttpError::Truncated);
+        };
+        let size_str = core::str::from_utf8(&body[i..line_end]).map_err(|_| HttpError::BadHeader)?;
+        let size_str = size_str.split(';').next().unwrap_or(size_str).trim();
+        let size = usize::from_str_radix(size_str, 16).map_err(|_| HttpError::BadHeader)?;
+        i = line_end + 2;
+        if size == 0 {
+            break;
+        }
+        if i + size > body.len() {
+            return Err(HttpError::Truncated);
+        }
+        out.extend_from_slice(&body[i..i + size]);
+        i += size;
+        if i + 2 > body.len() || body[i] != b'\r' || body[i + 1] != b'\n' {
+            return Err(HttpError::BadHeader);
+        }
+        i += 2;
+    }
+    Ok(out)
+}
+
+fn find_crlf(buf: &[u8], from: usize) -> Option<usize> {
+    let mut i = from;
+    while i + 1 < buf.len() {
+        if buf[i] == b'\r' && buf[i + 1] == b'\n' {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+/// If response is chunked, return decoded body; else return body slice as owned copy.
+pub fn response_body(raw: &[u8], resp: &HttpResponse) -> Result<Vec<u8>, HttpError> {
+    let body = &raw[resp.body_offset..];
+    let te = header_value(resp, "transfer-encoding").unwrap_or("");
+    if te.to_ascii_lowercase().split(',').any(|p| p.trim() == "chunked") {
+        decode_chunked(body)
+    } else {
+        Ok(body.to_vec())
+    }
+}
+
 
 #[cfg(test)]
 mod tests {
@@ -262,5 +313,13 @@ mod tests {
             resolve_url("http://ex.com/a/", "https://y.com/z"),
             "https://y.com/z"
         );
+    }
+
+    #[test]
+    fn chunked_body() {
+        let raw = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nHello\r\n6\r\n World\r\n0\r\n\r\n";
+        let r = parse_response(raw).unwrap();
+        let body = response_body(raw, &r).unwrap();
+        assert_eq!(body, b"Hello World");
     }
 }

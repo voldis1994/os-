@@ -113,21 +113,32 @@ pub fn install(source: usize, target: usize) -> Result<(), InstallError> {
             buf[510] = 0x55;
             buf[511] = 0xAA;
         }
-        write_sector(target, lba, &buf).map_err(|_| InstallError::IoError)?;
+        write_sector(target, lba, &buf).map_err(|_| {
+            serial_println!("install: write IO err lba={}", lba);
+            InstallError::IoError
+        })?;
     }
-    ata::flush(target).map_err(|_| InstallError::IoError)?;
+    serial_println!("install: flush boot chain");
+    if ata::flush(target).is_err() {
+        serial_println!("install: flush warn (continuing)");
+    }
 
     // Data header MNXN at LBA 2048
     let mut meta = [0u8; 512];
     meta[0..4].copy_from_slice(b"MNXN");
     meta[4..8].copy_from_slice(&1u32.to_le_bytes()); // version
-    write_sector(target, DATA_LBA, &meta).map_err(|_| InstallError::IoError)?;
-    ata::flush(target).map_err(|_| InstallError::IoError)?;
+    write_sector(target, DATA_LBA, &meta).map_err(|_| {
+        serial_println!("install: meta write IO err");
+        InstallError::IoError
+    })?;
+    let _ = ata::flush(target);
 
     // Verify first and last boot-chain sectors + magic
+    serial_println!("install: verify");
     let mut check = [0u8; 512];
     read_sector(target, 0, &mut check).map_err(|_| InstallError::IoError)?;
     if &check[440..444] != b"NIXN" || check[510] != 0x55 || check[511] != 0xAA {
+        serial_println!("install: verify MBR magic fail");
         return Err(InstallError::VerifyFail);
     }
     read_sector(target, BOOT_CHAIN_SECTORS - 1, &mut check).map_err(|_| InstallError::IoError)?;
@@ -135,6 +146,7 @@ pub fn install(source: usize, target: usize) -> Result<(), InstallError> {
     let mut src = [0u8; 512];
     read_sector(source, BOOT_CHAIN_SECTORS - 1, &mut src).map_err(|_| InstallError::IoError)?;
     if check != src {
+        serial_println!("install: verify last sector mismatch");
         return Err(InstallError::VerifyFail);
     }
 

@@ -79,6 +79,9 @@ pub mod http;
 pub mod dns;
 
 #[cfg(feature = "alloc")]
+pub mod dnscache;
+
+#[cfg(feature = "alloc")]
 pub mod browser;
 
 #[cfg(feature = "alloc")]
