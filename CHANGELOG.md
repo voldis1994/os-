@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 — 2026-12-18
+
+### Added
+- Full Cursor task package under `docs/task/` + `references/` (SHA-256 verified 242/242)
+- `TRACEABILITY.tsv`, `TEST_REPORT.md`, `KNOWN_ISSUES.md`, `HARDWARE_REPORT.txt`, `BOOT_SERIAL.log`
+- Host reference re-runner `tools/run_host_references.sh` (early, NX-UNIT, P1, V3 PASS on host)
+- Kernel bump allocator + guest `nx::{memory,logic}` for `!learn` / `Is …?`
+
 ## 0.4.0 — 2026-12-17
 
 ### Changed

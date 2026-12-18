@@ -1,0 +1,834 @@
+{
+  "seed": 20261217,
+  "environment": "x86_64",
+  "initial_nodes": 0,
+  "final_nodes": 64,
+  "growth_stages": [
+    12,
+    16,
+    20,
+    24,
+    28,
+    32,
+    36,
+    40,
+    44,
+    48,
+    52,
+    56,
+    60,
+    64
+  ],
+  "roots": 12,
+  "learned_nodes": 52,
+  "growth_other_bit_errors": 0,
+  "max_code_overlap": 9.992007221626409e-16,
+  "learning": {
+    "rules_correct": 52,
+    "rules_total": 52,
+    "true_edges": 94,
+    "predicted_edges": 94,
+    "correct_edges": 94,
+    "train_rows_per_node": 256,
+    "heldout_correct": 26624,
+    "heldout_total": 26624,
+    "end_to_end_correct": 53248,
+    "end_to_end_total": 53248,
+    "out_of_class_rejected": true,
+    "seconds": 0.2539410000000544,
+    "details": [
+      {
+        "node": 12,
+        "parents": [
+          9,
+          10
+        ],
+        "truth_table": 8,
+        "hidden_parents": [
+          9,
+          10
+        ],
+        "hidden_truth_table": 8,
+        "heldout_correct": 512
+      },
+      {
+        "node": 13,
+        "parents": [
+          3,
+          11
+        ],
+        "truth_table": 7,
+        "hidden_parents": [
+          3,
+          11
+        ],
+        "hidden_truth_table": 7,
+        "heldout_correct": 512
+      },
+      {
+        "node": 14,
+        "parents": [
+          4,
+          8
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          4,
+          8
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 15,
+        "parents": [
+          9,
+          11
+        ],
+        "truth_table": 9,
+        "hidden_parents": [
+          9,
+          11
+        ],
+        "hidden_truth_table": 9,
+        "heldout_correct": 512
+      },
+      {
+        "node": 16,
+        "parents": [
+          0,
+          8
+        ],
+        "truth_table": 7,
+        "hidden_parents": [
+          0,
+          8
+        ],
+        "hidden_truth_table": 7,
+        "heldout_correct": 512
+      },
+      {
+        "node": 17,
+        "parents": [
+          6,
+          10
+        ],
+        "truth_table": 7,
+        "hidden_parents": [
+          6,
+          10
+        ],
+        "hidden_truth_table": 7,
+        "heldout_correct": 512
+      },
+      {
+        "node": 18,
+        "parents": [
+          5,
+          16
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          5,
+          16
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 19,
+        "parents": [
+          4,
+          13
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          4,
+          13
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 20,
+        "parents": [
+          5,
+          14
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          5,
+          14
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 21,
+        "parents": [
+          14
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          14
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 22,
+        "parents": [
+          3,
+          10
+        ],
+        "truth_table": 6,
+        "hidden_parents": [
+          3,
+          10
+        ],
+        "hidden_truth_table": 6,
+        "heldout_correct": 512
+      },
+      {
+        "node": 23,
+        "parents": [
+          10,
+          11
+        ],
+        "truth_table": 11,
+        "hidden_parents": [
+          10,
+          11
+        ],
+        "hidden_truth_table": 11,
+        "heldout_correct": 512
+      },
+      {
+        "node": 24,
+        "parents": [
+          19,
+          22
+        ],
+        "truth_table": 8,
+        "hidden_parents": [
+          19,
+          22
+        ],
+        "hidden_truth_table": 8,
+        "heldout_correct": 512
+      },
+      {
+        "node": 25,
+        "parents": [
+          0,
+          18
+        ],
+        "truth_table": 7,
+        "hidden_parents": [
+          0,
+          18
+        ],
+        "hidden_truth_table": 7,
+        "heldout_correct": 512
+      },
+      {
+        "node": 26,
+        "parents": [
+          8,
+          23
+        ],
+        "truth_table": 11,
+        "hidden_parents": [
+          8,
+          23
+        ],
+        "hidden_truth_table": 11,
+        "heldout_correct": 512
+      },
+      {
+        "node": 27,
+        "parents": [
+          5,
+          13
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          5,
+          13
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 28,
+        "parents": [
+          6,
+          21
+        ],
+        "truth_table": 8,
+        "hidden_parents": [
+          6,
+          21
+        ],
+        "hidden_truth_table": 8,
+        "heldout_correct": 512
+      },
+      {
+        "node": 29,
+        "parents": [
+          12,
+          22
+        ],
+        "truth_table": 13,
+        "hidden_parents": [
+          12,
+          22
+        ],
+        "hidden_truth_table": 13,
+        "heldout_correct": 512
+      },
+      {
+        "node": 30,
+        "parents": [
+          10,
+          14
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          10,
+          14
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 31,
+        "parents": [
+          14,
+          29
+        ],
+        "truth_table": 2,
+        "hidden_parents": [
+          14,
+          29
+        ],
+        "hidden_truth_table": 2,
+        "heldout_correct": 512
+      },
+      {
+        "node": 32,
+        "parents": [
+          4,
+          30
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          4,
+          30
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 33,
+        "parents": [
+          9,
+          18
+        ],
+        "truth_table": 6,
+        "hidden_parents": [
+          9,
+          18
+        ],
+        "hidden_truth_table": 6,
+        "heldout_correct": 512
+      },
+      {
+        "node": 34,
+        "parents": [],
+        "truth_table": 1,
+        "hidden_parents": [],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 35,
+        "parents": [
+          17
+        ],
+        "truth_table": 2,
+        "hidden_parents": [
+          17
+        ],
+        "hidden_truth_table": 2,
+        "heldout_correct": 512
+      },
+      {
+        "node": 36,
+        "parents": [
+          5,
+          29
+        ],
+        "truth_table": 7,
+        "hidden_parents": [
+          5,
+          29
+        ],
+        "hidden_truth_table": 7,
+        "heldout_correct": 512
+      },
+      {
+        "node": 37,
+        "parents": [
+          24,
+          32
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          24,
+          32
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 38,
+        "parents": [
+          21,
+          35
+        ],
+        "truth_table": 2,
+        "hidden_parents": [
+          21,
+          35
+        ],
+        "hidden_truth_table": 2,
+        "heldout_correct": 512
+      },
+      {
+        "node": 39,
+        "parents": [
+          3,
+          37
+        ],
+        "truth_table": 14,
+        "hidden_parents": [
+          3,
+          37
+        ],
+        "hidden_truth_table": 14,
+        "heldout_correct": 512
+      },
+      {
+        "node": 40,
+        "parents": [
+          1,
+          37
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          1,
+          37
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 41,
+        "parents": [
+          2,
+          38
+        ],
+        "truth_table": 11,
+        "hidden_parents": [
+          2,
+          38
+        ],
+        "hidden_truth_table": 11,
+        "heldout_correct": 512
+      },
+      {
+        "node": 42,
+        "parents": [
+          6,
+          12
+        ],
+        "truth_table": 7,
+        "hidden_parents": [
+          6,
+          12
+        ],
+        "hidden_truth_table": 7,
+        "heldout_correct": 512
+      },
+      {
+        "node": 43,
+        "parents": [
+          12,
+          28
+        ],
+        "truth_table": 9,
+        "hidden_parents": [
+          12,
+          28
+        ],
+        "hidden_truth_table": 9,
+        "heldout_correct": 512
+      },
+      {
+        "node": 44,
+        "parents": [],
+        "truth_table": 0,
+        "hidden_parents": [],
+        "hidden_truth_table": 0,
+        "heldout_correct": 512
+      },
+      {
+        "node": 45,
+        "parents": [
+          2,
+          41
+        ],
+        "truth_table": 6,
+        "hidden_parents": [
+          2,
+          41
+        ],
+        "hidden_truth_table": 6,
+        "heldout_correct": 512
+      },
+      {
+        "node": 46,
+        "parents": [
+          2,
+          35
+        ],
+        "truth_table": 7,
+        "hidden_parents": [
+          2,
+          35
+        ],
+        "hidden_truth_table": 7,
+        "heldout_correct": 512
+      },
+      {
+        "node": 47,
+        "parents": [
+          7,
+          45
+        ],
+        "truth_table": 14,
+        "hidden_parents": [
+          7,
+          45
+        ],
+        "hidden_truth_table": 14,
+        "heldout_correct": 512
+      },
+      {
+        "node": 48,
+        "parents": [
+          36,
+          38
+        ],
+        "truth_table": 13,
+        "hidden_parents": [
+          36,
+          38
+        ],
+        "hidden_truth_table": 13,
+        "heldout_correct": 512
+      },
+      {
+        "node": 49,
+        "parents": [
+          16,
+          18
+        ],
+        "truth_table": 7,
+        "hidden_parents": [
+          16,
+          18
+        ],
+        "hidden_truth_table": 7,
+        "heldout_correct": 512
+      },
+      {
+        "node": 50,
+        "parents": [
+          12,
+          34
+        ],
+        "truth_table": 7,
+        "hidden_parents": [
+          12,
+          34
+        ],
+        "hidden_truth_table": 7,
+        "heldout_correct": 512
+      },
+      {
+        "node": 51,
+        "parents": [
+          8,
+          13
+        ],
+        "truth_table": 11,
+        "hidden_parents": [
+          8,
+          13
+        ],
+        "hidden_truth_table": 11,
+        "heldout_correct": 512
+      },
+      {
+        "node": 52,
+        "parents": [
+          4,
+          51
+        ],
+        "truth_table": 2,
+        "hidden_parents": [
+          4,
+          51
+        ],
+        "hidden_truth_table": 2,
+        "heldout_correct": 512
+      },
+      {
+        "node": 53,
+        "parents": [
+          14,
+          38
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          14,
+          38
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 54,
+        "parents": [
+          12,
+          19
+        ],
+        "truth_table": 9,
+        "hidden_parents": [
+          12,
+          19
+        ],
+        "hidden_truth_table": 9,
+        "heldout_correct": 512
+      },
+      {
+        "node": 55,
+        "parents": [
+          0,
+          53
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          0,
+          53
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 56,
+        "parents": [
+          34
+        ],
+        "truth_table": 2,
+        "hidden_parents": [
+          34
+        ],
+        "hidden_truth_table": 2,
+        "heldout_correct": 512
+      },
+      {
+        "node": 57,
+        "parents": [
+          20
+        ],
+        "truth_table": 2,
+        "hidden_parents": [
+          20
+        ],
+        "hidden_truth_table": 2,
+        "heldout_correct": 512
+      },
+      {
+        "node": 58,
+        "parents": [
+          6,
+          55
+        ],
+        "truth_table": 9,
+        "hidden_parents": [
+          6,
+          55
+        ],
+        "hidden_truth_table": 9,
+        "heldout_correct": 512
+      },
+      {
+        "node": 59,
+        "parents": [
+          41
+        ],
+        "truth_table": 1,
+        "hidden_parents": [
+          41
+        ],
+        "hidden_truth_table": 1,
+        "heldout_correct": 512
+      },
+      {
+        "node": 60,
+        "parents": [
+          11
+        ],
+        "truth_table": 2,
+        "hidden_parents": [
+          11
+        ],
+        "hidden_truth_table": 2,
+        "heldout_correct": 512
+      },
+      {
+        "node": 61,
+        "parents": [
+          12,
+          17
+        ],
+        "truth_table": 8,
+        "hidden_parents": [
+          12,
+          17
+        ],
+        "hidden_truth_table": 8,
+        "heldout_correct": 512
+      },
+      {
+        "node": 62,
+        "parents": [
+          11,
+          42
+        ],
+        "truth_table": 2,
+        "hidden_parents": [
+          11,
+          42
+        ],
+        "hidden_truth_table": 2,
+        "heldout_correct": 512
+      },
+      {
+        "node": 63,
+        "parents": [
+          17,
+          33
+        ],
+        "truth_table": 14,
+        "hidden_parents": [
+          17,
+          33
+        ],
+        "hidden_truth_table": 14,
+        "heldout_correct": 512
+      }
+    ]
+  },
+  "restart_exact": true,
+  "isolation": {
+    "trials": 10000,
+    "same_node_trials": 5000,
+    "random_node_trials": 5000,
+    "read_bit_errors": 0,
+    "target_bit_errors": 0,
+    "other_bit_errors": 0,
+    "other_error_trials": 0,
+    "other_bits_checked": 40320000,
+    "seconds": 0.7225924549999263
+  },
+  "noise": [
+    {
+      "sigma": 0,
+      "bits": 409600,
+      "errors": 0,
+      "accuracy_pct": 100.0
+    },
+    {
+      "sigma": 0.1,
+      "bits": 409600,
+      "errors": 0,
+      "accuracy_pct": 100.0
+    },
+    {
+      "sigma": 0.25,
+      "bits": 409600,
+      "errors": 13,
+      "accuracy_pct": 99.996826171875
+    },
+    {
+      "sigma": 0.5,
+      "bits": 409600,
+      "errors": 9241,
+      "accuracy_pct": 97.743896484375
+    },
+    {
+      "sigma": 1.0,
+      "bits": 409600,
+      "errors": 65055,
+      "accuracy_pct": 84.117431640625
+    },
+    {
+      "sigma": 2.0,
+      "bits": 409600,
+      "errors": 126482,
+      "accuracy_pct": 69.12060546875
+    }
+  ],
+  "leakage": [
+    {
+      "coupling": 0,
+      "receiver_errors": 0,
+      "other_errors": 0
+    },
+    {
+      "coupling": 0.1,
+      "receiver_errors": 0,
+      "other_errors": 0
+    },
+    {
+      "coupling": 0.5,
+      "receiver_errors": 0,
+      "other_errors": 0
+    },
+    {
+      "coupling": 1.1,
+      "receiver_errors": 7,
+      "other_errors": 0
+    }
+  ],
+  "memory": {
+    "payload_bits": 4096,
+    "packed_bytes": 512,
+    "wave_bytes": 65536,
+    "code_bytes": 65536,
+    "snapshot_bytes": 120820,
+    "packed_zlib_bytes": 301
+  },
+  "benchmark": {
+    "wave_us": 20.714584,
+    "direct_us": 0.485966,
+    "ratio": 42.62558285970623,
+    "baseline": "uint8 NumPy bit array, same read/write, no full verification"
+  },
+  "total_seconds": 1.1510183909999796,
+  "limitation": "Digital floating-point wave; generated codes are not learned semantic concepts. Names, causal ordering, independent intervention samples and bounded Boolean hypothesis class supplied by experiment. No hardware current, energy or transistor isolation measured. Each read correlates full waveform. Snapshot needs codes and wave."
+}

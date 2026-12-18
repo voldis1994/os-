@@ -1,0 +1,281 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "numpy": "2.3.5",
+  "knowledge": {
+    "original_bytes": 1000000,
+    "characters": 999332,
+    "alphabet_size": 288,
+    "sha256": "4ba740115c77fb300c32e8a88132850c8d77d39a6ac4040c6e2ed97140a902a0",
+    "stages": [
+      {
+        "merges": 0,
+        "bits_per_id": 9,
+        "overhead_bytes": 2761,
+        "payload_bytes": 1124249,
+        "blocks": 244,
+        "symbols": 999332,
+        "packed_total_bytes": 1127010,
+        "entropy_total_bytes": 745008,
+        "entropy_payload_bytes": 742247,
+        "sha256_match": true
+      },
+      {
+        "merges": 16,
+        "bits_per_id": 9,
+        "overhead_bytes": 2825,
+        "payload_bytes": 941402,
+        "blocks": 244,
+        "symbols": 836711,
+        "packed_total_bytes": 944227,
+        "entropy_total_bytes": 705974,
+        "entropy_payload_bytes": 703149,
+        "sha256_match": true
+      },
+      {
+        "merges": 32,
+        "bits_per_id": 9,
+        "overhead_bytes": 2889,
+        "payload_bytes": 855470,
+        "blocks": 244,
+        "symbols": 760322,
+        "packed_total_bytes": 858359,
+        "entropy_total_bytes": 685876,
+        "entropy_payload_bytes": 682987,
+        "sha256_match": true
+      },
+      {
+        "merges": 64,
+        "bits_per_id": 9,
+        "overhead_bytes": 3017,
+        "payload_bytes": 754260,
+        "blocks": 244,
+        "symbols": 670361,
+        "packed_total_bytes": 757277,
+        "entropy_total_bytes": 632984,
+        "entropy_payload_bytes": 629967,
+        "sha256_match": true
+      },
+      {
+        "merges": 128,
+        "bits_per_id": 9,
+        "overhead_bytes": 3273,
+        "payload_bytes": 660411,
+        "blocks": 244,
+        "symbols": 586936,
+        "packed_total_bytes": 663684,
+        "entropy_total_bytes": 586209,
+        "entropy_payload_bytes": 582936,
+        "sha256_match": true
+      },
+      {
+        "merges": 256,
+        "bits_per_id": 10,
+        "overhead_bytes": 3785,
+        "payload_bytes": 628227,
+        "blocks": 244,
+        "symbols": 502513,
+        "packed_total_bytes": 632012,
+        "entropy_total_bytes": 513535,
+        "entropy_payload_bytes": 509750,
+        "sha256_match": true
+      },
+      {
+        "merges": 384,
+        "bits_per_id": 10,
+        "overhead_bytes": 4297,
+        "payload_bytes": 567502,
+        "blocks": 244,
+        "symbols": 453924,
+        "packed_total_bytes": 571799,
+        "entropy_total_bytes": 485522,
+        "entropy_payload_bytes": 481225,
+        "sha256_match": true
+      },
+      {
+        "merges": 512,
+        "bits_per_id": 10,
+        "overhead_bytes": 4809,
+        "payload_bytes": 526178,
+        "blocks": 244,
+        "symbols": 420865,
+        "packed_total_bytes": 530987,
+        "entropy_total_bytes": 464634,
+        "entropy_payload_bytes": 459825,
+        "sha256_match": true
+      }
+    ],
+    "best_merges": 512,
+    "best_method": "entropy",
+    "best_bytes": 464634,
+    "best_sha256_match": true,
+    "zlib_bytes": 278436,
+    "zlib_on_best_bytes": 463420,
+    "selected_block_tests": 1000,
+    "selected_block_errors": 0,
+    "selected_block_mean_us": 331.53028300012005,
+    "elapsed_s": 3.750445172999889
+  },
+  "random_control": {
+    "original_bytes": 1000000,
+    "characters": 1000000,
+    "alphabet_size": 256,
+    "sha256": "2f8d1b785f1f53f376802757ad78980a4cc1d3d6f61d2bc517e7ed42623648f7",
+    "stages": [
+      {
+        "merges": 0,
+        "bits_per_id": 9,
+        "overhead_bytes": 2606,
+        "payload_bytes": 1125000,
+        "blocks": 245,
+        "symbols": 1000000,
+        "packed_total_bytes": 1127606,
+        "entropy_total_bytes": 1127606,
+        "entropy_payload_bytes": 1125000,
+        "sha256_match": true
+      },
+      {
+        "merges": 16,
+        "bits_per_id": 9,
+        "overhead_bytes": 2670,
+        "payload_bytes": 1124490,
+        "blocks": 245,
+        "symbols": 999490,
+        "packed_total_bytes": 1127160,
+        "entropy_total_bytes": 1127160,
+        "entropy_payload_bytes": 1124490,
+        "sha256_match": true
+      },
+      {
+        "merges": 32,
+        "bits_per_id": 9,
+        "overhead_bytes": 2734,
+        "payload_bytes": 1123993,
+        "blocks": 245,
+        "symbols": 999008,
+        "packed_total_bytes": 1126727,
+        "entropy_total_bytes": 1126727,
+        "entropy_payload_bytes": 1123993,
+        "sha256_match": true
+      },
+      {
+        "merges": 64,
+        "bits_per_id": 9,
+        "overhead_bytes": 2862,
+        "payload_bytes": 1122948,
+        "blocks": 245,
+        "symbols": 998074,
+        "packed_total_bytes": 1125810,
+        "entropy_total_bytes": 1125810,
+        "entropy_payload_bytes": 1122948,
+        "sha256_match": true
+      },
+      {
+        "merges": 128,
+        "bits_per_id": 9,
+        "overhead_bytes": 3118,
+        "payload_bytes": 1120929,
+        "blocks": 245,
+        "symbols": 996279,
+        "packed_total_bytes": 1124047,
+        "entropy_total_bytes": 1124047,
+        "entropy_payload_bytes": 1120929,
+        "sha256_match": true
+      }
+    ],
+    "best_merges": 128,
+    "best_method": "packed",
+    "best_bytes": 1124047,
+    "best_sha256_match": true,
+    "zlib_bytes": 1000316,
+    "zlib_on_best_bytes": 1119263,
+    "selected_block_tests": 1000,
+    "selected_block_errors": 0,
+    "selected_block_mean_us": 512.5996270000996,
+    "elapsed_s": 2.62083431200017
+  },
+  "wave": {
+    "distinct_symbols_tested": 794,
+    "frame_samples": 2048,
+    "pcm_float32_bytes_per_unit": 8192,
+    "pcm_float64_bytes_per_unit": 16384,
+    "noise": [
+      {
+        "noise_std": 0,
+        "units": 10000,
+        "pixel_errors": 0,
+        "sound_errors": 0,
+        "pulse_errors": 0,
+        "any_dimension_errors": 0,
+        "fewer_than_two_correct": 0
+      },
+      {
+        "noise_std": 0.0001,
+        "units": 10000,
+        "pixel_errors": 0,
+        "sound_errors": 0,
+        "pulse_errors": 0,
+        "any_dimension_errors": 0,
+        "fewer_than_two_correct": 0
+      },
+      {
+        "noise_std": 0.001,
+        "units": 10000,
+        "pixel_errors": 0,
+        "sound_errors": 0,
+        "pulse_errors": 0,
+        "any_dimension_errors": 0,
+        "fewer_than_two_correct": 0
+      },
+      {
+        "noise_std": 0.005,
+        "units": 10000,
+        "pixel_errors": 271,
+        "sound_errors": 0,
+        "pulse_errors": 0,
+        "any_dimension_errors": 271,
+        "fewer_than_two_correct": 0
+      },
+      {
+        "noise_std": 0.02,
+        "units": 10000,
+        "pixel_errors": 5877,
+        "sound_errors": 0,
+        "pulse_errors": 0,
+        "any_dimension_errors": 5877,
+        "fewer_than_two_correct": 0
+      },
+      {
+        "noise_std": 0.1,
+        "units": 10000,
+        "pixel_errors": 9121,
+        "sound_errors": 0,
+        "pulse_errors": 0,
+        "any_dimension_errors": 9121,
+        "fewer_than_two_correct": 0
+      }
+    ],
+    "isolation": {
+      "writes": 2000,
+      "same_slot_writes": 1000,
+      "other_unit_checks": 126000,
+      "target_errors": 0,
+      "other_unit_errors": 0
+    },
+    "physical_measurement": false
+  },
+  "extra": {
+    "full_wave_units": 420865,
+    "full_wave_dimension_errors": 0,
+    "full_wave_sha256_match": true,
+    "full_wave_s": 11.09853236899994,
+    "independent_units": 10000,
+    "independent_dimension_errors": 0,
+    "independent_dimension_update_tests": 2000,
+    "target_dimension_errors": 0,
+    "other_dimension_errors": 0,
+    "independent_information_bits_per_unit": 30,
+    "block_zlib_with_lengths_bytes": 367647
+  },
+  "elapsed_s": 21.654707981
+}

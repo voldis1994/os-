@@ -1,6 +1,10 @@
-//! NX-LOGIC — deterministic chaining over MemoryStore (§13). Not generative.
+//! NX-LOGIC — deterministic chaining over MemoryStore. Not generative.
 
-#![cfg(feature = "std")]
+extern crate alloc;
+
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
 
 use crate::memory::MemoryStore;
 

@@ -1,8 +1,10 @@
-//! NX-MEMORY — semantic facts with provenance (§12). No LLM weights.
+//! NX-MEMORY — semantic facts with provenance. No LLM weights.
+//! Works on host (`std`) and freestanding kernel (`alloc`).
 
-#![cfg(feature = "std")]
+extern crate alloc;
 
-use std::collections::HashMap;
+use alloc::string::String;
+use alloc::vec::Vec;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FactStatus {
@@ -29,7 +31,6 @@ pub struct Fact {
 pub struct MemoryStore {
     next_id: u64,
     facts: Vec<Fact>,
-    by_subject: HashMap<String, Vec<usize>>,
 }
 
 impl MemoryStore {
@@ -39,35 +40,26 @@ impl MemoryStore {
 
     pub fn learn(&mut self, subject: &str, predicate: &str, object: &str, source: &str) -> u64 {
         let id = self.next_id;
-        self.next_id += 1;
-        let idx = self.facts.len();
+        self.next_id = self.next_id.saturating_add(1);
         self.facts.push(Fact {
             id,
-            subject: subject.to_string(),
-            predicate: predicate.to_string(),
-            object: object.to_string(),
+            subject: String::from(subject),
+            predicate: String::from(predicate),
+            object: String::from(object),
             confidence: 1.0,
             status: FactStatus::Observed,
-            source: source.to_string(),
+            source: String::from(source),
         });
-        self.by_subject
-            .entry(subject.to_lowercase())
-            .or_default()
-            .push(idx);
         id
     }
 
     pub fn query_subject(&self, subject: &str) -> Vec<&Fact> {
-        let key = subject.to_lowercase();
-        self.by_subject
-            .get(&key)
-            .map(|idxs| {
-                idxs.iter()
-                    .filter_map(|&i| self.facts.get(i))
-                    .filter(|f| f.status != FactStatus::Retracted)
-                    .collect()
+        self.facts
+            .iter()
+            .filter(|f| {
+                f.status != FactStatus::Retracted && eq_ignore_ascii(f.subject.as_str(), subject)
             })
-            .unwrap_or_default()
+            .collect()
     }
 
     pub fn stats(&self) -> (usize, usize) {
@@ -82,14 +74,18 @@ impl MemoryStore {
     /// Is X a type of Y? Direct fact lookup only (no LLM).
     pub fn is_type_of(&self, x: &str, y: &str) -> Option<bool> {
         for f in self.query_subject(x) {
-            if f.predicate.eq_ignore_ascii_case("type_of")
-                || f.predicate.eq_ignore_ascii_case("is_a_type_of")
+            if eq_ignore_ascii(f.predicate.as_str(), "type_of")
+                || eq_ignore_ascii(f.predicate.as_str(), "is_a_type_of")
             {
-                return Some(f.object.eq_ignore_ascii_case(y));
+                return Some(eq_ignore_ascii(f.object.as_str(), y));
             }
         }
         None
     }
+}
+
+fn eq_ignore_ascii(a: &str, b: &str) -> bool {
+    a.eq_ignore_ascii_case(b)
 }
 
 #[cfg(test)]

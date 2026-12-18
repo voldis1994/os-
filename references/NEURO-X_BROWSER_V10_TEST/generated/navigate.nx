@@ -1,0 +1,7 @@
+INPUT browser
+INPUT tab.id
+INPUT browser
+INPUT address
+CALL normalize_url 1
+CALL fetch_page 2
+CALL replace_tab 3

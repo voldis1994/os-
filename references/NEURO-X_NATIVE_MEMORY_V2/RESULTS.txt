@@ -1,0 +1,19 @@
+SOURCE	BYTES	TOTAL	NEURONS	DIRECTED_EDGES	SNAPSHOT	LEARN_MS
+01_web_notes.txt	955	955	113	286	1589	0.24
+02_geography.txt	146521	147476	6490	24060	112290	20.46
+03_python_docs.txt	853479	1000955	12706	113022	383066	200.96
+04_man1.txt	622217	1623172	14964	156750	511013	219.36
+05_python_more.txt	939234	2562406	18666	229074	720178	212.63
+06_package_metadata.txt	1391498	3953904	27622	319600	1050060	341.43
+TOTAL 3953904 DOCS 6 TOKENS 625445 NEURONS 27622 EDGES 319600 SNAPSHOT 1050060 ZLIB_RAW 992474
+DUPLICATES 60 REPLAY_BYTES 39539040 GROWTH 0 DUP_MS 27.52
+SIGNALS 63 MAX_ERR 2.220446049250313e-16 MEAN_SIGNAL_PAIR_MS 5.68587193650288 LOAD_MS 344.47870700023486 CROSS_PROCESS True PEAK_RSS_KIB 173028
+ASSOC earth [('R', 'saint', 5), ('R', 'south', 4), ('R', 'french', 3), ('R', 'united', 3), ('R', 'guinea', 2)]
+ASSOC python [('R', 'tkinter', 718), ('R', 'asyncio', 374), ('R', 'email', 315), ('R', 'importlib', 315), ('R', 'logging', 248)]
+ASSOC water [('R', 'limit', 15), ('L', 'high', 13), ('L', 'low', 13), ('R', 'mark', 8), ('R', 'limits', 3)]
+ASSOC http [('L', 'homepage', 257), ('R', 'www', 168), ('L', 'python', 146), ('R', 'server', 60), ('R', 'cookiejar', 56)]
+ASSOC alice [('R', 'follows', 1)]
+ASSOC file [('L', 'the', 318), ('L', 'a', 273), ('R', 'f', 119), ('L', 'jar', 119), ('R', 'is', 118)]
+ASSOC network [('L', 'the', 25), ('L', 'a', 24), ('L', 'ip', 15), ('R', 'users', 10), ('R', 'and', 8)]
+ASSOC im [('L', '0', 2), ('R', 'multipress', 2), ('L', 'alpha2', 1), ('R', 'alpha3', 1), ('L', 'co', 1)]
+ELAPSED 5.739038816000175

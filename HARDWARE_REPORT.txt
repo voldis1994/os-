@@ -1,0 +1,20 @@
+NEURO-X HARDWARE_REPORT
+=======================
+Generated: 2026-12-18 (UTC) by Cursor cloud agent
+Target device (user-claimed, unverified here): Sony VAIO VPCEH1L9E, Intel i3, ~16 GiB RAM, ~1 TB disk, WiFi AR9285 (168c:002b?)
+
+QEMU guest inventory (verified)
+-------------------------------
+boot_mode: Legacy BIOS (MBR + stage2)
+cpu: QEMU Virtual CPU version (cpuid vendor string from guest: AuthenticAMD or GenuineIntel depending on -cpu)
+memory: E820 usable reported in serial (typical 255 MiB with -m 256M)
+framebuffer: VBE LFB 1024x768 pitch=3072 bpp=24 base=0xfd000000 (QEMU -vga std)
+storage: ATA PIO IDE; installer tested with 2nd raw disk
+network: NOT PRESENT in current guest image (no NIC driver in kernel)
+wifi: NOT_RUN / UNSUPPORTED
+
+Physical VAIO
+-------------
+status: NOT_RUN
+reason: Cursor environment has no access to the physical VAIO.
+instruction: Flash artifacts/NEURO-X_GENESIS_INSTALL.img to USB (see docs/INSTALL.md); boot Legacy; run `hw report`; capture serial + photo of HUD; attach PCI IDs for AR9285.

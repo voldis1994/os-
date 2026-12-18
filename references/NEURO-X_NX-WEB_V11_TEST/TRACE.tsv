@@ -1,0 +1,34 @@
+SEARCH	Learn PNG signature and CRC	OK	200
+CLOSE_SEARCH	Learn PNG signature and CRC
+OPEN	http://127.0.0.1:37031/png-start	OK	200
+LEARN	http://127.0.0.1:37031/png-start	1
+CLOSE	http://127.0.0.1:37031/png-start
+OPEN	http://127.0.0.1:37031/image/check	OK	200
+LEARN	http://127.0.0.1:37031/image/check	1
+CLOSE	http://127.0.0.1:37031/image/check
+SEARCH	Learn HTTP GET and status	OK	200
+CLOSE_SEARCH	Learn HTTP GET and status
+OPEN	http://127.0.0.1:37031/http-start	OK	200
+LEARN	http://127.0.0.1:37031/http-start	1
+CLOSE	http://127.0.0.1:37031/http-start
+OPEN	http://127.0.0.1:37031/protocol/status	OK	200
+LEARN	http://127.0.0.1:37031/protocol/status	1
+CLOSE	http://127.0.0.1:37031/protocol/status
+SEARCH	Learn Python list append and sort	OK	200
+CLOSE_SEARCH	Learn Python list append and sort
+OPEN	http://127.0.0.1:37031/python-start	OK	200
+LEARN	http://127.0.0.1:37031/python-start	1
+CLOSE	http://127.0.0.1:37031/python-start
+OPEN	http://127.0.0.1:37031/language/order	OK	200
+LEARN	http://127.0.0.1:37031/language/order	1
+CLOSE	http://127.0.0.1:37031/language/order
+SEARCH	Learn PNG quantum teleportation	OK	200
+CLOSE_SEARCH	Learn PNG quantum teleportation
+OPEN	http://127.0.0.1:37031/png-start	OK	200
+LEARN	http://127.0.0.1:37031/png-start	0
+CLOSE	http://127.0.0.1:37031/png-start
+OPEN	http://127.0.0.1:37031/image/check	OK	200
+LEARN	http://127.0.0.1:37031/image/check	0
+CLOSE	http://127.0.0.1:37031/image/check
+SEARCH	quantum teleportation	OK	200
+CLOSE_SEARCH	quantum teleportation

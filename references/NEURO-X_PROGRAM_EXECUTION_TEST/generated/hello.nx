@@ -1,0 +1,2 @@
+INPUT text
+CALL print_text 1

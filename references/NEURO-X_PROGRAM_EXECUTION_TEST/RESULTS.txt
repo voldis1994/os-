@@ -1,0 +1,24 @@
+DIRECT INTERNET URLError(gaierror(-3, 'Temporary failure in name resolution'))
+EMPTY OFFLINE 0 /8
+PLAN hello 2 instructions, 26 bytes
+PLAN sum_squares 5 instructions, 59 bytes
+PLAN sort_positive 9 instructions, 131 bytes
+PLAN word_report 9 instructions, 126 bytes
+PLAN compress 5 instructions, 76 bytes
+PLAN restore 5 instructions, 76 bytes
+PLAN checksum 5 instructions, 70 bytes
+PLAN unsupported UNKNOWN
+SEARCH 30 HTTP queries; 25 learned operation records
+MEMORY 1377057 1379237 delta 2180
+OFFLINE REPLAN 8/8; V8 byte exact; corruption detected
+RELOAD 9216 identical; V7 byte exact
+REAL STDOUT 'Hello World\n'
+EXEC hello 40 / 40
+EXEC sum_squares 40 / 40
+EXEC sort_positive 40 / 40
+EXEC word_report 40 / 40
+EXEC compress 40 / 40
+EXEC restore 40 / 40
+EXEC checksum 40 / 40
+SEPARATE PROCESS STDOUT 'Hello World\n'
+TOTAL 280 / 280 elapsed 3.773 seconds

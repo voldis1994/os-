@@ -1,0 +1,7 @@
+URL	stage	HTTP	detail
+https://www.google.com/	DNS	0	[Errno -3] Temporary failure in name resolution
+https://www.facebook.com/	DNS	0	[Errno -3] Temporary failure in name resolution
+https://en.wikipedia.org/	DNS	0	[Errno -3] Temporary failure in name resolution
+https://www.bbc.co.uk/	DNS	0	[Errno -3] Temporary failure in name resolution
+https://github.com/	DNS	0	[Errno -3] Temporary failure in name resolution
+https://example.com/	DNS	0	[Errno -3] Temporary failure in name resolution

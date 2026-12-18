@@ -1,0 +1,80 @@
+=== NEURO-X host reference re-run 20261218T071233Z ===
+cwd=/agent/repos/os-
+Python 3.12.3
+Linux cursor 6.12.115+ #1 SMP PREEMPT_DYNAMIC Wed Dec 16 20:30:50 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+
+--- early_impulse_isolation ---
+cmd: (cd /agent/repos/os-/artifacts/host_reference_rerun/work_early_impulse_isolation && python3 neuro_x_impulse_isolation.py)
+STATUS=PASS elapsed=3.083s
+      "final_memory_matches_reference": true,
+      "max_other_score": 0.13540144675727958,
+      "min_target_score": -0.011742007479607908,
+      "elapsed_s": 0.5489
+    }
+  ],
+  "limitation": "Digital mathematical simulation only; no physical current, voltage, switching or energy measurements."
+}
+
+--- nx_unit ---
+cmd: (cd /agent/repos/os-/artifacts/host_reference_rerun/work_nx_unit && python3 nx_unit_test.py)
+STATUS=PASS elapsed=20.707s
+    "independent_dimension_update_tests": 2000,
+    "target_dimension_errors": 0,
+    "other_dimension_errors": 0,
+    "independent_information_bits_per_unit": 30,
+    "block_zlib_with_lengths_bytes": 367647
+  },
+  "elapsed_s": 20.589333677000468
+}
+
+--- neural_language ---
+cmd: (cd /agent/repos/os-/artifacts/host_reference_rerun/work_neural_language && python3 test.py)
+STATUS=PASS elapsed=0.494s
+    "wave_samples": 2048,
+    "pixel_count": 75,
+    "impulse_count": 2
+  },
+  "memory_json_bytes": 4767,
+  "raw_training_utf8_bytes": 927,
+  "memory_sha256": "60f33b5892c366c8647eecea9748628ce1b8306728a31047d0c6919a84bff089"
+}
+
+--- native_logic_v3 ---
+cmd: (cd /agent/repos/os-/artifacts/host_reference_rerun/work_native_logic_v3 && python3 test_logic.py)
+STATUS=PASS elapsed=2.961s
+STRESS_QUERIES_PASS	8000	DISPUTED_CHAIN_CONCLUSIONS_BLOCKED	2000	WAVE_ROUNDTRIPS	8000	QUERY_SIGNAL_MS	176.313
+ORIGINAL_NEURONS_UNCHANGED	27622	ORIGINAL_EDGES_UNCHANGED	319600	SMALL_CASES_RECHECKED	20
+FINAL_SNAPSHOT_BYTES	1146914	NEURONS	32635	NEW_NEURONS	5013	OVERHEAD_BYTES	96854
+RELOAD_MS	388.295
+RELOAD_QUERIES_PASS	8020
+NEW_PROCESS_HASH_AND_QUERY	PASS
+CORRUPTION_REJECTED	100	TRUNCATIONS_REJECTED	5	PEAK_RSS_KIB	128180
+ONLINE_REVISION	PASS	STAGES	SUPPORTED -> UNKNOWN -> SUPPORTED (independent direct claim)
+
+=== also: cargo test -p nx ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/nx-3b8a51c9c2dd0bab)
+
+running 10 tests
+test event::tests::ring_drop_on_overflow ... ok
+test goal::tests::add_cancel ... ok
+test lang::tests::reject_invalid_opcode ... ok
+test lang::tests::roundtrip_ascii ... ok
+test lang::tests::roundtrip_latvian_a ... ok
+test lang::tests::roundtrip_uint_150 ... ok
+test lang::tests::utf8_string_roundtrip ... ok
+test logic::tests::transitive_proof ... ok
+test pattern::tests::parse_learn_and_ask ... ok
+test memory::tests::learn_and_query_persists_in_store ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nx
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+NOTE: HOST reference re-runs only — not bare-metal PASS.
+log: /agent/repos/os-/artifacts/host_reference_rerun/rerun_20261218T071233Z.log

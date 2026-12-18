@@ -1,0 +1,9 @@
+MACROS [(64, 3, '(x1 * (x2 + x3))'), (65, 3, '(x1 + (x2 * x3))'), (66, 3, '(x1 * (x2 - x3))'), (67, 2, '(x1 + (x2 * x2))'), (68, 2, '(2 - (x1 * x2))'), (69, 2, '(2 * (x1 + x2))')]
+V7_cost5 seconds 0.0039 attempts 1400 unique 391 layers [0, 7, 0, 46, 0, 338] scores {'correct': 0, 'unknown': 9216, 'wrong': 0} program_bytes 0 expanded_bytes 0
+V8_cost5 seconds 0.0301 attempts 7938 unique 2167 layers [0, 7, 0, 95, 154, 1911] scores {'correct': 3072, 'unknown': 6144, 'wrong': 0, 'learned': 12} program_bytes 60 expanded_bytes 90
+V7_cost7 seconds 0.058 attempts 15142 unique 3461 layers [0, 7, 0, 46, 0, 338, 0, 3070] scores {'learned': 21, 'correct': 5376, 'unknown': 3840, 'wrong': 0} program_bytes 147 expanded_bytes 147
+V8_cost6 seconds 0.3398 attempts 60613 unique 9978 layers [0, 7, 0, 95, 154, 1911, 7811] scores {'learned': 27, 'correct': 6912, 'unknown': 2304, 'wrong': 0} program_bytes 150 expanded_bytes 201
+CORRUPTION detected
+MEMORY 1376730 1377057 growth 327 SHA256 3bda40b4d9aa24094df0c65ba6a900b9fd88cb01b75261ece881e1c03879ef2b
+RELOAD 9216 identical; V7 byte exact
+TOTAL 1.693

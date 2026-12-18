@@ -1,0 +1,15 @@
+B00 firmware entry
+B01 boot disk ok
+B02 kernel image loaded
+B02b VBE framebuffer
+K00 entry
+K01 GDT inherited / poll input
+K02 memory map count=7
+K02b fb 0xfd000000 1024x768 pitch=3072 bpp=24
+K07 display LFB ready
+K10 brain online
+K06 storage: 1 ATA drive(s)
+K11 UI ready
+K12 boot healthy
+CMD: !learn oak is a type of tree
+CMD: Is oak a type of tree?

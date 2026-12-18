@@ -1,0 +1,9 @@
+URL	STAGE	HTTP	MS	DETAIL
+https://example.com	DNS	0	1.15	[Errno -3] Temporary failure in name resolution
+https://www.google.com	DNS	0	5006.41	[Errno -3] Temporary failure in name resolution
+https://www.facebook.com	DNS	0	5006.65	[Errno -3] Temporary failure in name resolution
+https://www.wikipedia.org	DNS	0	5006.17	[Errno -3] Temporary failure in name resolution
+https://en.wikipedia.org/wiki/Earth	DNS	0	10010.45	[Errno -3] Temporary failure in name resolution
+https://www.bbc.co.uk	DNS	0	10007.91	[Errno -3] Temporary failure in name resolution
+https://www.youtube.com	DNS	0	10009.24	[Errno -3] Temporary failure in name resolution
+https://github.com	DNS	0	5004.56	[Errno -3] Temporary failure in name resolution

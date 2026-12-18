@@ -1,0 +1,25 @@
+print_text	text	stdout.text	print	functions
+range1	limit	numbers.range	range	functions
+squares	numbers.range	numbers.squares	pow, map	functions
+sum_squares	numbers.squares	number.total	sum	functions
+print_num	number.total	stdout.number	print	functions
+read_text	input.path	text.file	Path.read_text	pathlib
+split_lines	text.file	lines	str.splitlines	stdtypes
+parse_ints	lines	numbers.file	int, map	functions
+positive	numbers.file	numbers.positive	filter	functions
+sort_positive	numbers.positive	numbers.sorted	sorted	functions
+format_numbers	numbers.sorted	text.sorted	str, str.join	stdtypes
+write_sorted	output.path,text.sorted	file.sorted	Path.write_text	pathlib
+lower	text.file	text.lower	str.lower	stdtypes
+split_words	text.lower	words	str.split	stdtypes
+count_words	words	counts	Counter	collections
+rank_counts	counts	ranked	Counter.items, sorted	collections
+format_counts	ranked	text.report	str.join	stdtypes
+write_report	output.path,text.report	file.report	Path.write_text	pathlib
+read_bytes	input.path	bytes.raw	Path.read_bytes	pathlib
+compress	bytes.raw	bytes.compressed	zlib.compress	zlib
+write_compressed	output.path,bytes.compressed	file.compressed	Path.write_bytes	pathlib
+decompress	bytes.raw	bytes.restored	zlib.decompress	zlib
+write_restored	output.path,bytes.restored	file.restored	Path.write_bytes	pathlib
+sha256	bytes.raw	text.digest	hashlib.sha256, hexdigest	hashlib
+write_digest	output.path,text.digest	file.digest	Path.write_text	pathlib

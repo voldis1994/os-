@@ -1,0 +1,6 @@
+Earth circles the Sun in roughly 365.25 days and rotates in about 23.9 hours. Earth is a rocky planet with surface oceans. Solar radiation takes about eight minutes to reach Earth.
+Water vapor becomes liquid during condensation. Rain, snow and hail are forms of precipitation. Evaporation returns liquid water to the atmosphere as vapor.
+Python supports integer and floating point numbers. The slash operator performs division and double slash performs floor division. Percent computes the remainder. Variables can be assigned values.
+HTTP defines requests and responses for distributed systems. HTTP semantics are described in RFC 9110. HTTPS uses a secure connection with certificate verification.
+Alice follows a white rabbit into a rabbit hole and falls down a deep passage. She notices shelves and maps during the fall.
+Pride and Prejudice is a novel by Jane Austen. Its illustrated edition contains a preface discussing Austen and her other novels.

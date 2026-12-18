@@ -1,0 +1,3 @@
+LOOPBACK_HTTP PASS; exact duplicate ignored; paraphrase treated as new.
+Memory after first sentence: 122 bytes; after paraphrase: 179 bytes
+No semantic equivalence detection. No public-network connection tested by kernel.

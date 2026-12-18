@@ -6,8 +6,9 @@ description = "NEURO-X cognitive runtime (host-tested + no_std kernel)"
 license = "MIT"
 
 [features]
-default = ["std"]
-std = []
+default = ["std", "alloc"]
+std = ["alloc"]
+alloc = []
 
 [lib]
 path = "src/lib.rs"

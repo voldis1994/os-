@@ -1,6 +1,9 @@
 #![no_std]
 #![no_main]
 
+extern crate alloc;
+
+mod alloc_bump;
 mod ata;
 mod boot_info;
 mod console;

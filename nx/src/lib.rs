@@ -1,18 +1,23 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 //! NEURO-X cognitive core — no LLM, no cloud API.
-//! Host tests use default `std`; kernel: `--no-default-features`.
+//! Host tests use default `std`; kernel: `--no-default-features` + `alloc`.
+
+#[cfg(feature = "alloc")]
+extern crate alloc;
 
 pub mod event;
 pub mod lang;
 
+#[cfg(feature = "alloc")]
+pub mod memory;
+
+#[cfg(feature = "alloc")]
+pub mod logic;
+
 #[cfg(feature = "std")]
 pub mod goal;
 #[cfg(feature = "std")]
-pub mod logic;
-#[cfg(feature = "std")]
-pub mod memory;
-#[cfg(feature = "std")]
 pub mod pattern;
 
-pub const VERSION: &str = "NX-DESKTOP 0.1.0 / memory ABI 1";
+pub const VERSION: &str = "NX-CORE 0.4.1 / memory ABI 1 (alloc)";

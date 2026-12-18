@@ -1,0 +1,251 @@
+{
+  "seed": 20261217,
+  "nodes": 64,
+  "bits_per_node": 64,
+  "global_wave_samples": 4096,
+  "memory": {
+    "payload_bits": 4096,
+    "packed_bytes": 512,
+    "wave_float64_bytes": 32768,
+    "wave_int8_bytes": 4096,
+    "wave_int8_zlib_bytes": 2385,
+    "packed_zlib_bytes": 523
+  },
+  "repeat_same_node": {
+    "trials": 10000,
+    "read_errors": 0,
+    "target_write_errors": 0,
+    "trials_other_memory_changed": 0,
+    "other_bit_errors": 0,
+    "final_exact": true
+  },
+  "random_nodes": {
+    "trials": 10000,
+    "read_errors": 0,
+    "target_write_errors": 0,
+    "trials_other_memory_changed": 0,
+    "other_bit_errors": 0,
+    "final_exact": true
+  },
+  "learning": {
+    "rules": 16,
+    "held_out_words": 1600,
+    "held_out_bits": 102400,
+    "correct_bits": 102400,
+    "other_bit_errors": 0,
+    "rule_write_other_bit_errors": 0,
+    "rules_retained": 16,
+    "queries_per_rule": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "examples": [
+      {
+        "hidden_table": 6,
+        "learned_table": 6,
+        "observations": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "hidden_table": 8,
+        "learned_table": 8,
+        "observations": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "hidden_table": 14,
+        "learned_table": 14,
+        "observations": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "noise": [
+    {
+      "noise_sigma": 0,
+      "trials": 300,
+      "bits": 1228800,
+      "bit_errors": 0,
+      "accuracy_pct": 100.0,
+      "frames_with_errors": 0
+    },
+    {
+      "noise_sigma": 0.02,
+      "trials": 300,
+      "bits": 1228800,
+      "bit_errors": 0,
+      "accuracy_pct": 100.0,
+      "frames_with_errors": 0
+    },
+    {
+      "noise_sigma": 0.05,
+      "trials": 300,
+      "bits": 1228800,
+      "bit_errors": 7566,
+      "accuracy_pct": 99.38427734375,
+      "frames_with_errors": 300
+    },
+    {
+      "noise_sigma": 0.1,
+      "trials": 300,
+      "bits": 1228800,
+      "bit_errors": 130294,
+      "accuracy_pct": 89.39664713541666,
+      "frames_with_errors": 300
+    },
+    {
+      "noise_sigma": 0.125,
+      "trials": 300,
+      "bits": 1228800,
+      "bit_errors": 194338,
+      "accuracy_pct": 84.18473307291667,
+      "frames_with_errors": 300
+    },
+    {
+      "noise_sigma": 0.2,
+      "trials": 300,
+      "bits": 1228800,
+      "bit_errors": 326501,
+      "accuracy_pct": 73.42928059895833,
+      "frames_with_errors": 300
+    },
+    {
+      "noise_sigma": 0.3,
+      "trials": 300,
+      "bits": 1228800,
+      "bit_errors": 415610,
+      "accuracy_pct": 66.17757161458333,
+      "frames_with_errors": 300
+    },
+    {
+      "noise_sigma": 0.5,
+      "trials": 300,
+      "bits": 1228800,
+      "bit_errors": 492401,
+      "accuracy_pct": 59.928304036458336,
+      "frames_with_errors": 300
+    }
+  ],
+  "leakage": [
+    {
+      "coupling": 0,
+      "source_errors": 0,
+      "other_errors": 0
+    },
+    {
+      "coupling": 0.25,
+      "source_errors": 0,
+      "other_errors": 0
+    },
+    {
+      "coupling": 0.5,
+      "source_errors": 0,
+      "other_errors": 0
+    },
+    {
+      "coupling": 0.9,
+      "source_errors": 0,
+      "other_errors": 0
+    },
+    {
+      "coupling": 1,
+      "source_errors": 0,
+      "other_errors": 10
+    },
+    {
+      "coupling": 1.1,
+      "source_errors": 0,
+      "other_errors": 23
+    },
+    {
+      "coupling": 2,
+      "source_errors": 0,
+      "other_errors": 23
+    }
+  ],
+  "speed": {
+    "wave_us_per_read_write": 19.4810235,
+    "direct_us_per_read_write": 0.6814385,
+    "ratio": 28.588087553022028,
+    "trials_per_repeat": 10000,
+    "repeats": 5,
+    "baseline": "uint8 per bit NumPy array; no per-operation full memory verification in either benchmark"
+  },
+  "single_bit_samples": 64,
+  "full_node_samples": 4096,
+  "limitation": "Discrete periodic wave model; no physical current, acoustic hardware, energy or transistor isolation measured. Truth-table learning is limited to two Boolean inputs. Channel code is fixed and generated, not learned. A full node correlation reads the entire waveform, unlike a single-bit read."
+}

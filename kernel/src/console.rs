@@ -5,15 +5,22 @@ use crate::desktop::Desktop;
 use crate::installer::{self, InstallError};
 use crate::keyboard::KeyEvent;
 use crate::{cpuid, serial_println};
+use nx::logic::prove_type_of;
+use nx::memory::MemoryStore;
 
 static mut DESK: Desktop = Desktop::new();
-static mut FACT_SUBJ: [u8; 32] = [0; 32];
-static mut FACT_OBJ: [u8; 32] = [0; 32];
-static mut FACT_LEN_S: usize = 0;
-static mut FACT_LEN_O: usize = 0;
-static mut HAS_FACT: bool = false;
+static mut STORE: Option<MemoryStore> = None;
 static mut BOOT_DISK_ATA: usize = 0;
 static mut PENDING_INSTALL: Option<usize> = None;
+
+fn store() -> &'static mut MemoryStore {
+    unsafe {
+        if STORE.is_none() {
+            STORE = Some(MemoryStore::new());
+        }
+        STORE.as_mut().unwrap()
+    }
+}
 
 pub fn desk() -> &'static mut Desktop {
     unsafe { &mut *(&raw mut DESK) }
@@ -180,14 +187,14 @@ fn dispatch(line: &str) {
         }
     }
     if let Some((s, o)) = parse_learn(line) {
-        store_fact(s, o);
-        d.push_log("New relation learned (user premise).");
+        store().learn(s, "type_of", o, "user");
+        d.push_log("New relation learned (NX-MEMORY).");
         return;
     }
     if let Some((s, o)) = parse_ask(line) {
-        if fact_matches(s, o) {
-            d.push_log("Yes — proven from stored premise.");
-        } else if has_subject(s) {
+        if prove_type_of(store(), s, o, 8).is_some() {
+            d.push_log("Yes — proven from NX-LOGIC.");
+        } else if !store().query_subject(s).is_empty() {
             d.push_log("No match for that object.");
         } else {
             d.push_log("Unknown: no proof in current memory.");
@@ -328,32 +335,6 @@ fn split_type_of(s: &str) -> Option<(&str, &str)> {
         }
     }
     None
-}
-
-fn store_fact(s: &str, o: &str) {
-    unsafe {
-        FACT_SUBJ = [0; 32];
-        FACT_OBJ = [0; 32];
-        let sb = s.as_bytes();
-        let ob = o.as_bytes();
-        let ns = sb.len().min(32);
-        let no = ob.len().min(32);
-        FACT_SUBJ[..ns].copy_from_slice(&sb[..ns]);
-        FACT_OBJ[..no].copy_from_slice(&ob[..no]);
-        FACT_LEN_S = ns;
-        FACT_LEN_O = no;
-        HAS_FACT = true;
-    }
-}
-
-fn fact_matches(s: &str, o: &str) -> bool {
-    unsafe {
-        HAS_FACT && &FACT_SUBJ[..FACT_LEN_S] == s.as_bytes() && &FACT_OBJ[..FACT_LEN_O] == o.as_bytes()
-    }
-}
-
-fn has_subject(s: &str) -> bool {
-    unsafe { HAS_FACT && &FACT_SUBJ[..FACT_LEN_S] == s.as_bytes() }
 }
 
 pub fn tick_redraw() {

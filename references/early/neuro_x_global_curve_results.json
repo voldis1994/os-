@@ -1,0 +1,272 @@
+{
+  "earth_records": 234,
+  "python_records": 861,
+  "records": 1095,
+  "raw_json_bytes": 458673,
+  "whole_zlib_bytes": 131783,
+  "variants": [
+    {
+      "group": 1,
+      "archive_bytes": 249880,
+      "index_header_bytes": 17992,
+      "coeff_bytes": 231888,
+      "records_exact": 1095,
+      "queries": {
+        "earth:latvia": {
+          "record_bytes": 828,
+          "coefficient_bytes_read": 393,
+          "curve_slots_read": 1572,
+          "fraction_curve_pct": 0.16947836886772924,
+          "offset_bytes": 36665
+        },
+        "earth:united kingdom": {
+          "record_bytes": 2437,
+          "coefficient_bytes_read": 1101,
+          "curve_slots_read": 4404,
+          "fraction_curve_pct": 0.47479817843096667,
+          "offset_bytes": 74682
+        },
+        "python:json.dumps": {
+          "record_bytes": 1792,
+          "coefficient_bytes_read": 867,
+          "curve_slots_read": 3468,
+          "fraction_curve_pct": 0.3738873939143035,
+          "offset_bytes": 138446
+        },
+        "python:statistics.mean": {
+          "record_bytes": 346,
+          "coefficient_bytes_read": 219,
+          "curve_slots_read": 876,
+          "fraction_curve_pct": 0.09444214448354378,
+          "offset_bytes": 184444
+        }
+      }
+    },
+    {
+      "group": 4,
+      "archive_bytes": 191342,
+      "index_header_bytes": 14788,
+      "coeff_bytes": 176554,
+      "records_exact": 1095,
+      "queries": {
+        "earth:latvia": {
+          "record_bytes": 828,
+          "coefficient_bytes_read": 839,
+          "curve_slots_read": 3356,
+          "fraction_curve_pct": 0.4752087180126194,
+          "offset_bytes": 25501
+        },
+        "earth:united kingdom": {
+          "record_bytes": 2437,
+          "coefficient_bytes_read": 1954,
+          "curve_slots_read": 7816,
+          "fraction_curve_pct": 1.106743545883979,
+          "offset_bytes": 52554
+        },
+        "python:json.dumps": {
+          "record_bytes": 1792,
+          "coefficient_bytes_read": 1325,
+          "curve_slots_read": 5300,
+          "fraction_curve_pct": 0.7504786071117052,
+          "offset_bytes": 102618
+        },
+        "python:statistics.mean": {
+          "record_bytes": 346,
+          "coefficient_bytes_read": 2178,
+          "curve_slots_read": 8712,
+          "fraction_curve_pct": 1.2336169104070143,
+          "offset_bytes": 136922
+        }
+      }
+    },
+    {
+      "group": 16,
+      "archive_bytes": 162840,
+      "index_header_bytes": 13792,
+      "coeff_bytes": 149048,
+      "records_exact": 1095,
+      "queries": {
+        "earth:latvia": {
+          "record_bytes": 828,
+          "coefficient_bytes_read": 2795,
+          "curve_slots_read": 11180,
+          "fraction_curve_pct": 1.875234823680962,
+          "offset_bytes": 21316
+        },
+        "earth:united kingdom": {
+          "record_bytes": 2437,
+          "coefficient_bytes_read": 4271,
+          "curve_slots_read": 17084,
+          "fraction_curve_pct": 2.8655198325371694,
+          "offset_bytes": 42064
+        },
+        "python:json.dumps": {
+          "record_bytes": 1792,
+          "coefficient_bytes_read": 2428,
+          "curve_slots_read": 9712,
+          "fraction_curve_pct": 1.6290054210724063,
+          "offset_bytes": 86486
+        },
+        "python:statistics.mean": {
+          "record_bytes": 346,
+          "coefficient_bytes_read": 4267,
+          "curve_slots_read": 17068,
+          "fraction_curve_pct": 2.862836133326177,
+          "offset_bytes": 115273
+        }
+      }
+    },
+    {
+      "group": 64,
+      "archive_bytes": 146683,
+      "index_header_bytes": 13492,
+      "coeff_bytes": 133191,
+      "records_exact": 1095,
+      "queries": {
+        "earth:latvia": {
+          "record_bytes": 828,
+          "coefficient_bytes_read": 10869,
+          "curve_slots_read": 43476,
+          "fraction_curve_pct": 8.16046129242967,
+          "offset_bytes": 10947
+        },
+        "earth:united kingdom": {
+          "record_bytes": 2437,
+          "coefficient_bytes_read": 9153,
+          "curve_slots_read": 36612,
+          "fraction_curve_pct": 6.872085951753497,
+          "offset_bytes": 35057
+        },
+        "python:json.dumps": {
+          "record_bytes": 1792,
+          "coefficient_bytes_read": 7569,
+          "curve_slots_read": 30276,
+          "fraction_curve_pct": 5.682816406513954,
+          "offset_bytes": 75948
+        },
+        "python:statistics.mean": {
+          "record_bytes": 346,
+          "coefficient_bytes_read": 7812,
+          "curve_slots_read": 31248,
+          "fraction_curve_pct": 5.86526116629502,
+          "offset_bytes": 101844
+        }
+      }
+    }
+  ],
+  "chosen_group": 16,
+  "archive_bytes": 162840,
+  "coeff_bytes": 149048,
+  "index_header_bytes": 13792,
+  "curve_slots": 596192,
+  "pcm_float64_bytes": 19078144,
+  "amplitude": 1e-12,
+  "archive_sha256": "90dac7c95e8ffd8f8164fc8d8a7dd652462f91b5434427b2c44e936ce3704c3f",
+  "original_sha256": "d588170f00a3aea2c72c732e54d430da4937353dd30425d297763dc9d0f7ab45",
+  "restored_sha256": "d588170f00a3aea2c72c732e54d430da4937353dd30425d297763dc9d0f7ab45",
+  "queries": {
+    "earth:latvia": {
+      "record_bytes": 828,
+      "coefficient_bytes_read": 2795,
+      "curve_slots_read": 11180,
+      "fraction_curve_pct": 1.875234823680962,
+      "offset_bytes": 21316,
+      "wave_us": 450.68,
+      "direct_us": 13.491
+    },
+    "earth:united kingdom": {
+      "record_bytes": 2437,
+      "coefficient_bytes_read": 4271,
+      "curve_slots_read": 17084,
+      "fraction_curve_pct": 2.8655198325371694,
+      "offset_bytes": 42064,
+      "wave_us": 684.263,
+      "direct_us": 18.698
+    },
+    "python:json.dumps": {
+      "record_bytes": 1792,
+      "coefficient_bytes_read": 2428,
+      "curve_slots_read": 9712,
+      "fraction_curve_pct": 1.6290054210724063,
+      "offset_bytes": 86486,
+      "wave_us": 361.917,
+      "direct_us": 12.559
+    },
+    "python:statistics.mean": {
+      "record_bytes": 346,
+      "coefficient_bytes_read": 4267,
+      "curve_slots_read": 17068,
+      "fraction_curve_pct": 2.862836133326177,
+      "offset_bytes": 115273,
+      "wave_us": 674.219,
+      "direct_us": 18.738
+    }
+  },
+  "amplitude_test": [
+    {
+      "amplitude": 1,
+      "bytes_exact": 10000,
+      "tested_bytes": 10000
+    },
+    {
+      "amplitude": 1e-06,
+      "bytes_exact": 10000,
+      "tested_bytes": 10000
+    },
+    {
+      "amplitude": 1e-12,
+      "bytes_exact": 10000,
+      "tested_bytes": 10000
+    },
+    {
+      "amplitude": 1e-30,
+      "bytes_exact": 10000,
+      "tested_bytes": 10000
+    },
+    {
+      "amplitude": 1e-100,
+      "bytes_exact": 10000,
+      "tested_bytes": 10000
+    },
+    {
+      "amplitude": 1e-200,
+      "bytes_exact": 10000,
+      "tested_bytes": 10000
+    }
+  ],
+  "noise_test": [
+    {
+      "amplitude": 1e-06,
+      "absolute_noise_std": 1e-09,
+      "bit_errors": 0,
+      "bits": 80000
+    },
+    {
+      "amplitude": 1e-08,
+      "absolute_noise_std": 1e-09,
+      "bit_errors": 0,
+      "bits": 80000
+    },
+    {
+      "amplitude": 1e-09,
+      "absolute_noise_std": 1e-09,
+      "bit_errors": 17092,
+      "bits": 80000
+    },
+    {
+      "amplitude": 1e-10,
+      "absolute_noise_std": 1e-09,
+      "bit_errors": 38087,
+      "bits": 80000
+    },
+    {
+      "amplitude": 1e-12,
+      "absolute_noise_std": 1e-09,
+      "bit_errors": 39794,
+      "bits": 80000
+    }
+  ],
+  "hundred_slots_payload_bits": 200,
+  "hundred_slots_payload_bytes": 25,
+  "decoder_and_test_source_bytes": 7758
+}
