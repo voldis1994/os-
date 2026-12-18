@@ -151,6 +151,19 @@ pub fn extract_forms(html: &str) -> Vec<Form> {
 }
 
 
+/// First <title>...</title> text, if any.
+pub fn extract_title(html: &str) -> Option<String> {
+    let lower = html.to_ascii_lowercase();
+    let start = lower.find("<title")?;
+    let after = start + 7;
+    let end_rel = lower[after..].find("</title>")?;
+    let raw = &html[after..after + end_rel];
+    let (text, _) = extract(raw);
+    let t = text.trim();
+    if t.is_empty() { None } else { Some(String::from(t)) }
+}
+
+
 fn is_anchor_open(tag: &str, lower: &str) -> bool {
     if lower != "a" {
         return false;
@@ -206,6 +219,12 @@ mod tests {
         let (t, _) = extract("<script>var x=1</script>Visible");
         assert!(!t.contains("var"));
         assert!(t.contains("Visible"));
+    }
+
+    #[test]
+    fn extracts_title() {
+        let t = extract_title("<html><head><title> Hi &amp; There </title></head></html>");
+        assert_eq!(t.as_deref(), Some("Hi & There"));
     }
 
     #[test]

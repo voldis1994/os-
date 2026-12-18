@@ -68,11 +68,16 @@ impl Browser {
         };
         let body = core::str::from_utf8(&raw[resp.body_offset..]).unwrap_or("");
         let (text, links) = html::extract(body);
+        let title = html::extract_title(body);
         if let Some(tab) = self.active_mut() {
             tab.status = resp.status;
             tab.text = text;
             tab.links = links;
-            tab.title = tab.url.clone();
+            if let Some(ti) = title {
+                tab.title = ti;
+            } else if tab.title.is_empty() {
+                tab.title = tab.url.clone();
+            }
             true
         } else {
             false
