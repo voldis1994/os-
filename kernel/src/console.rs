@@ -226,6 +226,25 @@ fn dispatch(line: &str) {
         }
         return;
     }
+    if let Some(rest) = line.strip_prefix("follow ").or_else(|| line.strip_prefix("!follow ")) {
+        let n = parse_usize(rest.trim()).unwrap_or(usize::MAX);
+        let href = {
+            let Some(tab) = browser().active_mut() else {
+                d.push_log("no browser tab");
+                return;
+            };
+            tab.links.get(n).map(|l| l.href.clone())
+        };
+        let Some(url) = href else {
+            d.push_log("follow N — bad index");
+            return;
+        };
+        d.push_log("following link");
+        // Re-enter browser open path by synthesizing
+        let open = alloc::format!("browser open {url}");
+        dispatch(&open);
+        return;
+    }
     if eq_ignore(line, "browser close") || eq_ignore(line, "!browser close") {
         if browser().close_active() {
             d.push_log("browser tab closed");
