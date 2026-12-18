@@ -40,3 +40,5 @@ C07 frame helpers ARP/IP/UDP/DNS/TCP/DHCP	task C07	kernel/src/net/{eth,dns,dhcp}
 NXL3 unpack + embedded NXM2	V3 METHOD_LV	nx/src/nxl3.rs	cargo test -p nx fixture	PASS	NX_SMALL + NX_MEMORY_V3 digest+facts
 NXW1 unpack URL/sentence records	V11 METHOD_LV	nx/src/nxw1.rs	cargo test -p nx fixture	PASS	NX_MEMORY_WEB.nxm digest+records
 C07 e1000 TX/RX + ARP who-has 10.0.2.2	task C07	kernel/src/net/e1000.rs arp.rs	tools/test_e1000_arp.sh	PASS	ARP RX is-at under QEMU user-net
+C07 live DHCP DISCOVER/OFFER	task C07	kernel/src/net/dhcp.rs	tools/test_e1000_arp.sh	PASS	yiaddr 10.0.2.15 type=2
+C07 live DNS A example.com	task C07	kernel/src/net/dns.rs	tools/test_e1000_arp.sh	PASS	A record via 10.0.2.3

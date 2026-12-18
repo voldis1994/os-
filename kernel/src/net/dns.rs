@@ -149,3 +149,85 @@ pub fn parse_a_record(msg: &[u8]) -> Option<(u16, [u8; 4])> {
     }
     None
 }
+
+use crate::net::arp;
+use crate::net::e1000;
+use crate::serial_println;
+
+fn pause_burst(n: u32) {
+    for _ in 0..n {
+        unsafe {
+            core::arch::asm!("pause", options(nomem, nostack, preserves_flags));
+        }
+    }
+}
+
+/// Query A record for example.com via QEMU DNS 10.0.2.3 (after ARP).
+pub fn probe_example() {
+    let Some(src_mac) = e1000::mac() else { return };
+    let Some(gw_mac) = arp::gateway_mac() else {
+        serial_println!("DNS skip: no gateway MAC yet");
+        return;
+    };
+    let mut q = [0u8; 512];
+    let id = 0x4e58u16; // 'NX'
+    let Some(qlen) = build_query(&mut q, id, "example.com") else {
+        serial_println!("DNS query build FAIL");
+        return;
+    };
+    let mut frame = [0u8; 1514];
+    let Some(flen) = build_udp4(
+        &mut frame,
+        &src_mac,
+        &gw_mac,
+        arp::QEMU_GUEST_IP,
+        arp::QEMU_DNS_IP,
+        53000,
+        53,
+        &q[..qlen],
+    ) else {
+        serial_println!("DNS UDP build FAIL");
+        return;
+    };
+    if !e1000::send(&frame[..flen]) {
+        serial_println!("DNS TX FAIL");
+        return;
+    }
+    serial_println!("DNS TX A? example.com id={:#x}", id);
+
+    let mut got = false;
+    for _ in 0..100u32 {
+        pause_burst(2_000_000);
+        while let Some(rx) = e1000::poll_rx() {
+            // IPv4 UDP payload starts at offset 42
+            if rx.len() < 42 + 12 {
+                continue;
+            }
+            let ethertype = u16::from_be_bytes([rx[12], rx[13]]);
+            if ethertype != 0x0800 || rx[23] != 17 {
+                continue;
+            }
+            let sport = u16::from_be_bytes([rx[34], rx[35]]);
+            if sport != 53 {
+                continue;
+            }
+            let dns_msg = &rx[42..];
+            if let Some((rid, ip)) = parse_a_record(dns_msg) {
+                if rid == id {
+                    serial_println!(
+                        "DNS RX A example.com -> {}.{}.{}.{}",
+                        ip[0], ip[1], ip[2], ip[3]
+                    );
+                    got = true;
+                    break;
+                }
+            }
+        }
+        if got {
+            break;
+        }
+    }
+    if !got {
+        serial_println!("DNS RX none (no A for example.com yet)");
+    }
+}

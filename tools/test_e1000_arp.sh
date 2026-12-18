@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMG="$ROOT/artifacts/NEURO-X_GENESIS_INSTALL.img"
 LOG="$ROOT/artifacts/qemu_e1000_arp.log"
 rm -f "$LOG"
-timeout 18 qemu-system-x86_64 \
+timeout 25 qemu-system-x86_64 \
   -machine pc -cpu qemu64 -m 256M -vga std \
   -drive "file=$IMG,format=raw,if=ide" -boot c \
   -serial "file:$LOG" -display none \
@@ -21,6 +21,9 @@ fi
 if ! grep -q "DHCP RX type=" "$LOG"; then
   echo "FAIL: no DHCP OFFER/ACK"; cat "$LOG"; exit 1
 fi
-echo "PASS: e1000 ARP + DHCP"
-grep -E "K09|ARP|DHCP" "$LOG"
+if ! grep -q "DNS RX A example.com ->" "$LOG"; then
+  echo "FAIL: no DNS A reply"; cat "$LOG"; exit 1
+fi
+echo "PASS: e1000 ARP + DHCP + DNS"
+grep -E "K09|ARP|DHCP|DNS" "$LOG"
 exit 0

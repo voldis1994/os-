@@ -7,6 +7,13 @@ use crate::serial_println;
 /// QEMU user-networking defaults.
 pub const QEMU_GUEST_IP: [u8; 4] = [10, 0, 2, 15];
 pub const QEMU_GATEWAY_IP: [u8; 4] = [10, 0, 2, 2];
+pub const QEMU_DNS_IP: [u8; 4] = [10, 0, 2, 3];
+
+static mut LAST_GATEWAY_MAC: Option<[u8; 6]> = None;
+
+pub fn gateway_mac() -> Option<[u8; 6]> {
+    unsafe { LAST_GATEWAY_MAC }
+}
 
 /// Broadcast ARP who-has `tpa` from our MAC / `spa`.
 pub fn send_who_has(spa: [u8; 4], tpa: [u8; 4]) -> bool {
@@ -59,6 +66,9 @@ pub fn try_parse_reply(frame: &[u8], want_ip: [u8; 4]) -> bool {
         return false;
     }
     let sha = &frame[22..28];
+    let mut mac = [0u8; 6];
+    mac.copy_from_slice(sha);
+    unsafe { LAST_GATEWAY_MAC = Some(mac) };
     serial_println!(
         "ARP RX {}.{}.{}.{} is-at {:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
         spa[0],
