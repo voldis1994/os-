@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMG="$ROOT/artifacts/NEURO-X_GENESIS_INSTALL.img"
 LOG="$ROOT/artifacts/qemu_e1000_arp.log"
 rm -f "$LOG"
-timeout 40 qemu-system-x86_64 \
+timeout 55 qemu-system-x86_64 \
   -machine pc -cpu qemu64 -m 256M -vga std \
   -drive "file=$IMG,format=raw,if=ide" -boot c \
   -serial "file:$LOG" -display none \

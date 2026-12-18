@@ -23,7 +23,7 @@ for i in $(seq 1 50); do
   sleep 0.1
 done
 # Wait for boot (e1000 ARP probe can take a few seconds)
-for i in $(seq 1 80); do
+for i in $(seq 1 500); do
   if grep -q "K12 boot healthy" "$LOG" 2>/dev/null; then break; fi
   sleep 0.1
 done

@@ -48,3 +48,4 @@ NXC6 curiosity models	V6	nx/src/nxc6.rs	cargo test -p nx	PASS	NX_MEMORY_V6.nxm
 NXE7 evolution programs	V7	nx/src/nxe7.rs	cargo test -p nx	PASS	NX_MEMORY_V7.nxm
 NXE8 genesis macros	V8	nx/src/nxe8.rs	cargo test -p nx	PASS	NX_MEMORY_V8.nxm
 NXP9 planner/browser (V9/V10)	V9/V10	nx/src/nxp9.rs	cargo test -p nx	PASS	BASE_V9 + NX_MEMORY_BROWSER nested
+C07 TLS ClientHello probe (partial)	task C07	kernel/src/net/tls.rs	QEMU serial	PARTIAL	ClientHello TX; ServerHello/crypto NOT done — HTTPS FAIL until full TLS

@@ -6,6 +6,7 @@ pub mod dns;
 pub mod e1000;
 pub mod eth;
 pub mod tcp;
+pub mod tls;
 
 use crate::pci;
 use crate::serial_println;
@@ -26,6 +27,7 @@ pub fn init() {
                 dhcp::probe_discover();
                 dns::probe_example();
                 tcp::probe_http_example();
+                tls::probe_tls_example();
             }
         }
         None => match pci::find_nic() {
