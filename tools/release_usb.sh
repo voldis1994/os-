@@ -215,14 +215,14 @@ EOF
 mkdir -p "$REL/logs"
 # summary already in LOGDIR
 printf 'release_utc=%s\ngit_sha=%s\nimg_sha256=%s\n' "$STAMP" "$GIT_SHA" "$IMG_SHA" > "$LOGDIR/summary_meta.txt"
-cat "$LOGDIR/summary.txt" > "$REL/logs/summary.txt"
-# keep key proof logs
-cp -f "$LOGDIR/build.log" "$REL/logs/" 2>/dev/null || true
-cp -f "$LOGDIR/probe.log" "$REL/logs/" 2>/dev/null || true
-cp -f "$LOGDIR/R02_usb_ahci.log" "$REL/logs/" 2>/dev/null || true
-cp -f "$LOGDIR/R_experience.log" "$REL/logs/" 2>/dev/null || true
-cp -f "$LOGDIR"/r03_*.log "$REL/logs/" 2>/dev/null || true
-cp -a "$LOGDIR/probe_logs" "$REL/logs/" 2>/dev/null || true
+# LOGDIR is REL/logs — never `cat summary > summary` (empties the file).
+{
+  echo "=== gate summary ==="
+  cat "$LOGDIR/summary.txt"
+  echo "=== meta ==="
+  cat "$LOGDIR/summary_meta.txt"
+} > "$LOGDIR/summary_full.txt"
+mv -f "$LOGDIR/summary_full.txt" "$LOGDIR/summary.txt"
 
 rm -f "$OUT/$ZIP_NAME"
 (
